@@ -1,6 +1,7 @@
 package pe.odontosync.service;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import pe.odontosync.Role;
@@ -8,11 +9,13 @@ import pe.odontosync.User;
 import pe.odontosync.dao.RecetaCrudDAO;
 import pe.odontosync.model.PacienteOpcion;
 import pe.odontosync.model.RecetaResumen;
+import pe.odontosync.model.RecetaMedicamento;
 
 /** Reglas de negocio para emitir y consultar recetas médicas. */
 public final class RecetaService {
     private static final int MAX_MEDICATIONS = 5000;
     private static final int MAX_INDICATIONS = 5000;
+    private static final int MAX_ITEM_FIELD = 200;
 
     private final RecetaCrudDAO dao;
 
@@ -80,6 +83,61 @@ public final class RecetaService {
         } catch (IllegalStateException ex) {
             throw new IllegalArgumentException(ex.getMessage(), ex);
         }
+    }
+
+    public long createStructured(
+        User current,
+        long patientId,
+        List<RecetaMedicamento> items,
+        String generalRaw
+    ) throws SQLException {
+        requireDentist(current);
+        requirePositiveId(patientId, "Selecciona un paciente válido.");
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Registra al menos un medicamento.");
+        }
+
+        List<RecetaMedicamento> validated = new ArrayList<>(items.size());
+        for (RecetaMedicamento item : items) {
+            if (item == null) {
+                throw new IllegalArgumentException("El detalle del medicamento no puede estar vacío.");
+            }
+            validated.add(new RecetaMedicamento(
+                requiredItem(item.nombre(), "Nombre del medicamento"),
+                requiredItem(item.concentracion(), "Concentración"),
+                requiredItem(item.presentacion(), "Presentación"),
+                requiredItem(item.dosis(), "Dosis"),
+                requiredItem(item.viaAdministracion(), "Vía de administración"),
+                requiredItem(item.frecuencia(), "Frecuencia"),
+                requiredItem(item.duracion(), "Duración"),
+                requiredItem(item.cantidadTotal(), "Cantidad total"),
+                boundedText(item.indicaciones(), MAX_INDICATIONS, "Indicaciones del medicamento")
+            ));
+        }
+        String general = boundedText(generalRaw, MAX_INDICATIONS, "Indicaciones generales");
+
+        try {
+            return dao.createStructured(current.clinicId(), current.id(), patientId,
+                List.copyOf(validated), general);
+        } catch (IllegalStateException ex) {
+            throw new IllegalArgumentException(ex.getMessage(), ex);
+        }
+    }
+
+    private String requiredItem(String raw, String label) {
+        String value = boundedText(raw, MAX_ITEM_FIELD, label);
+        if (value.isBlank()) {
+            throw new IllegalArgumentException(label + ": campo obligatorio.");
+        }
+        return value;
+    }
+
+    private String boundedText(String raw, int max, String label) {
+        String value = raw == null ? "" : raw.strip();
+        if (value.length() > max) {
+            throw new IllegalArgumentException(label + ": máximo de " + max + " caracteres.");
+        }
+        return value;
     }
 
     private void requireDentist(User current) {
