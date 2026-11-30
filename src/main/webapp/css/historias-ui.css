@@ -588,3 +588,81 @@
 .rx-upload-error[hidden] { display: none; }
 .rx-dialog [aria-invalid="true"] { border-color: #bf3947; }
 .rx-dialog button:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Issue #39: formulario estructurado de medicamentos. */
+.recipe-items-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.recipe-items-heading strong { display:block; color:var(--navy); }
+.recipe-items-heading small, .recipe-items-heading > span { color:var(--muted); font-size:12px; }
+.recipe-items { display:grid; gap:14px; min-width:0; }
+.recipe-item { min-width:0; margin:0; padding:14px; border:1px solid var(--border); border-radius:12px; background:#f8fbfc; }
+.recipe-item legend { color:var(--navy); font-weight:700; padding:0 8px; }
+.recipe-item-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.recipe-item-grid label { min-width:0; }
+.recipe-item-grid input, .recipe-item-grid textarea { width:100%; box-sizing:border-box; min-width:0; }
+.recipe-remove { margin-top:12px; }
+.recipe-remove:disabled { display:none; }
+.recipe-add { justify-self:stretch; }
+.recipe-add:disabled, [data-structured-recipe-form] button[type="submit"]:disabled { opacity:.6; cursor:not-allowed; }
+@media(max-width:600px) { .recipe-item-grid { grid-template-columns:minmax(0,1fr); } .recipe-item { padding:10px; } }
+
+
+/* Issue #39: consulta de prescripciones estructuradas y recetas históricas. */
+.recipe-list-summary { grid-template-columns: minmax(0, 1fr); }
+.clinical-recipe-detail-grid .recipe-prescribed-medication h3 {
+  margin: 0 0 12px;
+  color: var(--navy);
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.recipe-prescribed-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.recipe-prescribed-fields > div {
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #e2edf1;
+  border-radius: 8px;
+  background: #fff;
+}
+.recipe-prescribed-fields dt,
+.recipe-prescribed-notes > span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.recipe-prescribed-fields dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.recipe-prescribed-notes {
+  border-top: 1px solid #e2edf1;
+  padding-top: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 520px) {
+  .recipe-prescribed-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* Issue #39 / Paquete 95: selección de atención clínica en el formulario compartido. */
+.recipe-appointment-picker { min-width: 0; padding: 0; border: 0; margin: 0; }
+.recipe-appointment-picker legend { font-weight: 600; margin-bottom: 8px; }
+.recipe-appointment-options { display: grid; gap: 8px; max-height: 230px; overflow: auto; padding: 2px; }
+.crud-form .recipe-appointment-option { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #cbdde7; border-radius: 8px; cursor: pointer; background: #fff; }
+.crud-form .recipe-appointment-option:has(input:checked) { border-color: #176a99; background: #eef6fa; }
+.crud-form .recipe-appointment-option:focus-within { outline: 2px solid #176a99; outline-offset: 1px; }
+.crud-form .recipe-appointment-option input { width: auto; min-width: 0; margin: 0; accent-color: #176a99; flex: 0 0 auto; }
+.recipe-appointment-option strong, .recipe-appointment-option small { display: block; }
+.recipe-appointment-option small { color: #536574; margin-top: 4px; }
+.recipe-appointment-status { margin-left: auto; color: #087658; font-size: 11px; white-space: nowrap; }

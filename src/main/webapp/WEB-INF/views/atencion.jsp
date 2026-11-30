@@ -1,17 +1,19 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="pe.odontosync.model.AtencionCitaDetalle,pe.odontosync.model.ConsultaClinicaDetalle" %>
+<%@ page import="java.util.List,java.net.URLEncoder,java.nio.charset.StandardCharsets,pe.odontosync.model.*" %>
 <%@ include file="layout-top.jspf" %>
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/historias-ui.css?v=39-95">
 <%
 AtencionCitaDetalle a = (AtencionCitaDetalle) request.getAttribute("attention");
 ConsultaClinicaDetalle c = a.consulta().orElse(null);
 String success = (String) request.getAttribute("success");
 String error = (String) request.getAttribute("error");
 boolean editingClinical = c != null;
+boolean canIssueRecipe = editingClinical && "ATENDIDA".equals(a.estadoCita());
 %>
 <div class="page-heading">
   <div>
     <h1>Atención clínica</h1>
-    <p>Registra diagnóstico, tratamiento y recomendaciones de la cita confirmada.</p>
+    <p><%= canIssueRecipe ? "Consulta la atención registrada y emite recetas vinculadas a esta cita." : "Registra diagnóstico, tratamiento y recomendaciones de la cita confirmada." %></p>
   </div>
 </div>
 
@@ -29,12 +31,12 @@ boolean editingClinical = c != null;
     <div class="clinical-head-actions">
       <span class="appointment-status status-<%= a.estadoCita().toLowerCase() %>"><%= Html.escape(a.estadoCita()) %></span>
       <a class="btn secondary" href="<%= Html.escape(base) %>/historias?paciente=<%= a.idPaciente() %>">Ver historia clínica</a>
-      <% if (editingClinical) { %><a class="btn primary" href="<%= Html.escape(base) %>/modulo/recetas?paciente=<%= a.idPaciente() %>">Emitir receta</a><% } %>
+      <% if (canIssueRecipe) { %><button class="btn primary" type="button" data-open-clinical-dialog="recipe">Emitir receta médica</button><% } %>
       <a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Volver a Agenda</a>
     </div>
   </div>
   <div class="clinical-context-grid">
-    <div><span>Fecha</span><strong><%= a.fecha() %></strong></div>
+    <div><span>Cita</span><strong>#<%= a.idCita() %> · <%= a.fecha() %></strong></div>
     <div><span>Horario</span><strong><%= a.horaInicio() %> - <%= a.horaFin() %></strong></div>
     <div><span>Especialidad</span><strong><%= Html.escape(a.especialidad().isBlank() ? "Sin especificar" : a.especialidad()) %></strong></div>
     <div><span>Odontólogo</span><strong><%= Html.escape(a.odontologo()) %></strong></div>
@@ -82,4 +84,22 @@ boolean editingClinical = c != null;
     </div>
   </form>
 </section>
+<% if (canIssueRecipe) {
+  long recipeFixedCita = a.idCita();
+  long recipePatientId = a.idPaciente();
+  String recipePatientName = a.paciente();
+  List<RecetaCitaOpcion> recipeAppointments = List.of();
+  List<RecetaResumen> patientRecipes = (List<RecetaResumen>) request.getAttribute("patientRecipes");
+  PacienteDetalle recipePatient = (PacienteDetalle) request.getAttribute("recipePatient");
+  String patientPhone = recipePatient == null || recipePatient.telefono() == null ? "" : recipePatient.telefono().trim();
+  String patientWhatsappNumber = patientPhone.replaceAll("\\D", "");
+  if (patientWhatsappNumber.length() == 9 && patientWhatsappNumber.startsWith("9")) {
+    patientWhatsappNumber = "51" + patientWhatsappNumber;
+  } else if (!(patientWhatsappNumber.length() == 11 && patientWhatsappNumber.startsWith("519"))) {
+    patientWhatsappNumber = "";
+  }
+%>
+<%@ include file="receta-modulo.jspf" %>
+<% } %>
+<script src="<%= Html.escape(base) %>/js/historias-ui.js?v=39-95" defer></script>
 <%@ include file="layout-bottom.jspf" %>

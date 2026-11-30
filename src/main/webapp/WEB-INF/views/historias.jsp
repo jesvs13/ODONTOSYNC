@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List,java.net.URLEncoder,java.nio.charset.StandardCharsets,pe.odontosync.model.*" %>
 <%@ include file="layout-top.jspf" %>
-<link rel="stylesheet" href="<%= Html.escape(base) %>/css/historias-ui.css?v=31-2">
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/historias-ui.css?v=39-95">
 <%
 List<HistoriaPacienteResumen> items =
     (List<HistoriaPacienteResumen>) request.getAttribute("historyList");
@@ -573,156 +573,14 @@ if (historyTab == null) historyTab = "resumen";
 <% } %>
 
 <% if ("recetas".equals(historyTab)) { %>
-<section class="patient-section clinical-tab-card">
-  <div class="section-title">
-    <div>
-      <span>TRATAMIENTO</span>
-      <h3>Recetas médicas</h3>
-    </div>
-    <button class="btn tiny primary" type="button" data-open-clinical-dialog="recipe">
-      + Emitir receta
-    </button>
-  </div>
-
-  <div class="consultation-timeline clinical-timeline-scroll">
-    <% if (patientRecipes != null) for (RecetaResumen r : patientRecipes) { %>
-      <article class="consultation-entry">
-        <div class="consultation-meta">
-          <strong><%= Html.escape(r.fecha()) %></strong>
-          <span>Receta #<%= r.idReceta() %></span>
-        </div>
-
-        <div class="consultation-body">
-          <div>
-            <span>Medicamentos</span>
-            <p><%= Html.escape(r.medicamentos()) %></p>
-          </div>
-          <div>
-            <span>Indicaciones</span>
-            <p><%= Html.escape(r.indicaciones()) %></p>
-          </div>
-        </div>
-
-        <%
-          String recipePdfUrl = base + "/modulo/recetas/pdf?id=" + r.idReceta();
-          String recipeWhatsappMessage =
-              "Hola " + p.nombreCompleto()
-              + ". Le compartimos su receta médica N.° " + r.idReceta()
-              + " emitida el " + r.fecha()
-              + ". El PDF de la receta ha sido generado desde OdontoSync.";
-          String recipeWhatsappUrl = patientWhatsappNumber.isBlank()
-              ? ""
-              : "https://wa.me/" + patientWhatsappNumber + "?text="
-                  + URLEncoder.encode(recipeWhatsappMessage, StandardCharsets.UTF_8).replace("+", "%20");
-        %>
-        <button class="btn tiny secondary"
-                type="button"
-                data-open-recipe-view
-                data-recipe-id="<%= r.idReceta() %>"
-                data-recipe-date="<%= Html.escape(r.fecha()) %>"
-                data-recipe-medications="<%= Html.escape(r.medicamentos()) %>"
-                data-recipe-indications="<%= Html.escape(r.indicaciones()) %>"
-                data-recipe-pdf="<%= Html.escape(recipePdfUrl) %>"
-                data-recipe-whatsapp="<%= Html.escape(recipeWhatsappUrl) %>">
-          Ver receta
-        </button>
-      </article>
-    <% } %>
-
-    <% if (patientRecipes == null || patientRecipes.isEmpty()) { %>
-      <p class="empty-note">
-        Todavía no existen recetas médicas registradas para este paciente.
-      </p>
-    <% } %>
-  </div>
-</section>
-
-
-<dialog class="crud-card crud-dialog clinical-dialog clinical-recipe-view-dialog"
-        data-recipe-view-dialog>
-  <div class="crud-head clinical-modal-head">
-    <div>
-      <span class="clinical-dialog-eyebrow">RECETA EMITIDA</span>
-      <h2>Receta #<span data-recipe-view-id></span></h2>
-      <p>
-        Emitida para <strong><%= Html.escape(p.nombreCompleto()) %></strong>
-        · <span data-recipe-view-date></span>
-      </p>
-    </div>
-    <button class="btn secondary" type="button" data-close-recipe-view>Cerrar</button>
-  </div>
-
-  <div class="clinical-recipe-detail-grid">
-    <section>
-      <span>Medicamentos</span>
-      <p data-recipe-view-medications></p>
-    </section>
-    <section>
-      <span>Indicaciones</span>
-      <p data-recipe-view-indications></p>
-    </section>
-  </div>
-
-  <div class="clinical-modal-footer clinical-recipe-actions">
-    <span>La receta se consulta sin abandonar la historia clínica del paciente.</span>
-    <div>
-      <a class="btn secondary" href="#" data-recipe-view-pdf>Descargar PDF</a>
-      <a class="btn primary" href="#" data-recipe-view-whatsapp>WhatsApp</a>
-    </div>
-  </div>
-</dialog>
-
-<dialog class="crud-card crud-dialog clinical-dialog clinical-recipe-dialog"
-        data-clinical-dialog="recipe">
-  <div class="crud-head">
-    <div>
-      <span class="clinical-dialog-eyebrow">RECETA MÉDICA</span>
-      <h2>Emitir receta</h2>
-      <p>
-        La receta quedará asociada a
-        <strong><%= Html.escape(p.nombreCompleto()) %></strong>,
-        a tu cuenta de odontólogo y a esta clínica.
-      </p>
-    </div>
-    <button class="btn secondary" type="button" data-close-clinical-dialog>Cerrar</button>
-  </div>
-
-  <form action="<%= Html.escape(base) %>/historias"
-        method="post"
-        class="crud-form">
-    <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
-    <input type="hidden" name="accion" value="receta">
-    <input type="hidden" name="id_paciente" value="<%= p.id() %>">
-
-    <label class="span-2">Medicamentos
-      <textarea name="medicamentos"
-                maxlength="5000"
-                rows="5"
-                required
-                placeholder="Ejemplo: Ibuprofeno 400 mg, 1 tableta cada 8 horas por 3 días."></textarea>
-    </label>
-
-    <label class="span-2">Indicaciones
-      <textarea name="indicaciones"
-                maxlength="5000"
-                rows="5"
-                required
-                placeholder="Cuidados, duración, restricciones y otras indicaciones para el paciente."></textarea>
-    </label>
-
-    <div class="clinical-integrity-tip span-2">
-      <strong>TRAZABILIDAD</strong>
-      <span>
-        La receta conservará paciente, clínica y odontólogo emisor. El PDF y WhatsApp seguirán disponibles desde el detalle individual.
-      </span>
-    </div>
-
-    <div class="form-actions">
-      <button class="btn secondary" type="button" data-close-clinical-dialog>Cancelar</button>
-      <button class="btn primary" type="submit">Emitir receta</button>
-    </div>
-  </form>
-</dialog>
+<%
+  long recipeFixedCita = 0;
+  long recipePatientId = p.id();
+  String recipePatientName = p.nombreCompleto();
+  List<RecetaCitaOpcion> recipeAppointments = (List<RecetaCitaOpcion>) request.getAttribute("recipeAppointments");
+  if (recipeAppointments == null) recipeAppointments = List.of();
+%>
+<%@ include file="receta-modulo.jspf" %>
 <% } %>
 
 <% if ("radiografias".equals(historyTab)) { %>
@@ -851,7 +709,7 @@ if (historyTab == null) historyTab = "resumen";
   Los antecedentes, alergias, consultas y recetas forman parte de la historia longitudinal del paciente y mantienen su trazabilidad.
 </p>
 
-<script src="<%= Html.escape(base) %>/js/historias-ui.js?v=20261120-issue29-ux2" defer></script>
+<script src="<%= Html.escape(base) %>/js/historias-ui.js?v=39-95" defer></script>
 <% } %>
 
 <%@ include file="layout-bottom.jspf" %>

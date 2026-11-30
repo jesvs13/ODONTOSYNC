@@ -64,11 +64,9 @@ public final class RecetaServlet extends HttpServlet {
 
             patientId = parseId(value(req, "id_paciente"));
 
-            long recipeId = service.create(
-                current,
-                patientId,
-                value(req, "medicamentos"),
-                value(req, "indicaciones")
+            RecetaFormData draft = RecetaFormData.parse(req::getParameterValues);
+            long recipeId = service.createStructured(
+                current, patientId, safePositiveLong(value(req, "id_cita")), draft.items(), draft.general()
             );
 
             AuditLog.businessChange(current, "CREATE", "RECETA", recipeId);
@@ -83,7 +81,7 @@ public final class RecetaServlet extends HttpServlet {
             AppLog.error("Fallo registrando receta", ex);
             String state = ex.getSQLState();
             String message = state != null && state.startsWith("42")
-                ? "MySQL rechazó la operación. Ejecuta permisos_recetas.sql."
+                ? "MySQL rechazó la operación. Revisa los permisos de recetas y receta_detalle."
                 : "No se pudo registrar la receta en MySQL.";
             flash(req, "historyError", message);
         }

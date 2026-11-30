@@ -45,18 +45,7 @@ public final class HistoriaClinicaServlet extends HttpServlet {
                 req.setAttribute("historyList", service.list(current, query));
             } else {
                 long patientId = parseId(patient, "paciente");
-                req.setAttribute("historyView", service.load(current, patientId));
-                req.setAttribute(
-                    "patientRecipes",
-                    recetaService.historyForPatient(current, patientId)
-                );
-                String tab = normalizeTab(value(req, "tab"));
-                var radiographs = RadiografiaConfig.service().historyForPatient(current, patientId);
-                req.setAttribute("patientRadiographs", radiographs);
-                if ("radiografias".equals(tab)) {
-                    AuditLog.businessChange(current, "LIST", "RADIOGRAFIAS_PACIENTE", patientId);
-                }
-                req.setAttribute("historyTab", tab);
+                loadPatient(req, current, patientId, normalizeTab(value(req, "tab")));
             }
 
             loadFlashMessages(req);
@@ -88,6 +77,7 @@ public final class HistoriaClinicaServlet extends HttpServlet {
 
         long patientId = safeId(value(req, "id_paciente"));
         String returnTab = "resumen";
+        RecetaFormData recipeDraft = null;
 
         try {
             patientId = parseId(value(req, "id_paciente"), "paciente");
@@ -158,11 +148,9 @@ public final class HistoriaClinicaServlet extends HttpServlet {
                 }
 
                 case "receta" -> {
-                    long recipeId = recetaService.create(
-                        current,
-                        patientId,
-                        value(req, "medicamentos"),
-                        value(req, "indicaciones")
+                    recipeDraft = RecetaFormData.parse(req::getParameterValues);
+                    long recipeId = recetaService.createStructured(
+                        current, patientId, safeId(value(req, "id_cita")), recipeDraft.items(), recipeDraft.general()
                     );
                     AuditLog.businessChange(
                         current,
@@ -183,6 +171,8 @@ public final class HistoriaClinicaServlet extends HttpServlet {
                 );
             }
         } catch (IllegalArgumentException ex) {
+            if (recipeDraft != null && renderRecipeError(req, res, current, patientId,
+                    recipeDraft, ex.getMessage())) return;
             flash(req, "historyError", ex.getMessage());
             returnTab = actionTab(value(req, "accion"));
         } catch (SQLException ex) {
@@ -192,7 +182,7 @@ public final class HistoriaClinicaServlet extends HttpServlet {
             String message;
             if ("receta".equals(value(req, "accion"))) {
                 message = state != null && state.startsWith("42")
-                    ? "MySQL rechazó la operación. Ejecuta permisos_recetas.sql."
+                    ? "MySQL rechazó la operación. Revisa los permisos de recetas y receta_detalle."
                     : "No se pudo registrar la receta en MySQL.";
                 returnTab = "recetas";
             } else {
@@ -202,6 +192,9 @@ public final class HistoriaClinicaServlet extends HttpServlet {
                 returnTab = actionTab(value(req, "accion"));
             }
 
+            if ("receta".equals(value(req, "accion"))) {
+                message += " Verifica el listado antes de volver a emitir.";
+            }
             flash(req, "historyError", message);
         }
 
@@ -210,6 +203,38 @@ public final class HistoriaClinicaServlet extends HttpServlet {
             target += "?paciente=" + patientId + "&tab=" + returnTab;
         }
         res.sendRedirect(target);
+    }
+
+    private void loadPatient(HttpServletRequest req, User current, long patientId, String tab)
+        throws SQLException {
+        req.setAttribute("historyView", service.load(current, patientId));
+        req.setAttribute("patientRecipes", recetaService.historyForPatient(current, patientId));
+        req.setAttribute("patientRadiographs", RadiografiaConfig.service().historyForPatient(current, patientId));
+        if ("radiografias".equals(tab)) {
+            AuditLog.businessChange(current, "LIST", "RADIOGRAFIAS_PACIENTE", patientId);
+        }
+        if ("recetas".equals(tab)) {
+            req.setAttribute("recipeAppointments", recetaService.eligibleAppointments(current, patientId));
+        }
+        req.setAttribute("historyTab", tab);
+    }
+
+    private boolean renderRecipeError(HttpServletRequest req, HttpServletResponse res,
+        User current, long patientId, RecetaFormData draft, String message)
+        throws ServletException, IOException {
+        try {
+            loadPatient(req, current, patientId, "recetas");
+        } catch (IllegalArgumentException | SQLException ex) {
+            return false;
+        }
+        req.setAttribute("user", current);
+        req.setAttribute("active", "historias");
+        req.setAttribute("recipeDraftItems", draft.items());
+        req.setAttribute("recipeDraftGeneral", draft.general());
+        req.setAttribute("recipeDraftError", message);
+        res.setHeader("Cache-Control", "no-store");
+        req.getRequestDispatcher("/WEB-INF/views/historias.jsp").forward(req, res);
+        return true;
     }
 
     private User currentDentist(HttpServletRequest req, HttpServletResponse res)

@@ -1,0 +1,40 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Requiere RecetaResumen recipeToRender y Html; contenido escapado, solo lectura. --%>
+<% if (recipeToRender.estructurada()) { %>
+  <% int prescriptionNumber = 0;
+     for (pe.odontosync.model.RecetaMedicamento medication : recipeToRender.detalle()) {
+         prescriptionNumber++; %>
+  <section class="recipe-prescribed-medication">
+    <span>Medicamento <%= prescriptionNumber %></span>
+    <h3><%= Html.escape(medication.nombre()) %> — <%= Html.escape(medication.concentracion()) %></h3>
+    <dl class="recipe-prescribed-fields">
+      <div><dt>Presentación</dt><dd><%= Html.escape(medication.presentacion()) %></dd></div>
+      <div><dt>Dosis</dt><dd><%= Html.escape(medication.dosis()) %></dd></div>
+      <div><dt>Vía de administración</dt><dd><%= Html.escape(medication.viaAdministracion()) %></dd></div>
+      <div><dt>Frecuencia</dt><dd><%= Html.escape(medication.frecuencia()) %></dd></div>
+      <div><dt>Duración</dt><dd><%= Html.escape(medication.duracion()) %></dd></div>
+      <div><dt>Cantidad total</dt><dd><%= Html.escape(medication.cantidadTotal()) %></dd></div>
+    </dl>
+    <% if (medication.indicaciones() != null && !medication.indicaciones().isBlank()) { %>
+    <div class="recipe-prescribed-notes">
+      <span>Indicaciones específicas</span>
+      <p><%= Html.escape(medication.indicaciones()) %></p>
+    </div>
+    <% } %>
+  </section>
+  <% } %>
+  <section>
+    <span>Indicaciones generales</span>
+    <p><%= Html.escape(recipeToRender.indicaciones() == null || recipeToRender.indicaciones().isBlank()
+        ? "Sin indicaciones generales registradas." : recipeToRender.indicaciones()) %></p>
+  </section>
+<% } else { %>
+  <section>
+    <span>Medicamentos</span>
+    <p><%= Html.escape(recipeToRender.medicamentos()) %></p>
+  </section>
+  <section>
+    <span>Indicaciones</span>
+    <p><%= Html.escape(recipeToRender.indicaciones()) %></p>
+  </section>
+<% } %>
