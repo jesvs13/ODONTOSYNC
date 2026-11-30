@@ -13,6 +13,7 @@ public final class SecurityHeaders {
         .put("Content-Security-Policy",
             "default-src 'none'; "
             + "script-src 'self'; "
+            + "connect-src 'self'; "
             + "style-src 'self'; "
             + "style-src-elem 'self'; "
             + "style-src-attr 'unsafe-inline'; "

@@ -131,7 +131,11 @@ public final class JdbcAgendaDAO implements AgendaCrudDAO {
             String like = "%" + q + "%";
             for (int i = 0; i < 6; i++) params.add(like);
         }
-        sql.append(" ORDER BY (c.fecha>=CURRENT_DATE) DESC, c.fecha ASC, c.hora_inicio ASC LIMIT 200");
+        sql.append(" ORDER BY (c.fecha>=CURRENT_DATE) DESC, c.fecha ASC, c.hora_inicio ASC");
+        // Un calendario mensual necesita la totalidad de sus citas (hasta seis semanas).
+        if (from == null || to == null || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 41) {
+            sql.append(" LIMIT 200");
+        }
 
         try (Connection cn = DatabaseConnection.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql.toString())) {
@@ -317,6 +321,76 @@ public final class JdbcAgendaDAO implements AgendaCrudDAO {
         }
     }
 
+    public record CalendarBlock(LocalDate date, LocalTime start, LocalTime end, String dentist) {}
+
+    /** Solo bloqueos de la clínica y, para odontología, del usuario autenticado. */
+    public List<CalendarBlock> calendarBlocks(long clinicId, Long dentistUserId, Long dentistId,
+                                               LocalDate from, LocalDate to) throws SQLException {
+        if (from == null || to == null || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 41) return List.of();
+        String sql = """
+            SELECT b.fecha,b.hora_inicio,b.hora_fin,CONCAT(o.nombres,' ',o.apellidos) nombre
+            FROM bloqueos_agenda b JOIN odontologos o ON o.id_odontologo=b.id_odontologo
+            WHERE o.id_clinica=? AND b.fecha BETWEEN ? AND ? AND b.estado='ACTIVO'
+            """ + (dentistUserId == null ? "" : " AND o.id_usuario=?")
+                + (dentistId == null ? "" : " AND o.id_odontologo=?") + " ORDER BY b.fecha,b.hora_inicio";
+        List<CalendarBlock> result = new ArrayList<>();
+        try (Connection cn=DatabaseConnection.getConnection(); PreparedStatement ps=cn.prepareStatement(sql)) {
+            ps.setLong(1,clinicId); ps.setDate(2,Date.valueOf(from)); ps.setDate(3,Date.valueOf(to));
+            int i=4; if(dentistUserId!=null) ps.setLong(i++,dentistUserId); if(dentistId!=null) ps.setLong(i,dentistId);
+            try(ResultSet rs=ps.executeQuery()) { while(rs.next()) {
+                var range=readRange(rs);
+                result.add(new CalendarBlock(rs.getDate("fecha").toLocalDate(),range.start(),range.end(),rs.getString("nombre")));
+            } }
+        }
+        return result;
+    }
+
+    /** Consulta en lote de intervalos de una jornada, sin exponer datos de otras citas. */
+    public List<pe.odontosync.model.AgendaAvailability.Slot> availability(
+        long clinicId, long dentistId, Long patientId, LocalDate date, int minutes, Long excludeId
+    ) throws SQLException {
+        var schedules = new ArrayList<pe.odontosync.model.AgendaAvailability.Range>();
+        var blocks = new ArrayList<pe.odontosync.model.AgendaAvailability.Range>();
+        var dentistAppointments = new ArrayList<pe.odontosync.model.AgendaAvailability.Range>();
+        var patientAppointments = new ArrayList<pe.odontosync.model.AgendaAvailability.Range>();
+        try (Connection cn = DatabaseConnection.getConnection()) {
+            try (PreparedStatement ps = cn.prepareStatement("""
+                SELECT h.hora_inicio,h.hora_fin FROM horarios h JOIN odontologos o ON o.id_odontologo=h.id_odontologo
+                WHERE o.id_clinica=? AND o.estado='ACTIVO' AND h.id_odontologo=? AND h.dia_semana=? AND h.estado='ACTIVO'
+                """)) {
+                ps.setLong(1, clinicId); ps.setLong(2, dentistId); ps.setInt(3, date.getDayOfWeek().getValue());
+                try (ResultSet rs = ps.executeQuery()) { while (rs.next()) schedules.add(readRange(rs)); }
+            }
+            try (PreparedStatement ps = cn.prepareStatement("""
+                SELECT b.hora_inicio,b.hora_fin FROM bloqueos_agenda b JOIN odontologos o ON o.id_odontologo=b.id_odontologo
+                WHERE o.id_clinica=? AND b.id_odontologo=? AND b.fecha=? AND b.estado='ACTIVO'
+                """)) {
+                ps.setLong(1, clinicId); ps.setLong(2, dentistId); ps.setDate(3, Date.valueOf(date));
+                try (ResultSet rs = ps.executeQuery()) { while (rs.next()) blocks.add(readRange(rs)); }
+            }
+            try (PreparedStatement ps = cn.prepareStatement("""
+                SELECT c.hora_inicio,c.hora_fin,c.id_odontologo,c.id_paciente
+                FROM citas c JOIN estados_cita e ON e.id_estado_cita=c.id_estado_cita
+                WHERE c.id_clinica=? AND c.fecha=? AND e.nombre NOT IN ('CANCELADA','NO_ASISTIO')
+                  AND (c.id_odontologo=? OR c.id_paciente=?) AND c.id_cita<>?
+                """)) {
+                ps.setLong(1, clinicId); ps.setDate(2, Date.valueOf(date)); ps.setLong(3, dentistId);
+                ps.setLong(4, patientId == null ? 0 : patientId); ps.setLong(5, excludeId == null ? 0 : excludeId);
+                try (ResultSet rs = ps.executeQuery()) { while (rs.next()) {
+                    var range = readRange(rs);
+                    if (rs.getLong("id_odontologo") == dentistId) dentistAppointments.add(range);
+                    if (patientId != null && rs.getLong("id_paciente") == patientId) patientAppointments.add(range);
+                } }
+            }
+        }
+        return pe.odontosync.model.AgendaAvailability.slots(minutes, schedules, blocks, dentistAppointments, patientAppointments);
+    }
+
+    private pe.odontosync.model.AgendaAvailability.Range readRange(ResultSet rs) throws SQLException {
+        Time from = rs.getTime("hora_inicio"), to = rs.getTime("hora_fin");
+        return new pe.odontosync.model.AgendaAvailability.Range(from == null ? null : from.toLocalTime(), to == null ? null : to.toLocalTime());
+    }
+
     @Override
     public Optional<Long> findCoveringSchedule(
         long clinicId, long dentistId, int dayOfWeek, LocalTime start, LocalTime end
@@ -389,6 +463,7 @@ public final class JdbcAgendaDAO implements AgendaCrudDAO {
              PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             JdbcEspecialidadDAO.lockCatalog(cn, clinicId);
             validateSpecialtyForWrite(cn, clinicId, null, patientId, dentistId, specialtyId);
+            validateAvailabilityForWrite(clinicId, patientId, dentistId, date, start, end, null);
             int i=1;
             ps.setLong(i++, clinicId); ps.setLong(i++, patientId); ps.setLong(i++, dentistId);
             setNullableLong(ps, i++, specialtyId); setNullableLong(ps, i++, scheduleId);
@@ -417,6 +492,7 @@ public final class JdbcAgendaDAO implements AgendaCrudDAO {
         try (Connection cn = DatabaseConnection.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
             JdbcEspecialidadDAO.lockCatalog(cn, clinicId);
             validateSpecialtyForWrite(cn, clinicId, appointmentId, patientId, dentistId, specialtyId);
+            validateAvailabilityForWrite(clinicId, patientId, dentistId, date, start, end, appointmentId);
             int i=1;
             ps.setLong(i++, patientId); ps.setLong(i++, dentistId);
             setNullableLong(ps, i++, specialtyId); setNullableLong(ps, i++, scheduleId);
@@ -433,6 +509,17 @@ public final class JdbcAgendaDAO implements AgendaCrudDAO {
         try (Connection cn = DatabaseConnection.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setLong(1, stateId); ps.setLong(2, clinicId); ps.setLong(3, appointmentId);
             if (ps.executeUpdate()!=1) throw new SQLException("No se encontró la cita para actualizar su estado.");
+        }
+    }
+
+    private void validateAvailabilityForWrite(long clinicId, long patientId, long dentistId,
+        LocalDate date, LocalTime start, LocalTime end, Long excludeId) throws SQLException {
+        if (!patientIsActive(clinicId, patientId) || !dentistIsActive(clinicId, dentistId)
+            || findCoveringSchedule(clinicId, dentistId, date.getDayOfWeek().getValue(), start, end).isEmpty()
+            || isBlocked(clinicId, dentistId, date, start, end)
+            || dentistOverlaps(clinicId, dentistId, date, start, end, excludeId)
+            || patientOverlaps(clinicId, patientId, date, start, end, excludeId)) {
+            throw new IllegalArgumentException("La disponibilidad cambió. Actualiza los horarios y vuelve a seleccionar una opción libre.");
         }
     }
 

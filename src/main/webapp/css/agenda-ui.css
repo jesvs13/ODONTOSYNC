@@ -163,3 +163,134 @@
     flex: 1 1 auto;
   }
 }
+
+/* P96: calendario común, detalles y disponibilidad */
+.agenda-calendar {padding:16px;margin-bottom:16px;}
+.calendar-toolbar,.calendar-nav,.calendar-views {display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;}
+.calendar-legend {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;}
+.cal-grid {display:grid;gap:8px;overflow-x:auto;}
+.cal-week,.cal-month {grid-template-columns:repeat(7,minmax(130px,1fr));}
+.cal-day.cal-grid {grid-template-columns:1fr;}
+.cal-grid>.cal-day {border:1px solid #dce4ed;border-radius:8px;padding:8px;min-height:125px;background:#fff;min-width:0;}
+.cal-grid>.cal-current {border:2px solid #2475ae;}
+.cal-outside {opacity:.72;}
+.cal-day-heading {display:block;width:100%;border:0;background:none;text-align:left;font:inherit;font-weight:700;padding:4px;cursor:pointer;color:#244b68;}
+.cal-event {display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:0;border-left:4px solid #64748b;border-radius:5px;padding:7px;margin:5px 0;background:#eef2f7;color:#24354b;cursor:pointer;overflow-wrap:anywhere;}
+.cal-event small {font-size:.72rem;}
+.cal-event.state-confirmada {background:#e1efff;border-color:#2563eb;color:#1e40af;}
+.cal-event.state-atendida {background:#dcfce7;border-color:#15803d;color:#166534;}
+.cal-event.state-pendiente {background:#fef3c7;border-color:#d97706;color:#92400e;}
+.cal-event.state-cancelada {background:#fee2e2;border-color:#dc2626;color:#991b1b;}
+.cal-event.state-no_asistio {background:#e5e7eb;border-color:#64748b;color:#475569;}
+.cal-empty {display:block;color:#64748b;padding:8px 4px;}
+.calendar-detail-data {display:grid;grid-template-columns:minmax(95px,1fr) 2fr;gap:8px 14px;padding:12px;}
+.calendar-detail-data dt {font-weight:600;}.calendar-detail-data dd {margin:0;overflow-wrap:anywhere;}
+.agenda-availability {border:1px solid #dce4ed;border-radius:10px;padding:12px;display:grid;gap:8px;}
+.agenda-availability input {max-width:140px;}.slot-legend {font-size:.78rem;color:#526477;}
+.slot-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;max-height:250px;overflow:auto;}
+.slot {border:1px solid #86cba6;border-radius:6px;padding:8px;font:inherit;font-size:.82rem;background:#e9f9ee;color:#166534;cursor:pointer;}
+.slot:disabled {cursor:not-allowed;opacity:1;}.slot-ocupado {background:#fee2e2;border-color:#f3b7b7;color:#991b1b;}.slot-bloqueado {background:#e5e7eb;border-color:#cbd5e1;color:#475569;}.slot-paciente_ocupado {background:#fef3c7;border-color:#f5d27b;color:#92400e;}.slot.selected {background:#146c98;color:#fff;border-color:#146c98;}
+[data-cal-list][hidden],[data-cal-grid][hidden] {display:none!important;}
+[data-new-patient-status] {color:#991b1b;}
+
+@media(min-width:1021px){.agenda-filter-card-compact .agenda-filters-dentist{grid-template-columns:repeat(3,minmax(105px,1fr)) minmax(140px,1fr) minmax(150px,1.4fr) auto;}}
+
+.cal-event.state-blocked,.status-bloqueado{background:#e5e7eb;color:#475569;border-color:#64748b;cursor:default;}
+
+/* P96.1: agenda compacta, calendario cronológico y detalle de cita. */
+.agenda-calendar [data-cal-note] { margin:8px 0 12px; }
+.calendar-views .btn,.calendar-nav .btn { min-width:0; padding:9px 13px; }
+.calendar-views .btn { flex:0 0 auto; }
+.calendar-nav strong { text-transform:capitalize; }
+.cal-month { grid-template-columns:repeat(7,minmax(100px,1fr));gap:5px; }
+.cal-weekday { color:var(--muted); font-size:12px; font-weight:700; text-align:center; padding:8px 0 5px; }
+.cal-month>.cal-day { height:106px; min-height:106px; padding:5px; overflow:hidden; }
+.cal-month .cal-day-heading { padding:2px 4px; margin-bottom:3px; font-size:12px; }
+.cal-month>.cal-current { border:1px solid #2475ae; box-shadow:inset 0 0 0 1px #2475ae; }
+.cal-month .cal-current .cal-day-heading { color:#146c98; }
+.cal-month .cal-outside { background:#f7fafc; }
+.cal-event-compact { display:flex; flex-direction:row; align-items:center; gap:5px; height:22px; margin:3px 0; padding:2px 4px; border-left-width:3px; font-size:11px; overflow:hidden; white-space:nowrap; }
+.cal-event-compact strong { flex-shrink:0; font-size:10px; }
+.cal-event-compact span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cal-more { width:100%; border:0; background:transparent; color:var(--blue); padding:3px 5px; text-align:left; font-size:11px; font-weight:700; cursor:pointer; }
+.cal-timeline { display:block; overflow:auto; max-height:min(70vh,760px); border:1px solid #dce4ed; border-radius:10px; }
+.cal-time-inner { display:grid; min-width:100%; width:max-content; }
+.cal-timeline-day .cal-time-inner { width:100%; }
+.cal-time-header { position:sticky; top:0; z-index:2; background:#f8fbfd; color:var(--navy); border:0; border-bottom:1px solid #dce4ed; border-right:1px solid #dce4ed; padding:11px 6px; text-align:center; font:inherit; font-size:12px; font-weight:700; }
+button.cal-time-header { cursor:pointer; }
+.cal-today-head { background:#e8f3fa; color:#146c98; }
+.cal-all-day,.cal-all-day-label { min-height:28px; border-bottom:1px solid #dce4ed; border-right:1px solid #e2e8f0; padding:3px; background:#f8fbfd; min-width:0; }
+.cal-all-day-label { font-size:10px; color:var(--muted); align-content:center; text-align:center; }
+.cal-time-axis { position:sticky; left:0; z-index:1; background:#f8fbfd; border-right:1px solid #dce4ed; }
+.cal-hour { position:absolute; right:6px; font-size:11px; color:var(--muted); padding:2px 0; }
+.cal-track { position:relative; min-width:0; border-right:1px solid #dce4ed; background:repeating-linear-gradient(to bottom,#e0e8f0 0px,#e0e8f0 1px,transparent 1px,transparent 36px,#edf2f6 36px,#edf2f6 37px,transparent 37px,transparent 72px); }
+.cal-today-track { background-color:#f6fbff; }
+.cal-track-note { display:block; color:var(--muted); padding:5px; }
+.cal-timed-event { position:absolute; box-sizing:border-box; display:block; margin:0; padding:3px 5px; border-left-width:3px; font-size:11px; overflow:hidden; line-height:1.2; border-bottom:1px solid white; border-right:1px solid white; }
+.cal-timed-event strong,.cal-timed-event span,.cal-timed-event small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cal-timed-event small { font-size:10px; }
+.cal-short-event { display:flex; flex-direction:row; align-items:center; gap:4px; padding:0 3px; }
+.cal-short-event strong { flex-shrink:0; font-size:10px; }
+.cal-short-event span { min-width:0; }
+.cal-short-event small { display:none; }
+.cal-event:focus-visible,.cal-more:focus-visible,.cal-day-heading:focus-visible,.cal-time-header:focus-visible,.slot:focus-visible { outline:2px solid #146c98; outline-offset:-2px; }
+/* Las alturas de los campos no deben estirarse con el contenido de la columna contigua. */
+.crud-dialog.agenda-dialog[data-agenda-dialog] { width:min(820px,calc(100vw - 24px)); max-height:92dvh; padding:0; overflow:hidden; }
+[data-agenda-dialog][open] { display:flex; flex-direction:column; }
+[data-agenda-dialog] .agenda-dialog-head { position:static; margin:0; padding:16px 20px; flex:0 0 auto; }
+[data-agenda-dialog] .agenda-form { display:flex; flex-direction:column; min-height:0; gap:0; overflow:hidden; }
+.agenda-editor-body { overflow:auto; min-height:0; padding:14px 20px; display:grid; gap:12px; overscroll-behavior:contain; }
+.agenda-editor-section,.agenda-availability { border:1px solid #dce4ed; border-radius:10px; padding:12px; display:grid; gap:10px; }
+.agenda-section-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.agenda-section-heading h3 { margin:0 0 3px; font-size:13px; color:var(--navy); }
+.agenda-section-heading p { font-size:11px; margin:0; color:var(--muted); }
+.agenda-section-heading .btn { flex-shrink:0; padding:7px 10px; }
+.agenda-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:10px 14px; }
+.agenda-fields label { min-width:0; display:grid; grid-auto-rows:max-content; align-content:start; gap:5px; }
+.agenda-fields input,.agenda-fields select { height:39px; min-height:39px; padding:8px 10px; font:inherit; font-weight:400; }
+.agenda-fields textarea { padding:8px 10px; font-weight:400; }
+.agenda-fields label small { font-size:10px; }
+.agenda-availability p { margin:0; }
+.agenda-availability input { max-width:none; }
+.slot-legend { display:flex; gap:7px 12px; flex-wrap:wrap; }
+.slot-key { display:inline-flex; align-items:center; gap:5px; }
+.slot-key::before { content:''; width:10px; height:10px; border-radius:3px; border:1px solid; }
+.slot-free::before { background:#e9f9ee; border-color:#86cba6; }.slot-busy::before { background:#fee2e2; border-color:#f3b7b7; }.slot-block::before { background:#e5e7eb; border-color:#cbd5e1; }.slot-patient::before { background:#fef3c7; border-color:#f5d27b; }
+.slot-grid { grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); max-height:180px; gap:5px; }
+.slot { padding:7px 4px; font-size:11px; white-space:nowrap; }
+.slot-selection-active { color:#146c98!important; font-weight:700!important; }
+[data-agenda-dialog] .agenda-editor-footer { flex:0 0 auto; margin:0; padding:12px 20px; border-top:1px solid var(--border); background:#fff; }
+/* Modal de detalle: datos, acción principal y acciones de consulta separadas. */
+.crud-dialog.calendar-detail-dialog { width:min(600px,calc(100vw - 24px)); padding:20px; }
+.calendar-detail-dialog .crud-head { align-items:center; margin:0 0 16px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+.cal-detail-hero { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+.cal-avatar { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border-radius:50%; background:#e7f1f7; color:#146c98; font-weight:700; }
+.cal-person { flex:1; min-width:0; display:grid; gap:3px; overflow-wrap:anywhere; }
+.cal-person small { color:var(--muted); font-size:11px; }.cal-person strong { color:var(--navy); font-size:16px; }
+.calendar-detail-data { margin:0; border:1px solid #e1e9ef; background:#f7fafc; border-radius:10px; padding:14px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.calendar-detail-data div { min-width:0; }.calendar-detail-data dt { color:var(--muted); font-size:11px; margin-bottom:3px; font-weight:500; }.calendar-detail-data dd { color:var(--navy); font-size:13px; font-weight:600; }
+.cal-reason { grid-column:1/-1; border-top:1px solid #dce4ed; padding-top:10px; }
+.calendar-detail-actions { display:grid; gap:8px; margin-top:16px; }
+.cal-primary-actions .btn { width:100%; }
+.cal-secondary-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.cal-secondary-actions>a,.cal-secondary-actions>form { flex:1 1 135px; }
+.cal-secondary-actions>form { margin:0; }.cal-secondary-actions>form .btn { width:100%; }
+@media(max-width:620px){
+  .agenda-editor-body { padding:10px 12px; }
+  [data-agenda-dialog] .agenda-dialog-head,[data-agenda-dialog] .agenda-editor-footer { padding:12px; }
+  .agenda-fields { grid-template-columns:minmax(0,1fr); }
+  .agenda-section-heading { flex-wrap:wrap; }
+  .agenda-editor-footer .btn { flex:1; }
+  .calendar-detail-data { gap:12px; }
+  .cal-month { grid-template-columns:repeat(7,minmax(86px,1fr)); }
+}
+
+/* Paquete 97: la disponibilidad se pinta detrás de las citas, nunca a partir del filtro visible. */
+.calendar-work-legend {display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:#526d82;margin:8px 0;}
+.calendar-work-legend span::before {content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+.work-free-key::before {background:#a8e4ca;}.work-active-key::before {background:#e3eef5;}.work-off-key::before {background:#d9dfe6;}
+.cal-track.cal-work-known {background:repeating-linear-gradient(to bottom,#cdd8e3 0px,#cdd8e3 1px,#edf1f5 1px,#edf1f5 36px,#e0e6ed 36px,#e0e6ed 37px,#edf1f5 37px,#edf1f5 72px);}
+.cal-work-band,.cal-free-band {position:absolute;left:0;right:0;box-sizing:border-box;pointer-events:none;overflow:hidden;}
+.cal-work-band {background:#e4eff8b0;}.cal-free-band {background:#d8f5e5b8;border-left:2px solid #7bcaa4;color:#226344;}
+.cal-free-band small {display:block;padding:3px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-timed-event {z-index:2;}

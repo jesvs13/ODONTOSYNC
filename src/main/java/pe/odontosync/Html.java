@@ -9,6 +9,14 @@ public final class Html {
             .replace("\"", "&quot;").replace("'", "&#39;");
     }
 
+    public static String moduleLabel(String key, Role role) {
+        if (role == Role.ODONTOLOGO) {
+            if ("agenda".equals(key)) return "Mis citas";
+            if ("horarios".equals(key)) return "Mis horarios";
+        }
+        return moduleLabel(key);
+    }
+
     public static String moduleLabel(String key) {
         return switch (key) {
             case "dashboard" -> "Dashboard";

@@ -2,6 +2,7 @@ package pe.odontosync.security;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ class SecurityHeadersTest {
         assertEquals("camera=(), microphone=(), geolocation=()",
             headers.get("Permissions-Policy"));
         assertEquals(5, headers.size());
+        assertTrue(headers.get("Content-Security-Policy").contains("connect-src 'self';"));
     }
 
     @Test

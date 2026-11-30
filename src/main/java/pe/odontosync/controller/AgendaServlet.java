@@ -20,7 +20,10 @@ import pe.odontosync.service.AgendaService;
 /** Agenda funcional: alta, reprogramación, estados, filtros y validación de disponibilidad. */
 @WebServlet("/agenda")
 public final class AgendaServlet extends HttpServlet {
-    private final AgendaService service = new AgendaService(new JdbcAgendaDAO());
+    private final JdbcAgendaDAO dao = new JdbcAgendaDAO();
+    private final AgendaService service = new AgendaService(dao);
+    private final pe.odontosync.service.PacienteService patientService =
+        new pe.odontosync.service.PacienteService(new pe.odontosync.dao.JdbcPacienteDAO());
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res)
@@ -28,18 +31,59 @@ public final class AgendaServlet extends HttpServlet {
         User current = currentUser(req, res);
         if (current == null) return;
 
+        if ("disponibilidad".equals(value(req, "accion"))) {
+            availability(req, res, current);
+            return;
+        }
         try {
             boolean hasFilters = req.getParameterMap().keySet().stream()
                 .anyMatch(k -> k.equals("desde") || k.equals("hasta") || k.equals("estado") || k.equals("q"));
-            String from = hasFilters ? value(req, "desde") : LocalDate.now().toString();
-            String to = hasFilters ? value(req, "hasta") : LocalDate.now().plusDays(30).toString();
+            LocalDate today = LocalDate.now();
+            LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
+            String from = hasFilters ? value(req, "desde") : monday.toString();
+            String to = hasFilters ? value(req, "hasta") : monday.plusDays(6).toString();
             String status = value(req, "estado");
             String query = value(req, "q");
 
             req.setAttribute("user", current);
             req.setAttribute("active", "agenda");
             req.setAttribute("canScheduleAgenda", service.canSchedule(current.role()));
-            req.setAttribute("agenda", service.list(current, from, to, status, query));
+            var appointments = service.list(current, from, to, status, query);
+            String dentistFilter = service.canSchedule(current.role()) ? value(req, "odontologo") : "";
+            if (!dentistFilter.isBlank()) {
+                long dentistId = parseId(dentistFilter, "odontólogo");
+                appointments = appointments.stream().filter(c -> c.idOdontologo() == dentistId).toList();
+            }
+            req.setAttribute("filterDentist", dentistFilter);
+            req.setAttribute("agenda", appointments);
+            req.setAttribute("calendarBlocks", dao.calendarBlocks(current.clinicId(),
+                current.role() == pe.odontosync.Role.ODONTOLOGO ? current.id() : null,
+                dentistFilter.isBlank() ? null : parseId(dentistFilter, "odontólogo"),
+                from.isBlank() ? null : LocalDate.parse(from), to.isBlank() ? null : LocalDate.parse(to)));
+            // Espacios libres calculados sin filtros de búsqueda/estado para no ocultar ocupaciones.
+            boolean scopedCalendar = current.role() == pe.odontosync.Role.ODONTOLOGO || !dentistFilter.isBlank();
+            if (scopedCalendar && !from.isBlank() && !to.isBlank()) {
+                LocalDate a = LocalDate.parse(from), b = LocalDate.parse(to);
+                long days = java.time.temporal.ChronoUnit.DAYS.between(a,b);
+                if (days >= 0 && days <= 6) {
+                    var scheduleDao = new pe.odontosync.dao.JdbcHorarioDAO();
+                    var weekly = current.role() == pe.odontosync.Role.ODONTOLOGO
+                        ? scheduleDao.findDetailedByDentistUser(current.clinicId(),current.id())
+                        : scheduleDao.findDetailedByClinic(current.clinicId()).stream().filter(h -> h.idOdontologo()==parseId(dentistFilter,"odontólogo")).toList();
+                    req.setAttribute("calendarWork",weekly.stream().filter(h -> "ACTIVO".equals(h.estado())).toList());
+                    var free = new java.util.ArrayList<pe.odontosync.model.CalendarFree>();
+                    if (!weekly.isEmpty()) {
+                        long dentistId = weekly.get(0).idOdontologo();
+                        var now = java.time.LocalDateTime.now();
+                        for (LocalDate date=a; !date.isAfter(b);date=date.plusDays(1)) {
+                            if(date.isBefore(now.toLocalDate())) continue;
+                            var slots=dao.availability(current.clinicId(),dentistId,null,date,15,null);
+                            free.addAll(pe.odontosync.model.CalendarFree.merge(date,slots,now));
+                        }
+                    }
+                    req.setAttribute("calendarFree",free);
+                }
+            }
             req.setAttribute("agendaStates", service.states());
             req.setAttribute("filterFrom", from);
             req.setAttribute("filterTo", to);
@@ -97,6 +141,10 @@ public final class AgendaServlet extends HttpServlet {
             return;
         }
 
+        if ("crear_paciente".equals(value(req, "accion"))) {
+            createPatient(req, res, current);
+            return;
+        }
         try {
             switch (value(req, "accion")) {
                 case "crear" -> {
@@ -110,7 +158,7 @@ public final class AgendaServlet extends HttpServlet {
                     );
                     AuditLog.businessChange(current, "CREATE", "CITA", id);
                     flash(req, "agendaSuccess", "Cita registrada correctamente con estado PENDIENTE.");
-                    res.sendRedirect(req.getContextPath() + "/agenda?editar=" + id);
+                    res.sendRedirect(req.getContextPath() + "/agenda?desde=" + value(req,"fecha") + "&hasta=" + value(req,"fecha") + "&vista=day&dia=" + value(req,"fecha"));
                     return;
                 }
                 case "actualizar" -> {
@@ -140,7 +188,9 @@ public final class AgendaServlet extends HttpServlet {
             AppLog.error("Fallo guardando agenda", ex);
             String sqlState = ex.getSQLState();
             String message;
-            if ("23000".equals(sqlState)) {
+            if ("45000".equals(sqlState)) {
+                message = "El horario dejó de estar disponible. Actualiza la disponibilidad y selecciona otro horario.";
+            } else if ("23000".equals(sqlState)) {
                 message = "No se pudo guardar la cita por una relación inválida. Verifica paciente, odontólogo y especialidad.";
             } else if (sqlState != null && sqlState.startsWith("42")) {
                 message = "No se pudo guardar la cita por un error interno de consulta SQL. Revisa el log de Tomcat.";
@@ -154,6 +204,57 @@ public final class AgendaServlet extends HttpServlet {
             flash(req, "agendaError", message);
         }
         res.sendRedirect(req.getContextPath() + "/agenda");
+    }
+
+    private void availability(HttpServletRequest req, HttpServletResponse res, User current) throws IOException {
+        if (!service.canSchedule(current.role())) { res.sendError(403); return; }
+        res.setHeader("Cache-Control", "no-store");
+        res.setContentType("text/plain;charset=UTF-8");
+        try {
+            long dentistId = parseId(value(req, "id_odontologo"), "odontólogo");
+            String rawPatient = value(req, "id_paciente"), rawEdit = value(req, "id_cita");
+            Long patientId = rawPatient.isBlank() ? null : parseId(rawPatient, "paciente");
+            Long exclude = rawEdit.isBlank() ? null : parseId(rawEdit, "cita");
+            LocalDate date = LocalDate.parse(value(req, "fecha"));
+            int minutes = Integer.parseInt(value(req, "duracion"));
+            if (date.isBefore(LocalDate.now()) || minutes < 15 || minutes > 240
+                || !dao.dentistIsActive(current.clinicId(), dentistId)
+                || (patientId != null && !dao.patientIsActive(current.clinicId(), patientId))) {
+                throw new IllegalArgumentException("Selecciona una fecha y datos activos de tu clínica.");
+            }
+            if (exclude != null) {
+                var existing = service.findVisible(current, exclude).orElseThrow(() -> new IllegalArgumentException("Cita no disponible."));
+                if (!java.util.List.of("PENDIENTE", "CONFIRMADA").contains(existing.estado()))
+                    throw new IllegalArgumentException("Cita no reprogramable.");
+            }
+            var slots = dao.availability(current.clinicId(), dentistId, patientId, date, minutes, exclude);
+            for (var slot : slots) res.getWriter().println(slot.start() + "," + slot.end() + "," + slot.status());
+        } catch (IllegalArgumentException | java.time.DateTimeException ex) {
+            res.setStatus(400); res.getWriter().print("Verifica la fecha, duración, paciente y odontólogo.");
+        } catch (SQLException ex) {
+            AppLog.error("Fallo consultando disponibilidad", ex);
+            res.setStatus(503); res.getWriter().print("No se pudo consultar la disponibilidad.");
+        }
+    }
+
+    private void createPatient(HttpServletRequest req, HttpServletResponse res, User current) throws IOException {
+        if (!service.canSchedule(current.role())) { res.sendError(403); return; }
+        res.setHeader("Cache-Control", "no-store");
+        res.setContentType("text/plain;charset=UTF-8");
+        try {
+            long id = patientService.create(current, value(req,"tipo_documento"), value(req,"numero_documento"),
+                value(req,"nombres"), value(req,"apellidos"), value(req,"fecha_nacimiento"), value(req,"sexo"),
+                value(req,"direccion"), value(req,"telefono"), value(req,"correo"), value(req,"ocupacion"),
+                value(req,"contacto_emergencia"), value(req,"telefono_emergencia"), "ACTIVO");
+            AuditLog.businessChange(current,"CREATE","PACIENTE",id);
+            res.setStatus(201); res.getWriter().print(id);
+        } catch (IllegalArgumentException ex) {
+            res.setStatus(400); res.getWriter().print(ex.getMessage());
+        } catch (SQLException ex) {
+            AppLog.error("Fallo creando paciente desde agenda",ex);
+            res.setStatus("23000".equals(ex.getSQLState()) ? 409 : 503);
+            res.getWriter().print("No se pudo registrar el paciente. Verifica si el documento ya existe.");
+        }
     }
 
     private User currentUser(HttpServletRequest req, HttpServletResponse res) throws IOException {

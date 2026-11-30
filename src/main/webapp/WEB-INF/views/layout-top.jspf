@@ -10,7 +10,7 @@ String csrf = (String) session.getAttribute("csrf");
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title><%= Html.escape(active.equals("Inicio") ? user.role().heading() : Html.moduleLabel(active)) %> | OdontoSync</title>
+  <title><%= Html.escape(active.equals("Inicio") ? user.role().heading() : Html.moduleLabel(active, user.role())) %> | OdontoSync</title>
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
@@ -35,7 +35,7 @@ String csrf = (String) session.getAttribute("csrf");
                : "historias".equals(module) ? base + "/historias"
                : base + "/modulo/" + module;
       %>
-        <a class="nav-link <%= active.equals(module) ? "active" : "" %>" href="<%= Html.escape(moduleHref) %>"><span class="dot"></span><%= Html.escape(Html.moduleLabel(module)) %></a>
+        <a class="nav-link <%= active.equals(module) ? "active" : "" %>" href="<%= Html.escape(moduleHref) %>"><span class="dot"></span><%= Html.escape(Html.moduleLabel(module, user.role())) %></a>
       <% } %>
     </nav>
     <div class="account">
@@ -51,7 +51,7 @@ String csrf = (String) session.getAttribute("csrf");
         <img src="<%= Html.escape(base) %>/brand/icon-32.png" width="32" height="32" alt="" aria-hidden="true">
         <strong>OdontoSync</strong>
       </a>
-      <span class="breadcrumb">/ &nbsp; <%= Html.escape(active.equals("Inicio") ? "Inicio / " + user.role().heading() : Html.moduleLabel(active)) %></span>
+      <span class="breadcrumb">/ &nbsp; <%= Html.escape(active.equals("Inicio") ? "Inicio / " + user.role().heading() : Html.moduleLabel(active, user.role())) %></span>
       <span class="role-chip"><%= Html.escape(user.role().label()) %></span>
       <form action="<%= Html.escape(base) %>/logout" method="post">
         <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">

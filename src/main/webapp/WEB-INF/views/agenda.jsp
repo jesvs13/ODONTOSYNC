@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List,java.util.Map,java.time.LocalDate,pe.odontosync.Role,pe.odontosync.model.*" %>
 <%@ include file="layout-top.jspf" %>
-<link rel="stylesheet" href="<%= Html.escape(base) %>/css/agenda-ui.css?v=20261120-issue29-ux1">
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/agenda-ui.css?v=20261130-p97">
 <%
 List<CitaDetalle> appointments = (List<CitaDetalle>) request.getAttribute("agenda");
 List<PacienteOpcion> patients = (List<PacienteOpcion>) request.getAttribute("agendaPatients");
@@ -17,6 +17,10 @@ String filterFrom = (String) request.getAttribute("filterFrom");
 String filterTo = (String) request.getAttribute("filterTo");
 String filterStatus = (String) request.getAttribute("filterStatus");
 String filterQuery = (String) request.getAttribute("filterQuery");
+String filterDentist = (String) request.getAttribute("filterDentist");
+List<pe.odontosync.dao.JdbcAgendaDAO.CalendarBlock> calendarBlocks = (List<pe.odontosync.dao.JdbcAgendaDAO.CalendarBlock>) request.getAttribute("calendarBlocks");
+List<HorarioDetalle> calendarWork = (List<HorarioDetalle>) request.getAttribute("calendarWork");
+List<CalendarFree> calendarFree = (List<CalendarFree>) request.getAttribute("calendarFree");
 boolean canSchedule = Boolean.TRUE.equals(request.getAttribute("canScheduleAgenda"));
 boolean editing = edit != null;
 boolean autoOpenEditor = editing || preselectedPatientId != null;
@@ -60,7 +64,7 @@ if (appointments != null) for (CitaDetalle x : appointments) {
 </section>
 
 <section class="agenda-filter-card agenda-filter-card-compact">
-  <form class="agenda-filters" action="<%= Html.escape(base) %>/agenda" method="get">
+  <form class="agenda-filters <%= canSchedule ? "agenda-filters-dentist" : "" %>" action="<%= Html.escape(base) %>/agenda" method="get">
     <label>Desde
       <input type="date" name="desde" value="<%= Html.escape(filterFrom == null ? "" : filterFrom) %>">
     </label>
@@ -77,6 +81,15 @@ if (appointments != null) for (CitaDetalle x : appointments) {
         <% } %>
       </select>
     </label>
+    <% if (canSchedule) { %>
+    <label>Odontólogo
+      <select name="odontologo"><option value="">Todos</option>
+        <% if (dentists != null) for (OdontologoOpcion d : dentists) { %>
+        <option value="<%= d.idOdontologo() %>" <%= String.valueOf(d.idOdontologo()).equals(filterDentist) ? "selected" : "" %>><%= Html.escape(d.nombre()) %></option>
+        <% } %>
+      </select>
+    </label>
+    <% } %>
     <label class="agenda-query">Buscar
       <input name="q" maxlength="80"
              value="<%= Html.escape(filterQuery == null ? "" : filterQuery) %>"
@@ -89,7 +102,32 @@ if (appointments != null) for (CitaDetalle x : appointments) {
   </form>
 </section>
 
-<section class="table-card crud-list agenda-list agenda-list-compact">
+<section class="table-card agenda-calendar" data-calendar data-work-known="<%= calendarWork != null %>" data-personal="<%= user.role() == Role.ODONTOLOGO %>" data-today="<%= LocalDate.now() %>" data-from="<%= Html.escape(filterFrom) %>" data-to="<%= Html.escape(filterTo) %>" data-base="<%= Html.escape(base) %>">
+  <div class="calendar-toolbar">
+    <div class="calendar-nav"><button type="button" class="btn secondary" data-cal-prev aria-label="Período anterior">‹</button><button type="button" class="btn secondary" data-cal-today>Hoy</button><button type="button" class="btn secondary" data-cal-next aria-label="Período siguiente">›</button><strong data-cal-title></strong></div>
+    <div class="calendar-views" aria-label="Vista del calendario">
+      <button type="button" class="btn secondary" data-cal-view="day">Día</button><button type="button" class="btn secondary" data-cal-view="week">Semana</button><button type="button" class="btn secondary" data-cal-view="month">Mes</button><button type="button" class="btn secondary" data-cal-view="list">Lista</button>
+    </div>
+  </div>
+  <p class="calendar-legend"><span class="appointment-status status-pendiente">Pendiente</span> <span class="appointment-status status-confirmada">Confirmada</span> <span class="appointment-status status-atendida">Atendida</span> <span class="appointment-status status-cancelada">Cancelada</span> <span class="appointment-status status-no_asistio">No asistió</span> <span class="appointment-status status-bloqueado">Bloqueado</span></p>
+  <p data-cal-note class="table-secondary"></p>
+  <div data-cal-grid></div>
+  <% if(calendarWork != null) { %><div class="calendar-work-legend"><span class="work-free-key">Libre (intervalos de 15 min)</span><span class="work-active-key">Jornada activa</span><span class="work-off-key">Fuera de jornada</span></div><% } %>
+  <div hidden data-calendar-work>
+  <% if(calendarWork != null) for(var h:calendarWork) { %><span data-work-day="<%= h.diaSemana() %>" data-work-start="<%= h.horaInicio() %>" data-work-end="<%= h.horaFin() %>"></span><% } %>
+  <% if(calendarFree != null) for(var f:calendarFree) { %><span data-free-date="<%= f.date() %>" data-free-start="<%= f.start() %>" data-free-end="<%= f.end() %>"></span><% } %>
+  </div>
+  <div hidden data-calendar-blocks>
+  <% if (calendarBlocks != null) for (var b : calendarBlocks) { %>
+    <span data-block-date="<%= b.date() %>" data-block-start="<%= b.start() == null ? "" : b.start() %>" data-block-end="<%= b.end() == null ? "" : b.end() %>" data-block-dentist="<%= Html.escape(b.dentist()) %>"></span>
+  <% } %>
+  </div>
+</section>
+<dialog class="crud-card crud-dialog agenda-dialog calendar-detail-dialog" data-cal-detail aria-labelledby="cal-detail-title">
+  <div class="crud-head"><h2 id="cal-detail-title">Detalle de cita</h2><button class="btn secondary" type="button" data-cal-close>Cerrar</button></div>
+  <div data-cal-data></div><div class="calendar-detail-actions" data-cal-actions></div>
+</dialog>
+<section class="table-card crud-list agenda-list agenda-list-compact" data-cal-list>
   <div class="table-top agenda-table-top">
     <div>
       <h2><%= user.role() == Role.ODONTOLOGO ? "Agenda personal" : "Citas de la clínica" %></h2>
@@ -114,7 +152,7 @@ if (appointments != null) for (CitaDetalle x : appointments) {
       </thead>
       <tbody>
       <% if (appointments != null) for (CitaDetalle c : appointments) { %>
-        <tr>
+        <tr data-cita="<%= c.idCita() %>" data-date="<%= c.fecha() %>" data-start="<%= c.horaInicio() %>" data-end="<%= c.horaFin() %>" data-patient="<%= Html.escape(c.paciente()) %>" data-dentist="<%= Html.escape(c.odontologo()) %>" data-patient-id="<%= c.idPaciente() %>" data-specialty="<%= Html.escape(c.especialidad()) %>" data-reason="<%= Html.escape(c.motivo()) %>" data-state="<%= Html.escape(c.estado()) %>">
           <td>
             <strong><%= c.fecha() %></strong><br>
             <small class="table-secondary"><%= c.horaInicio() %> - <%= c.horaFin() %></small>
@@ -182,7 +220,7 @@ if (appointments != null) for (CitaDetalle x : appointments) {
 
               <% if ("ATENDIDA".equals(c.estado()) && user.role() == Role.ODONTOLOGO) { %>
                 <a class="btn tiny secondary" href="<%= Html.escape(base) %>/atencion?id=<%= c.idCita() %>">Ver atención</a>
-                <a class="btn tiny secondary" href="<%= Html.escape(base) %>/historias?paciente=<%= c.idPaciente() %>">Historia</a>
+                <a class="btn tiny secondary" href="<%= Html.escape(base) %>/historias?paciente=<%= c.idPaciente() %>">Historia clínica</a>
               <% } %>
 
               <% if ("CANCELADA".equals(c.estado()) || "NO_ASISTIO".equals(c.estado())) { %>
@@ -207,16 +245,16 @@ if (appointments != null) for (CitaDetalle x : appointments) {
 
 <% if (canSchedule) { %>
 <dialog class="crud-card crud-dialog agenda-dialog"
-        data-agenda-dialog
+        data-agenda-dialog aria-labelledby="agenda-editor-title"
         data-auto-open="<%= autoOpenEditor %>">
   <div class="crud-head agenda-dialog-head">
     <div>
       <span class="agenda-dialog-eyebrow">AGENDA</span>
-      <h2><%= editing ? "Reprogramar / editar cita" : "Registrar nueva cita" %></h2>
+      <h2 id="agenda-editor-title"><%= editing ? "Reprogramar / editar cita" : "Registrar nueva cita" %></h2>
       <p>OdontoSync valida horario del odontólogo, bloqueos y cruces con otras citas.</p>
     </div>
     <div class="crud-head-actions">
-      <a class="btn secondary" href="<%= Html.escape(base) %>/horarios">Horarios</a>
+      <a class="btn secondary" href="<%= Html.escape(base) %>/horarios" data-editor-schedules target="_blank" rel="noopener" title="Consultar horarios en otra pestaña sin cerrar la cita">Horarios</a>
       <a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Cerrar</a>
     </div>
   </div>
@@ -226,6 +264,14 @@ if (appointments != null) for (CitaDetalle x : appointments) {
     <input type="hidden" name="accion" value="<%= editing ? "actualizar" : "crear" %>">
     <% if (editing) { %><input type="hidden" name="id_cita" value="<%= edit.idCita() %>"><% } %>
 
+    <div class="agenda-editor-body">
+    <section class="agenda-editor-section span-2 patient-section">
+      <div class="agenda-section-heading"><div><h3>1. Paciente existente</h3><p>Busca y selecciona la ficha del paciente.</p></div>
+      <% if (!editing) { %><button type="button" class="btn secondary" data-open-new-patient>+ Nuevo paciente</button><% } %></div>
+      <div class="agenda-fields">
+    <label>Buscar por nombre o documento
+      <input id="agenda-patient-search" type="search" placeholder="Nombre o DNI" autocomplete="off">
+    </label>
     <label>Paciente
       <select id="agenda-patient" name="id_paciente" required>
         <option value="">Selecciona un paciente</option>
@@ -237,7 +283,12 @@ if (appointments != null) for (CitaDetalle x : appointments) {
         <% } %>
       </select>
     </label>
-
+      </div>
+      <% if (!editing) { %><small data-patient-feedback role="status"></small><% } %>
+    </section>
+    <section class="agenda-editor-section span-2">
+      <div class="agenda-section-heading"><div><h3>2. Profesional y fecha</h3><p>Selecciona el odontólogo, la fecha y la duración.</p></div></div>
+      <div class="agenda-fields">
     <label>Odontólogo
       <select id="agenda-dentist" name="id_odontologo" required>
         <option value="">Selecciona un odontólogo</option>
@@ -281,9 +332,20 @@ if (appointments != null) for (CitaDetalle x : appointments) {
 
     <label>Fecha
       <input type="date" name="fecha" min="<%= LocalDate.now() %>" required
-             value="<%= editing ? edit.fecha() : "" %>">
+             value="<%= editing ? edit.fecha() : LocalDate.now() %>">
     </label>
 
+    <label>Duración (minutos)
+      <input type="number" min="15" max="240" step="1" required value="<%= editing ? java.time.Duration.between(edit.horaInicio(), edit.horaFin()).toMinutes() : 45 %>" data-slot-duration>
+    </label>
+      </div>
+    </section>
+    <section class="agenda-availability span-2" data-availability>
+      <div class="agenda-section-heading"><div><h3>3. Disponibilidad del odontólogo</h3><p>Elige un horario libre o introduce las horas manualmente.</p></div><button type="button" class="btn secondary" data-slots-refresh>Actualizar</button></div>
+      <p class="table-secondary" data-slots-status role="status">Selecciona odontólogo y fecha.</p>
+      <div class="slot-legend"><span class="slot-key slot-free">Disponible</span><span class="slot-key slot-busy">Ocupado</span><span class="slot-key slot-block">Bloqueado</span><span class="slot-key slot-patient">Paciente ocupado</span></div>
+      <div class="slot-grid" data-slots></div>
+      <div class="agenda-fields agenda-time-fields">
     <label>Hora de inicio
       <input type="time" name="hora_inicio" required
              value="<%= editing ? edit.horaInicio() : "09:00" %>">
@@ -294,6 +356,13 @@ if (appointments != null) for (CitaDetalle x : appointments) {
              value="<%= editing ? edit.horaFin() : "09:45" %>">
     </label>
 
+      </div>
+      <small data-slot-selection role="status"></small>
+      <small>La disponibilidad se valida nuevamente al guardar.</small>
+    </section>
+    <section class="agenda-editor-section span-2">
+      <div class="agenda-section-heading"><div><h3>4. Datos de la cita</h3></div></div>
+      <div class="agenda-fields">
     <label class="span-2">Motivo de la cita
       <input name="motivo" maxlength="255" required
              value="<%= Html.escape(editing ? edit.motivo() : "") %>"
@@ -305,12 +374,15 @@ if (appointments != null) for (CitaDetalle x : appointments) {
                 placeholder="Información adicional para coordinar la atención"><%= Html.escape(editing ? edit.observaciones() : "") %></textarea>
     </label>
 
+      </div>
+    </section>
     <div class="agenda-validation-tip span-2">
       <strong>Validación automática</strong>
       <span>La cita debe estar dentro de un bloque horario ACTIVO del odontólogo. También se revisan bloqueos de agenda, cruces del profesional y cruces del paciente.</span>
     </div>
 
-    <div class="form-actions">
+    </div>
+    <div class="form-actions agenda-editor-footer">
       <a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Cancelar</a>
       <button class="btn primary" type="submit">
         <%= editing ? "Guardar reprogramación" : "Registrar cita" %>
@@ -318,6 +390,23 @@ if (appointments != null) for (CitaDetalle x : appointments) {
     </div>
   </form>
 </dialog>
+<% if (!editing) { %>
+<dialog class="crud-card crud-dialog agenda-dialog" data-new-patient-dialog>
+  <div class="crud-head"><div><h2>Nuevo paciente</h2><p>Registra al paciente sin salir de la cita.</p></div><button type="button" class="btn secondary" data-close-new-patient>Cerrar</button></div>
+  <form class="crud-form" data-new-patient-form action="<%= Html.escape(base) %>/agenda" method="post">
+    <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>"><input type="hidden" name="accion" value="crear_paciente">
+    <label>Tipo de documento<select name="tipo_documento"><option>DNI</option><option>CE</option><option>PASAPORTE</option><option>OTRO</option></select></label>
+    <label>Número de documento<input name="numero_documento" required maxlength="20"></label>
+    <label>Nombres<input name="nombres" required maxlength="100"></label><label>Apellidos<input name="apellidos" required maxlength="100"></label>
+    <label>Fecha de nacimiento<input type="date" name="fecha_nacimiento" required max="<%= LocalDate.now() %>"></label>
+    <label>Sexo<select name="sexo"><option value="">No especificado</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="OTRO">Otro</option></select></label>
+    <label>Teléfono<input name="telefono" maxlength="20"></label><label>Correo<input type="email" name="correo" maxlength="150"></label>
+    <label>Dirección<input name="direccion" maxlength="255"></label><label>Ocupación<input name="ocupacion" maxlength="100"></label>
+    <label>Contacto de emergencia<input name="contacto_emergencia" maxlength="150"></label><label>Teléfono de emergencia<input name="telefono_emergencia" maxlength="20"></label>
+    <p class="span-2" data-new-patient-status role="alert"></p><div class="form-actions"><button type="submit" class="btn primary">Registrar y seleccionar paciente</button></div>
+  </form>
+</dialog>
+<% } %>
 <% } %>
 
 <p class="read-only agenda-scope-note">
@@ -326,7 +415,6 @@ if (appointments != null) for (CitaDetalle x : appointments) {
       : "Odontología registra la atención clínica de las citas confirmadas; al guardar la consulta, OdontoSync cambia automáticamente la cita a ATENDIDA." %>
 </p>
 
-<% if (canSchedule) { %>
-<script src="<%= Html.escape(base) %>/js/agenda.js?v=20261127-issue37-86" defer></script>
-<% } %>
+<script src="<%= Html.escape(base) %>/js/agenda.js?v=20261130-p97" defer></script>
+<script src="<%= Html.escape(base) %>/js/agenda-calendar.js?v=20261130-p97" defer></script>
 <%@ include file="layout-bottom.jspf" %>
