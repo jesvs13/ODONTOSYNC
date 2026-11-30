@@ -152,7 +152,7 @@ class RecetaServiceTest {
 
         @Override
         public List<PacienteOpcion> findPatientsByDentist(long clinicId, long dentistUserId) {
-            return List.of(new PacienteOpcion(31, "Paciente Demo", "12345678", "ACTIVO"));
+            return List.of(new PacienteOpcion(31, "Paciente Prueba", "12345678", "ACTIVO"));
         }
 
         @Override

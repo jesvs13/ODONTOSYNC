@@ -89,7 +89,7 @@ class AuthServiceTest {
     }
 
     private static LoginAccount account(String userStatus, String clinicStatus, String role, String hash) {
-        return new LoginAccount(1, 1, "Admin", "Demo", hash, userStatus, role, "OdontoSync Demo", clinicStatus);
+        return new LoginAccount(1, 1, "Admin", "Prueba", hash, userStatus, role, "OdontoSync Central", clinicStatus);
     }
 
     private static final class FakeUsuarioDAO implements UsuarioDAO {

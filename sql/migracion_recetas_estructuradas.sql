@@ -1,6 +1,6 @@
 -- OdontoSync | Issue #39 | MySQL 8.0.16+
 -- Ejecutar con una cuenta administradora, respaldo previo y Tomcat detenido.
--- DDL y GRANT producen commits implicitos. No ejecutar el esquema demo.
+-- DDL y GRANT producen commits implicitos. No ejecutar el esquema base (odontosync.sql).
 -- La tabla recetas y todas sus filas permanecen intactas.
 USE odontosync;
 

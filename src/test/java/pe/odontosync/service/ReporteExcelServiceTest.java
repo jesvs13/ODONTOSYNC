@@ -19,7 +19,7 @@ class ReporteExcelServiceTest {
             new ReporteEstadoResumen("ATENDIDA", "5")
         );
         ReporteExcelService service = new ReporteExcelService(dao);
-        User admin = new User(1, 7, "Admin", "Clínica Demo", Role.ADMINISTRADOR);
+        User admin = new User(1, 7, "Admin", "Clínica Central", Role.ADMINISTRADOR);
 
         byte[] bytes = service.exportAppointmentsByStatus(admin);
         assertTrue(bytes.length > 500);

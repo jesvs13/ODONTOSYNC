@@ -1,0 +1,9 @@
+# Normaliza saltos de línea entre Windows y Linux
+* text=auto
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.zip binary
+*.war binary
+*.jar binary

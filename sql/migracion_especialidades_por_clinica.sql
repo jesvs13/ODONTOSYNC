@@ -1,7 +1,7 @@
 -- OdontoSync | Issue #37 | MySQL 8.0+
 -- Ejecutar UNA SOLA VEZ con una cuenta administradora, respaldo previo
 -- y Tomcat detenido. ALTER/CREATE TABLE y GRANT generan commits implicitos.
--- No ejecutar el SQL de reinicio de datos demo anterior a esta migracion.
+-- No ejecutar el SQL de reinicio de datos de prueba anterior a esta migracion.
 -- Conserva las especialidades, sus identificadores y todos sus vinculos.
 USE odontosync;
 

@@ -95,10 +95,10 @@ class UsuarioCrudServiceTest {
     @Test
     void administradorNoPuedeDesactivarSuPropiaCuenta() {
         FakeDao dao = new FakeDao();
-        dao.users.add(new UsuarioDetalle(1, "Admin", "Demo", "admin@o.pe", "999", Role.ADMINISTRADOR, "ACTIVO", null));
+        dao.users.add(new UsuarioDetalle(1, "Admin", "Prueba", "admin@o.pe", "999", Role.ADMINISTRADOR, "ACTIVO", null));
         UsuarioCrudService service = new UsuarioCrudService(dao);
         assertThrows(IllegalArgumentException.class, () -> service.update(
-            1, 1, 1, "Admin", "Demo", "999",
+            1, 1, 1, "Admin", "Prueba", "999",
             "ADMINISTRADOR", "INACTIVO", new char[0], ""
         ));
     }

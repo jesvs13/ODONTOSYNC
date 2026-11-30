@@ -28,13 +28,13 @@ class PasswordResetServiceTest {
     @Test
     void generaTokenYEnviaEnlaceParaCuentaActiva() throws Exception {
         FakeDAO dao = new FakeDAO();
-        dao.accounts.add(new PasswordResetAccount(7, 2, "ana@demo.pe", "Ana", "Clinica Demo"));
+        dao.accounts.add(new PasswordResetAccount(7, 2, "ana@clinica.pe", "Ana", "Clinica Central"));
         FakeMailer mailer = new FakeMailer();
         PasswordResetService service = service(dao, mailer);
 
-        service.requestReset("  ANA@DEMO.PE  ", "http://localhost:8080/odontosync");
+        service.requestReset("  ANA@CLINICA.PE  ", "http://localhost:8080/odontosync");
 
-        assertEquals("ana@demo.pe", dao.lastEmailLookup);
+        assertEquals("ana@clinica.pe", dao.lastEmailLookup);
         assertEquals(1, dao.saved.size());
         assertEquals(NOW.plus(TTL), dao.saved.get(0).expiresAt);
         assertEquals(1, mailer.links.size());
@@ -45,10 +45,10 @@ class PasswordResetServiceTest {
     @Test
     void invalidaTokensAnterioresAntesDeCrearUnoNuevo() throws Exception {
         FakeDAO dao = new FakeDAO();
-        dao.accounts.add(new PasswordResetAccount(7, 2, "ana@demo.pe", "Ana", "Clinica Demo"));
+        dao.accounts.add(new PasswordResetAccount(7, 2, "ana@clinica.pe", "Ana", "Clinica Central"));
         PasswordResetService service = service(dao, new FakeMailer());
 
-        service.requestReset("ana@demo.pe", "http://localhost:8080/odontosync");
+        service.requestReset("ana@clinica.pe", "http://localhost:8080/odontosync");
 
         assertEquals(List.of(7L), dao.invalidatedUsers);
     }
@@ -59,7 +59,7 @@ class PasswordResetServiceTest {
         FakeMailer mailer = new FakeMailer();
         PasswordResetService service = service(dao, mailer);
 
-        service.requestReset("nadie@demo.pe", "http://localhost:8080/odontosync");
+        service.requestReset("nadie@clinica.pe", "http://localhost:8080/odontosync");
 
         assertTrue(dao.saved.isEmpty());
         assertTrue(mailer.links.isEmpty());
