@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="pe.odontosync.User,pe.odontosync.Html" %>
 <%
 User user = (User) request.getAttribute("user");
@@ -55,7 +56,7 @@ String csrf = (String) session.getAttribute("csrf");
       <span class="role-chip"><%= Html.escape(user.role().label()) %></span>
       <form action="<%= Html.escape(base) %>/logout" method="post">
         <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
-<button class="top-logout" type="submit">CERRAR SESION</button>
+<button class="top-logout" type="submit">CERRAR SESIÓN</button>
       </form>
     </header>
     <main class="content">
