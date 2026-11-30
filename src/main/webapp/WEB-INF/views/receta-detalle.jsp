@@ -4,6 +4,7 @@
 <%@ page import="java.net.URLEncoder" %>
 <%@ page import="java.nio.charset.StandardCharsets" %>
 <%@ include file="layout-top.jspf" %>
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/historias-ui.css?v=39-93">
 <%
 RecetaResumen recipe = (RecetaResumen) request.getAttribute("recipe");
 PacienteDetalle recipePatient = (PacienteDetalle) request.getAttribute("recipePatient");
@@ -38,7 +39,7 @@ String whatsappMessage = recipe == null
     : "Hola " + patientName
         + ". Le compartimos su receta médica N.° " + recipe.idReceta()
         + " emitida el " + recipe.fecha()
-        + ". El PDF de la receta ha sido generado desde OdontoSync.";
+        + ". Le enviaremos el documento PDF adjunto.";
 
 String whatsappHref = whatsappNumber.isBlank()
     ? ""
@@ -124,18 +125,10 @@ String pdfHref = recipe == null
     </div>
   </div>
 
-  <article class="consultation-entry">
-    <div class="consultation-body">
-      <div>
-        <span>Medicamentos</span>
-        <p><%= Html.escape(recipe.medicamentos()) %></p>
-      </div>
-      <div>
-        <span>Indicaciones</span>
-        <p><%= Html.escape(recipe.indicaciones()) %></p>
-      </div>
-    </div>
-  </article>
+  <div class="clinical-recipe-detail-grid">
+    <% RecetaResumen recipeToRender = recipe; %>
+    <%@ include file="receta-prescripcion.jspf" %>
+  </div>
 </section>
 
 <% if (whatsappHref.isBlank()) { %>

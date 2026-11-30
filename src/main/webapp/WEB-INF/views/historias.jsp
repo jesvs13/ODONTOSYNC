@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List,java.net.URLEncoder,java.nio.charset.StandardCharsets,pe.odontosync.model.*" %>
 <%@ include file="layout-top.jspf" %>
-<link rel="stylesheet" href="<%= Html.escape(base) %>/css/historias-ui.css?v=31-2">
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/historias-ui.css?v=39-93">
 <%
 List<HistoriaPacienteResumen> items =
     (List<HistoriaPacienteResumen>) request.getAttribute("historyList");
@@ -592,6 +592,15 @@ if (historyTab == null) historyTab = "resumen";
           <span>Receta #<%= r.idReceta() %></span>
         </div>
 
+        <% if (r.estructurada()) { %>
+        <div class="consultation-body recipe-list-summary">
+          <div>
+            <span><%= r.detalle().size() %> medicamento(s) · Receta estructurada</span>
+            <p><%= Html.escape(r.detalle().stream().limit(3).map(RecetaMedicamento::nombre)
+                .collect(java.util.stream.Collectors.joining(" · "))) %><%= r.detalle().size() > 3 ? " · +" + (r.detalle().size() - 3) + " más" : "" %></p>
+          </div>
+        </div>
+        <% } else { %>
         <div class="consultation-body">
           <div>
             <span>Medicamentos</span>
@@ -602,6 +611,7 @@ if (historyTab == null) historyTab = "resumen";
             <p><%= Html.escape(r.indicaciones()) %></p>
           </div>
         </div>
+        <% } %>
 
         <%
           String recipePdfUrl = base + "/modulo/recetas/pdf?id=" + r.idReceta();
@@ -609,7 +619,7 @@ if (historyTab == null) historyTab = "resumen";
               "Hola " + p.nombreCompleto()
               + ". Le compartimos su receta médica N.° " + r.idReceta()
               + " emitida el " + r.fecha()
-              + ". El PDF de la receta ha sido generado desde OdontoSync.";
+              + ". Le enviaremos el documento PDF adjunto.";
           String recipeWhatsappUrl = patientWhatsappNumber.isBlank()
               ? ""
               : "https://wa.me/" + patientWhatsappNumber + "?text="
@@ -620,12 +630,14 @@ if (historyTab == null) historyTab = "resumen";
                 data-open-recipe-view
                 data-recipe-id="<%= r.idReceta() %>"
                 data-recipe-date="<%= Html.escape(r.fecha()) %>"
-                data-recipe-medications="<%= Html.escape(r.medicamentos()) %>"
-                data-recipe-indications="<%= Html.escape(r.indicaciones()) %>"
                 data-recipe-pdf="<%= Html.escape(recipePdfUrl) %>"
                 data-recipe-whatsapp="<%= Html.escape(recipeWhatsappUrl) %>">
           Ver receta
         </button>
+        <template data-recipe-prescription>
+          <% RecetaResumen recipeToRender = r; %>
+          <%@ include file="receta-prescripcion.jspf" %>
+        </template>
       </article>
     <% } %>
 
@@ -639,11 +651,11 @@ if (historyTab == null) historyTab = "resumen";
 
 
 <dialog class="crud-card crud-dialog clinical-dialog clinical-recipe-view-dialog"
-        data-recipe-view-dialog>
+        data-recipe-view-dialog aria-labelledby="recipe-view-title">
   <div class="crud-head clinical-modal-head">
     <div>
       <span class="clinical-dialog-eyebrow">RECETA EMITIDA</span>
-      <h2>Receta #<span data-recipe-view-id></span></h2>
+      <h2 id="recipe-view-title">Receta #<span data-recipe-view-id></span></h2>
       <p>
         Emitida para <strong><%= Html.escape(p.nombreCompleto()) %></strong>
         · <span data-recipe-view-date></span>
@@ -652,19 +664,10 @@ if (historyTab == null) historyTab = "resumen";
     <button class="btn secondary" type="button" data-close-recipe-view>Cerrar</button>
   </div>
 
-  <div class="clinical-recipe-detail-grid">
-    <section>
-      <span>Medicamentos</span>
-      <p data-recipe-view-medications></p>
-    </section>
-    <section>
-      <span>Indicaciones</span>
-      <p data-recipe-view-indications></p>
-    </section>
-  </div>
+  <div class="clinical-recipe-detail-grid" data-recipe-view-prescription></div>
 
   <div class="clinical-modal-footer clinical-recipe-actions">
-    <span>La receta se consulta sin abandonar la historia clínica del paciente.</span>
+    <span>WhatsApp abre el chat y descarga el PDF; adjúntalo manualmente antes de enviarlo.</span>
     <div>
       <a class="btn secondary" href="#" data-recipe-view-pdf>Descargar PDF</a>
       <a class="btn primary" href="#" data-recipe-view-whatsapp>WhatsApp</a>
@@ -673,11 +676,12 @@ if (historyTab == null) historyTab = "resumen";
 </dialog>
 
 <dialog class="crud-card crud-dialog clinical-dialog clinical-recipe-dialog"
-        data-clinical-dialog="recipe">
+        data-clinical-dialog="recipe" aria-labelledby="recipe-create-title"
+        <%= request.getAttribute("recipeDraftError") != null ? "data-reopen-recipe" : "" %>>
   <div class="crud-head">
     <div>
       <span class="clinical-dialog-eyebrow">RECETA MÉDICA</span>
-      <h2>Emitir receta</h2>
+      <h2 id="recipe-create-title">Emitir receta</h2>
       <p>
         La receta quedará asociada a
         <strong><%= Html.escape(p.nombreCompleto()) %></strong>,
@@ -689,25 +693,68 @@ if (historyTab == null) historyTab = "resumen";
 
   <form action="<%= Html.escape(base) %>/historias"
         method="post"
-        class="crud-form">
+        class="crud-form" data-structured-recipe-form autocomplete="off">
     <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
     <input type="hidden" name="accion" value="receta">
     <input type="hidden" name="id_paciente" value="<%= p.id() %>">
 
-    <label class="span-2">Medicamentos
-      <textarea name="medicamentos"
-                maxlength="5000"
-                rows="5"
-                required
-                placeholder="Ejemplo: Ibuprofeno 400 mg, 1 tableta cada 8 horas por 3 días."></textarea>
-    </label>
-
-    <label class="span-2">Indicaciones
-      <textarea name="indicaciones"
-                maxlength="5000"
-                rows="5"
-                required
-                placeholder="Cuidados, duración, restricciones y otras indicaciones para el paciente."></textarea>
+    <%
+      List<RecetaMedicamento> draftItems = (List<RecetaMedicamento>) request.getAttribute("recipeDraftItems");
+      if (draftItems == null || draftItems.isEmpty()) {
+          draftItems = List.of(new RecetaMedicamento("", "", "", "", "", "", "", "", ""));
+      }
+      String draftGeneral = (String) request.getAttribute("recipeDraftGeneral");
+      String draftError = (String) request.getAttribute("recipeDraftError");
+    %>
+    <% if (draftError != null) { %>
+      <div class="alert danger span-2" role="alert"><%= Html.escape(draftError) %></div>
+    <% } %>
+    <div class="recipe-items-heading span-2">
+      <div><strong>Medicamentos prescritos</strong><small>Completa la prescripción de cada medicamento.</small></div>
+      <span data-recipe-count aria-live="polite"><%= draftItems.size() %> medicamento(s)</span>
+    </div>
+    <div class="recipe-items span-2" data-recipe-items>
+      <% int itemNumber = 0; for (RecetaMedicamento med : draftItems) { itemNumber++; %>
+      <fieldset class="recipe-item" data-recipe-item>
+        <legend>Medicamento <span data-med-number><%= itemNumber %></span></legend>
+        <div class="recipe-item-grid">
+          <label class="span-2">Nombre del medicamento
+            <input name="med_nombre" maxlength="200" required value="<%= Html.escape(med.nombre()) %>" placeholder="Nombre del medicamento">
+          </label>
+          <label>Concentración
+            <input name="med_concentracion" maxlength="200" required value="<%= Html.escape(med.concentracion()) %>" placeholder="Concentración y unidad">
+          </label>
+          <label>Presentación
+            <input name="med_presentacion" maxlength="200" required value="<%= Html.escape(med.presentacion()) %>" placeholder="Selecciona o escribe" list="recipe-presentations">
+          </label>
+          <label>Dosis
+            <input name="med_dosis" maxlength="200" required value="<%= Html.escape(med.dosis()) %>" placeholder="Dosis prescrita">
+          </label>
+          <label>Vía de administración
+            <input name="med_via" maxlength="200" required value="<%= Html.escape(med.viaAdministracion()) %>" placeholder="Selecciona o escribe" list="recipe-routes">
+          </label>
+          <label>Frecuencia
+            <input name="med_frecuencia" maxlength="200" required value="<%= Html.escape(med.frecuencia()) %>" placeholder="Intervalo indicado">
+          </label>
+          <label>Duración
+            <input name="med_duracion" maxlength="200" required value="<%= Html.escape(med.duracion()) %>" placeholder="Duración indicada">
+          </label>
+          <label>Cantidad total
+            <input name="med_cantidad" maxlength="200" required value="<%= Html.escape(med.cantidadTotal()) %>" placeholder="Cantidad y unidad">
+          </label>
+          <label class="span-2">Indicaciones específicas (opcional)
+            <textarea name="med_indicaciones" maxlength="5000" rows="2" placeholder="Instrucciones para este medicamento"><%= Html.escape(med.indicaciones()) %></textarea>
+          </label>
+        </div>
+        <button class="btn tiny secondary recipe-remove" type="button" data-remove-med>Retirar medicamento</button>
+      </fieldset>
+      <% } %>
+    </div>
+    <datalist id="recipe-presentations"><option value="Tableta"><option value="Cápsula"><option value="Suspensión"><option value="Solución"><option value="Gel"><option value="Crema"><option value="Ampolla"></datalist>
+    <datalist id="recipe-routes"><option value="Oral"><option value="Tópica"><option value="Bucal"><option value="Sublingual"><option value="Intramuscular"></datalist>
+    <button class="btn secondary span-2 recipe-add" type="button" data-add-med>+ Agregar medicamento</button>
+    <label class="span-2">Indicaciones generales (opcional)
+      <textarea name="indicaciones_generales" maxlength="5000" rows="3" placeholder="Recomendaciones generales del odontólogo"><%= Html.escape(draftGeneral) %></textarea>
     </label>
 
     <div class="clinical-integrity-tip span-2">
@@ -851,7 +898,7 @@ if (historyTab == null) historyTab = "resumen";
   Los antecedentes, alergias, consultas y recetas forman parte de la historia longitudinal del paciente y mantienen su trazabilidad.
 </p>
 
-<script src="<%= Html.escape(base) %>/js/historias-ui.js?v=20261120-issue29-ux2" defer></script>
+<script src="<%= Html.escape(base) %>/js/historias-ui.js?v=39-93" defer></script>
 <% } %>
 
 <%@ include file="layout-bottom.jspf" %>

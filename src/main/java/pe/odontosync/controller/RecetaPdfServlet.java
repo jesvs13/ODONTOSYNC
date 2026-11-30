@@ -66,7 +66,7 @@ public final class RecetaPdfServlet extends HttpServlet {
             res.getOutputStream().write(pdf);
         } catch (IllegalArgumentException ex) {
             res.sendError(HttpServletResponse.SC_NOT_FOUND, ex.getMessage());
-        } catch (SQLException ex) {
+        } catch (SQLException | IllegalStateException ex) {
             AppLog.error("Fallo generando PDF de receta", ex);
             res.sendError(
                 HttpServletResponse.SC_SERVICE_UNAVAILABLE,

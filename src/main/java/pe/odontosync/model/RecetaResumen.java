@@ -1,5 +1,7 @@
 package pe.odontosync.model;
 
+import java.util.List;
+
 /** Resumen de una receta emitida. */
 public record RecetaResumen(
     long idReceta,
@@ -7,8 +9,29 @@ public record RecetaResumen(
     String fecha,
     String paciente,
     String medicamentos,
-    String indicaciones
+    String indicaciones,
+    List<RecetaMedicamento> detalle,
+    String odontologoEmisor,
+    String colegiaturaEmisor
 ) {
+    public RecetaResumen {
+        detalle = List.copyOf(detalle);
+    }
+
+    public RecetaResumen(long idReceta, long idPaciente, String fecha, String paciente,
+                         String medicamentos, String indicaciones, List<RecetaMedicamento> detalle) {
+        this(idReceta, idPaciente, fecha, paciente, medicamentos, indicaciones, detalle, "", "");
+    }
+
+    public RecetaResumen(long idReceta, long idPaciente, String fecha, String paciente,
+                         String medicamentos, String indicaciones) {
+        this(idReceta, idPaciente, fecha, paciente, medicamentos, indicaciones, List.of());
+    }
+
+    public boolean estructurada() {
+        return !detalle.isEmpty();
+    }
+
     /** Compatibilidad con usos previos que todavía no requieren idPaciente. */
     public RecetaResumen(
         long idReceta,
