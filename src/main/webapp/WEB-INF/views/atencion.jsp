@@ -2,6 +2,7 @@
 <%@ page import="java.util.List,java.net.URLEncoder,java.nio.charset.StandardCharsets,pe.odontosync.model.*" %>
 <%@ include file="layout-top.jspf" %>
 <link rel="stylesheet" href="<%= Html.escape(base) %>/css/historias-ui.css?v=39-95">
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/atencion-ui.css?v=98">
 <%
 AtencionCitaDetalle a = (AtencionCitaDetalle) request.getAttribute("attention");
 ConsultaClinicaDetalle c = a.consulta().orElse(null);
@@ -9,6 +10,20 @@ String success = (String) request.getAttribute("success");
 String error = (String) request.getAttribute("error");
 boolean editingClinical = c != null;
 boolean canIssueRecipe = editingClinical && "ATENDIDA".equals(a.estadoCita());
+HistoriaPacienteVista attentionHistory = (HistoriaPacienteVista) request.getAttribute("attentionHistory");
+List<RecetaResumen> priorRecipes = (List<RecetaResumen>) request.getAttribute("attentionPriorRecipes");
+List<PlacaDetalle> attentionRadiographs = (List<PlacaDetalle>) request.getAttribute("attentionRadiographs");
+boolean attentionSaved = Boolean.TRUE.equals(request.getAttribute("attentionSaved"));
+String recipePatientName = a.paciente();
+PacienteDetalle recipePatient = (PacienteDetalle) request.getAttribute("recipePatient");
+if (recipePatient == null && attentionHistory != null) recipePatient = attentionHistory.paciente();
+String patientPhone = recipePatient == null || recipePatient.telefono() == null ? "" : recipePatient.telefono().trim();
+String patientWhatsappNumber = patientPhone.replaceAll("\\D", "");
+if (patientWhatsappNumber.length() == 9 && patientWhatsappNumber.startsWith("9")) {
+  patientWhatsappNumber = "51" + patientWhatsappNumber;
+} else if (!(patientWhatsappNumber.length() == 11 && patientWhatsappNumber.startsWith("519"))) {
+  patientWhatsappNumber = "";
+}
 %>
 <div class="page-heading">
   <div>
@@ -30,9 +45,8 @@ boolean canIssueRecipe = editingClinical && "ATENDIDA".equals(a.estadoCita());
     </div>
     <div class="clinical-head-actions">
       <span class="appointment-status status-<%= a.estadoCita().toLowerCase() %>"><%= Html.escape(a.estadoCita()) %></span>
-      <a class="btn secondary" href="<%= Html.escape(base) %>/historias?paciente=<%= a.idPaciente() %>">Ver historia clínica</a>
       <% if (canIssueRecipe) { %><button class="btn primary" type="button" data-open-clinical-dialog="recipe">Emitir receta médica</button><% } %>
-      <a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Volver a Agenda</a>
+      <a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Volver a Mis citas</a>
     </div>
   </div>
   <div class="clinical-context-grid">
@@ -45,7 +59,18 @@ boolean canIssueRecipe = editingClinical && "ATENDIDA".equals(a.estadoCita());
   </div>
 </section>
 
-<section class="crud-card clinical-editor">
+<section class="attention-quick" aria-label="Consultas clínicas">
+  <div class="attention-section-label"><h2>Información del paciente</h2><p>Consulta los registros sin abandonar la atención.</p></div>
+  <div class="attention-shortcuts">
+    <button type="button" class="attention-shortcut" data-open-clinical-dialog="attention-history"><span class="attention-symbol" aria-hidden="true">HC</span><span><strong>Historia clínica</strong><small><%= attentionHistory == null ? "Consulta no disponible" : attentionHistory.consultas().size() + (attentionHistory.consultas().size() == 1 ? " atención registrada" : " atenciones registradas") %></small></span><span aria-hidden="true">›</span></button>
+    <button type="button" class="attention-shortcut" data-open-clinical-dialog="attention-rx"><span class="attention-symbol" aria-hidden="true">RX</span><span><strong>Radiografías</strong><small><%= attentionRadiographs == null ? "Consulta no disponible" : attentionRadiographs.size() + (attentionRadiographs.size() == 1 ? " registro" : " registros") %></small></span><span aria-hidden="true">›</span></button>
+    <button type="button" class="attention-shortcut" data-open-clinical-dialog="attention-recipes"><span class="attention-symbol" aria-hidden="true">RM</span><span><strong>Recetas anteriores</strong><small><%= priorRecipes == null ? "Consulta no disponible" : priorRecipes.size() + (priorRecipes.size() == 1 ? " receta" : " recetas") %></small></span><span aria-hidden="true">›</span></button>
+  </div>
+  <% if (attentionHistory == null) { %><p class="attention-warning">No se pudo consultar la historia clínica. Verifica los antecedentes y alergias antes de atender.</p>
+  <% } else if (!attentionHistory.alergias().isEmpty()) { %><div class="attention-warning"><strong>Alergias registradas:</strong> <%= Html.escape(attentionHistory.alergias().stream().map(AlergiaClinicaDetalle::alergeno).collect(java.util.stream.Collectors.joining(" · "))) %> <button class="btn tiny secondary" type="button" data-open-clinical-dialog="attention-history">Consultar detalle</button></div><% } %>
+</section>
+
+<section class="crud-card clinical-editor attention-editor">
   <div class="crud-head">
     <div>
       <h2><%= editingClinical ? "Revisar / actualizar atención" : "Registrar atención" %></h2>
@@ -54,7 +79,7 @@ boolean canIssueRecipe = editingClinical && "ATENDIDA".equals(a.estadoCita());
     <% if (editingClinical) { %><span class="clinical-saved-chip">Consulta #<%= c.idConsulta() %> · <%= Html.escape(c.fechaConsulta()) %></span><% } %>
   </div>
 
-  <form class="crud-form clinical-form" action="<%= Html.escape(base) %>/atencion" method="post" autocomplete="off">
+  <form class="crud-form clinical-form" data-attention-form action="<%= Html.escape(base) %>/atencion" method="post" autocomplete="off">
     <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
     <input type="hidden" name="id_cita" value="<%= a.idCita() %>">
 
@@ -80,26 +105,30 @@ boolean canIssueRecipe = editingClinical && "ATENDIDA".equals(a.estadoCita());
     </div>
     <div class="form-actions">
       <a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Cancelar</a>
-      <button class="btn primary" type="submit"><%= editingClinical ? "Guardar cambios clínicos" : "Guardar atención" %></button>
+      <button class="btn primary" type="submit"><%= editingClinical ? "Guardar cambios clínicos" : "Guardar y finalizar atención" %></button>
     </div>
   </form>
 </section>
+<%@ include file="atencion-consultas.jspf" %>
 <% if (canIssueRecipe) {
   long recipeFixedCita = a.idCita();
   long recipePatientId = a.idPaciente();
-  String recipePatientName = a.paciente();
   List<RecetaCitaOpcion> recipeAppointments = List.of();
   List<RecetaResumen> patientRecipes = (List<RecetaResumen>) request.getAttribute("patientRecipes");
-  PacienteDetalle recipePatient = (PacienteDetalle) request.getAttribute("recipePatient");
-  String patientPhone = recipePatient == null || recipePatient.telefono() == null ? "" : recipePatient.telefono().trim();
-  String patientWhatsappNumber = patientPhone.replaceAll("\\D", "");
-  if (patientWhatsappNumber.length() == 9 && patientWhatsappNumber.startsWith("9")) {
-    patientWhatsappNumber = "51" + patientWhatsappNumber;
-  } else if (!(patientWhatsappNumber.length() == 11 && patientWhatsappNumber.startsWith("519"))) {
-    patientWhatsappNumber = "";
-  }
 %>
 <%@ include file="receta-modulo.jspf" %>
+<% } else { %>
+<%@ include file="receta-visor.jspf" %>
 <% } %>
+<% if (attentionSaved && canIssueRecipe) { %>
+<dialog class="crud-card crud-dialog clinical-dialog attention-success" data-clinical-dialog="attention-saved" data-attention-saved aria-labelledby="attention-saved-title">
+  <div class="crud-head"><div><span class="clinical-dialog-eyebrow">ATENCIÓN REGISTRADA</span><h2 id="attention-saved-title">Atención guardada correctamente</h2><p>La historia clínica se ha actualizado.</p></div><button type="button" class="btn secondary" data-close-clinical-dialog>Cerrar</button></div>
+  <div class="attention-saved-summary"><strong><%= Html.escape(a.paciente()) %></strong><span>Cita #<%= a.idCita() %> · ATENDIDA</span></div>
+  <button type="button" class="btn primary attention-full" data-attention-next="recipe">Emitir receta médica</button>
+  <div class="attention-saved-actions"><button type="button" class="btn secondary" data-close-clinical-dialog>Ver atención</button><a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Volver a Mis citas</a></div>
+</dialog>
+<% } %>
+<script src="<%= Html.escape(base) %>/js/radiografias-ui.js?v=98" defer></script>
+<script src="<%= Html.escape(base) %>/js/atencion-ui.js?v=98" defer></script>
 <script src="<%= Html.escape(base) %>/js/historias-ui.js?v=39-95" defer></script>
 <%@ include file="layout-bottom.jspf" %>

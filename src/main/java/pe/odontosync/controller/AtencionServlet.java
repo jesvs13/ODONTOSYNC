@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 import org.apache.commons.lang3.StringUtils;
 import pe.odontosync.Role;
+import pe.odontosync.config.RadiografiaConfig;
+import pe.odontosync.service.HistoriaClinicaService;
 import pe.odontosync.User;
 import pe.odontosync.dao.JdbcClinicaAtencionDAO;
 import pe.odontosync.dao.JdbcRecetaDAO;
@@ -26,6 +28,7 @@ import pe.odontosync.service.AtencionClinicaService;
 public final class AtencionServlet extends HttpServlet {
     private final AtencionClinicaService service = new AtencionClinicaService(new JdbcClinicaAtencionDAO());
 
+    private final HistoriaClinicaService histories = new HistoriaClinicaService(new JdbcClinicaAtencionDAO());
     private final RecetaService recipes = new RecetaService(new JdbcRecetaDAO());
     private final PacienteService patients = new PacienteService(new JdbcPacienteDAO());
 
@@ -33,6 +36,27 @@ public final class AtencionServlet extends HttpServlet {
         if ("ATENDIDA".equals(appointment.estadoCita()) && appointment.consulta().isPresent()) {
             req.setAttribute("patientRecipes", recipes.historyForAppointment(current, appointment.idPaciente(), appointment.idCita()));
             req.setAttribute("recipePatient", patients.findVisible(current, appointment.idPaciente()).orElse(null));
+        }
+    }
+
+    private void loadClinicalContext(HttpServletRequest req, User current, AtencionCitaDetalle appointment) {
+        long patientId = appointment.idPaciente(); // Never accept a separate patient identifier from the request.
+        try {
+            req.setAttribute("attentionHistory", histories.load(current, patientId));
+        } catch (SQLException | IllegalArgumentException ex) {
+            AppLog.error("Fallo consultando historia desde atención", ex);
+        }
+        try {
+            req.setAttribute("attentionPriorRecipes", recipes.historyForPatient(current, patientId).stream()
+                .filter(recipe -> recipe.idCita() != appointment.idCita()).toList());
+        } catch (SQLException | IllegalArgumentException ex) {
+            AppLog.error("Fallo consultando recetas anteriores desde atención", ex);
+        }
+        try {
+            req.setAttribute("attentionRadiographs", RadiografiaConfig.service().historyForPatient(current, patientId));
+            AuditLog.businessChange(current, "LIST", "RADIOGRAFIAS_PACIENTE", patientId);
+        } catch (SQLException | IllegalArgumentException | IllegalStateException ex) {
+            AppLog.error("Fallo consultando radiografías desde atención", ex);
         }
     }
 
@@ -48,12 +72,18 @@ public final class AtencionServlet extends HttpServlet {
             req.setAttribute("active", "agenda");
             req.setAttribute("attention", appointment);
             loadRecipes(req, current, appointment);
+            loadClinicalContext(req, current, appointment);
+            res.setHeader("Cache-Control", "no-store");
             HttpSession session = req.getSession(false);
             if (session != null) {
                 req.setAttribute("success", session.getAttribute("attentionSuccess"));
                 req.setAttribute("error", session.getAttribute("attentionError"));
                 session.removeAttribute("attentionSuccess");
                 session.removeAttribute("attentionError");
+                if (Long.valueOf(appointmentId).equals(session.getAttribute("attentionSavedId"))) {
+                    req.setAttribute("attentionSaved", Boolean.TRUE);
+                    session.removeAttribute("attentionSavedId");
+                }
             }
             req.getRequestDispatcher("/WEB-INF/views/atencion.jsp").forward(req, res);
         } catch (IllegalArgumentException ex) {
@@ -87,6 +117,7 @@ public final class AtencionServlet extends HttpServlet {
                 value(req, "tratamiento"), value(req, "observaciones"), value(req, "recomendaciones")
             );
             AuditLog.clinicalAttentionSaved(current, appointmentId, consultationId);
+            req.getSession().setAttribute("attentionSavedId", appointmentId);
             flash(req, "attentionSuccess", "Atención clínica guardada. La cita quedó en estado ATENDIDA y la historia del paciente fue actualizada.");
         } catch (IllegalArgumentException ex) {
             appointmentId = safeId(value(req, "id_cita"));
@@ -121,6 +152,7 @@ public final class AtencionServlet extends HttpServlet {
                     req.setAttribute("active", "agenda");
                     req.setAttribute("attention", appointment);
                     loadRecipes(req, current, appointment);
+                    loadClinicalContext(req, current, appointment);
                     req.setAttribute("recipeDraftItems", draft.items());
                     req.setAttribute("recipeDraftGeneral", draft.general());
                     req.setAttribute("recipeDraftError", ex.getMessage());

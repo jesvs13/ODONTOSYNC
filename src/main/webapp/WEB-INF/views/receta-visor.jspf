@@ -1,0 +1,26 @@
+<%@ page pageEncoding="UTF-8" %>
+<dialog class="crud-card crud-dialog clinical-dialog clinical-recipe-view-dialog"
+        data-recipe-view-dialog aria-labelledby="recipe-view-title">
+  <div class="crud-head clinical-modal-head">
+    <div>
+      <span class="clinical-dialog-eyebrow">RECETA EMITIDA</span>
+      <h2 id="recipe-view-title">Receta #<span data-recipe-view-id></span></h2>
+      <p>
+        Emitida para <strong><%= Html.escape(recipePatientName) %></strong>
+        · <span data-recipe-view-date></span>
+      </p>
+    </div>
+    <button class="btn secondary" type="button" data-close-recipe-view>Cerrar</button>
+  </div>
+
+  <div class="clinical-recipe-detail-grid" data-recipe-view-prescription></div>
+
+  <div class="clinical-modal-footer clinical-recipe-actions">
+    <span>WhatsApp abre el chat y descarga el PDF; adjúntalo manualmente antes de enviarlo.</span>
+    <div>
+      <a class="btn secondary" href="#" data-recipe-view-pdf>Descargar PDF</a>
+      <a class="btn primary" href="#" data-recipe-view-whatsapp>WhatsApp</a>
+    </div>
+  </div>
+</dialog>
+

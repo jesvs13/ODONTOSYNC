@@ -17,60 +17,8 @@
     <div class="alert danger" role="alert"><%= Html.escape((String) request.getAttribute("recipeDraftError")) %></div>
   <% } %>
   <div class="consultation-timeline clinical-timeline-scroll">
-    <% if (patientRecipes != null) for (RecetaResumen r : patientRecipes) { %>
-      <article class="consultation-entry">
-        <div class="consultation-meta">
-          <strong><%= Html.escape(r.fecha()) %></strong>
-          <span>Receta #<%= r.idReceta() %> · <%= r.idCita() > 0 ? "Cita #" + r.idCita() : "Sin cita vinculada (histórica)" %></span>
-        </div>
-
-        <% if (r.estructurada()) { %>
-        <div class="consultation-body recipe-list-summary">
-          <div>
-            <span><%= r.detalle().size() %> medicamento(s) · Receta estructurada</span>
-            <p><%= Html.escape(r.detalle().stream().limit(3).map(RecetaMedicamento::nombre)
-                .collect(java.util.stream.Collectors.joining(" · "))) %><%= r.detalle().size() > 3 ? " · +" + (r.detalle().size() - 3) + " más" : "" %></p>
-          </div>
-        </div>
-        <% } else { %>
-        <div class="consultation-body">
-          <div>
-            <span>Medicamentos</span>
-            <p><%= Html.escape(r.medicamentos()) %></p>
-          </div>
-          <div>
-            <span>Indicaciones</span>
-            <p><%= Html.escape(r.indicaciones()) %></p>
-          </div>
-        </div>
-        <% } %>
-
-        <%
-          String recipePdfUrl = base + "/modulo/recetas/pdf?id=" + r.idReceta();
-          String recipeWhatsappMessage =
-              "Hola " + recipePatientName
-              + ". Le compartimos su receta médica N.° " + r.idReceta()
-              + " emitida el " + r.fecha()
-              + ". Le enviaremos el documento PDF adjunto.";
-          String recipeWhatsappUrl = patientWhatsappNumber.isBlank()
-              ? ""
-              : "https://wa.me/" + patientWhatsappNumber + "?text="
-                  + URLEncoder.encode(recipeWhatsappMessage, StandardCharsets.UTF_8).replace("+", "%20");
-        %>
-        <button class="btn tiny secondary"
-                type="button"
-                data-open-recipe-view
-                data-recipe-id="<%= r.idReceta() %>"
-                data-recipe-date="<%= Html.escape(r.fecha()) %>"
-                data-recipe-pdf="<%= Html.escape(recipePdfUrl) %>"
-                data-recipe-whatsapp="<%= Html.escape(recipeWhatsappUrl) %>">
-          Ver receta
-        </button>
-        <template data-recipe-prescription>
-          <% RecetaResumen recipeToRender = r; %>
-          <%@ include file="receta-prescripcion.jspf" %>
-        </template>
-      </article>
+    <% { List<RecetaResumen> recipeList = patientRecipes; %>
+    <%@ include file="receta-listado.jspf" %>
     <% } %>
 
     <% if (patientRecipes == null || patientRecipes.isEmpty()) { %>
@@ -82,30 +30,7 @@
 </section>
 
 
-<dialog class="crud-card crud-dialog clinical-dialog clinical-recipe-view-dialog"
-        data-recipe-view-dialog aria-labelledby="recipe-view-title">
-  <div class="crud-head clinical-modal-head">
-    <div>
-      <span class="clinical-dialog-eyebrow">RECETA EMITIDA</span>
-      <h2 id="recipe-view-title">Receta #<span data-recipe-view-id></span></h2>
-      <p>
-        Emitida para <strong><%= Html.escape(recipePatientName) %></strong>
-        · <span data-recipe-view-date></span>
-      </p>
-    </div>
-    <button class="btn secondary" type="button" data-close-recipe-view>Cerrar</button>
-  </div>
-
-  <div class="clinical-recipe-detail-grid" data-recipe-view-prescription></div>
-
-  <div class="clinical-modal-footer clinical-recipe-actions">
-    <span>WhatsApp abre el chat y descarga el PDF; adjúntalo manualmente antes de enviarlo.</span>
-    <div>
-      <a class="btn secondary" href="#" data-recipe-view-pdf>Descargar PDF</a>
-      <a class="btn primary" href="#" data-recipe-view-whatsapp>WhatsApp</a>
-    </div>
-  </div>
-</dialog>
+<%@ include file="receta-visor.jspf" %>
 
 <% if (recipeFixedCita > 0 || !recipeAppointments.isEmpty()) { %>
 <dialog class="crud-card crud-dialog clinical-dialog clinical-recipe-dialog"

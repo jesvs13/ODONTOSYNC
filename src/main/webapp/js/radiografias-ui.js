@@ -41,7 +41,7 @@
 
   const dialog = document.querySelector('[data-rx-view-dialog]');
   const annulDialog = document.querySelector('[data-rx-annul-dialog]');
-  if (!dialog || !annulDialog) return;
+  if (!dialog) return;
   const image = dialog.querySelector('[data-rx-image]');
   const viewport = dialog.querySelector('[data-rx-viewport]');
   const stage = dialog.querySelector('[data-rx-stage]');
@@ -104,7 +104,7 @@
   });
   window.addEventListener('resize', render);
   dialog.addEventListener('close', () => { image.removeAttribute('src'); download.removeAttribute('href'); });
-  document.querySelectorAll('[data-rx-annul]').forEach(button => {
+  if (annulDialog) document.querySelectorAll('[data-rx-annul]').forEach(button => {
     button.addEventListener('click', () => {
       annulDialog.querySelector('form').reset();
       annulDialog.querySelector('[data-rx-annul-id]').value = button.dataset.rxAnnul;

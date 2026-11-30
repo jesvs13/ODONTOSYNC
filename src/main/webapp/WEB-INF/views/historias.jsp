@@ -667,28 +667,8 @@ if (historyTab == null) historyTab = "resumen";
   </form>
 </dialog>
 
-<dialog class="crud-card crud-dialog clinical-dialog rx-view-dialog" data-rx-view-dialog aria-labelledby="rx-view-title">
-  <div class="crud-head">
-    <div><span class="clinical-dialog-eyebrow">RADIOGRAFÍA REGISTRADA</span><h2 id="rx-view-title" data-rx-field="title">Radiografía</h2>
-      <p><%= Html.escape(p.nombreCompleto()) %> · <span data-rx-field="date"></span></p></div>
-    <button class="btn secondary" type="button" data-rx-close>Cerrar</button>
-  </div>
-  <div class="rx-image-controls" data-rx-controls hidden>
-    <button class="btn tiny secondary" type="button" data-rx-command="out" aria-label="Alejar imagen">−</button>
-    <span data-rx-zoom>100 %</span>
-    <button class="btn tiny secondary" type="button" data-rx-command="in" aria-label="Acercar imagen">+</button>
-    <button class="btn tiny secondary" type="button" data-rx-command="rotate">Girar 90°</button>
-    <button class="btn tiny secondary" type="button" data-rx-command="reset">Restablecer</button>
-    <button class="btn tiny secondary" type="button" data-rx-command="expand">Ampliar</button>
-  </div>
-  <div class="rx-viewport" data-rx-viewport hidden>
-    <div class="rx-stage" data-rx-stage><img data-rx-image alt="Radiografía del paciente"></div>
-  </div>
-  <p class="rx-message" data-rx-message role="status"></p>
-  <div class="rx-detail"><strong>Región dental</strong><p data-rx-field="region"></p></div>
-  <div class="rx-detail"><strong>Observaciones clínicas</strong><p data-rx-field="notes"></p></div>
-  <div class="form-actions"><a class="btn primary" data-rx-download>Descargar original</a></div>
-</dialog>
+<% String rxPatientName = p.nombreCompleto(); %>
+<%@ include file="radiografia-visor.jspf" %>
 
 <dialog class="crud-card crud-dialog clinical-dialog rx-dialog" data-rx-annul-dialog aria-labelledby="rx-annul-title">
   <div class="crud-head"><div><h2 id="rx-annul-title">Anular radiografía</h2><p>Se conservará el registro y su archivo original.</p></div>
@@ -702,7 +682,7 @@ if (historyTab == null) historyTab = "resumen";
     <div class="form-actions"><button class="btn secondary" type="button" data-rx-close>Cancelar</button><button class="btn danger-btn" type="submit">Confirmar anulación</button></div>
   </form>
 </dialog>
-<script src="<%= Html.escape(base) %>/js/radiografias-ui.js?v=31-2" defer></script>
+<script src="<%= Html.escape(base) %>/js/radiografias-ui.js?v=98" defer></script>
 <% } %>
 
 <p class="read-only clinical-scope-note">

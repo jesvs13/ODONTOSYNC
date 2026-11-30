@@ -1,0 +1,31 @@
+/* Atención clínica: reglas acotadas a esta pantalla, sin modificar la interfaz global. */
+.attention-quick { margin: 16px 0; border: 1px solid var(--border); border-radius: 16px; background: white; padding: 16px 18px; }
+.attention-section-label { margin-bottom: 12px; }
+.attention-section-label h2 { color: var(--navy); font-size: 16px; margin: 0 0 4px; }
+.attention-section-label p { color: var(--muted); margin: 0; font-size: 12px; }
+.attention-shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.attention-shortcut { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 76px; background: #f7fbfd; border: 1px solid #d2e3ee; border-radius: 12px; color: var(--navy); padding: 12px; cursor: pointer; font: inherit; }
+.attention-shortcut:hover, .attention-shortcut:focus-visible { background: #edf6fb; border-color: #2379ad; outline-offset: 2px; }
+.attention-shortcut > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.attention-shortcut strong { font-size: 13px; }
+.attention-shortcut small { color: var(--muted); font-size: 11px; }
+.attention-symbol { flex-shrink: 0; display: grid; place-items: center; background: #e2f0f8; color: #176b99; width: 38px; height: 38px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+.attention-warning { margin: 12px 0 0; padding: 11px 13px; border: 1px solid #f2d49a; border-radius: 9px; background: #fff8e9; color: #75460c; font-size: 12px; overflow-wrap: anywhere; }
+.attention-warning .btn { margin-left: 8px; }
+.attention-editor .clinical-form { gap: 16px; }
+.attention-editor .clinical-form textarea { min-height: 82px; resize: vertical; }
+.attention-editor .form-actions { grid-column: 1 / -1; }
+.crud-dialog.attention-context-dialog { width: min(920px,calc(100vw - 24px)); max-height: 90vh; }
+.attention-context-dialog .crud-head { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.attention-modal-section { margin: 12px 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
+.attention-modal-section h3 { font-size: 14px; color: var(--navy); margin: 0 0 10px; }
+.attention-preserve, .attention-preserve p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.attention-dialog-footer { margin: 16px 0 0; border-top: 1px solid var(--border); padding-top: 14px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.attention-dialog-footer span { color:var(--muted); font-size:11px; }
+.crud-dialog.attention-success { width: min(500px,calc(100vw - 24px)); }
+.attention-saved-summary { background: #ecf8f1; border:1px solid #c4e7d2; border-radius:12px; padding:16px; display:grid; gap:6px; margin:14px 0; color:#166344; }
+.attention-saved-summary span { font-size:12px; }
+.attention-full { width:100%; justify-content:center; margin-bottom:8px; }
+.attention-saved-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.attention-saved-actions .btn { justify-content:center; text-align:center; }
+@media(max-width: 760px) { .attention-shortcuts { grid-template-columns:1fr; gap:8px; } .attention-shortcut { min-height:60px; } .attention-quick { padding:12px; } .crud-dialog.attention-context-dialog { padding:16px; } .attention-dialog-footer .btn { width:100%; justify-content:center; } .attention-saved-actions { grid-template-columns:1fr; } }
