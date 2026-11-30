@@ -12,10 +12,18 @@ public record RecetaResumen(
     String indicaciones,
     List<RecetaMedicamento> detalle,
     String odontologoEmisor,
-    String colegiaturaEmisor
+    String colegiaturaEmisor,
+    long idCita
 ) {
     public RecetaResumen {
         detalle = List.copyOf(detalle);
+    }
+
+    public RecetaResumen(long idReceta, long idPaciente, String fecha, String paciente,
+                         String medicamentos, String indicaciones, List<RecetaMedicamento> detalle,
+                         String odontologoEmisor, String colegiaturaEmisor) {
+        this(idReceta, idPaciente, fecha, paciente, medicamentos, indicaciones, detalle,
+            odontologoEmisor, colegiaturaEmisor, 0L);
     }
 
     public RecetaResumen(long idReceta, long idPaciente, String fecha, String paciente,

@@ -24,11 +24,12 @@ class JdbcRecetaDAOTest {
     @Test
     void guardaCabeceraYDetallesEnLaMismaTransaccionYEnOrden() throws Exception {
         FakeJdbc db = new FakeJdbc();
-        assertEquals(801L, db.dao().createStructured(5, 44, 31, List.of(A, B), "General"));
+        assertEquals(801L, db.dao().createStructured(5, 44, 31, 158, List.of(A, B), "General"));
         assertEquals(List.of("begin", "header", "detail", "detail", "commit", "close"), db.events);
         assertEquals(31L, db.header.get(1));
         assertEquals(11L, db.header.get(2));
         assertEquals("General", db.header.get(4));
+        assertEquals(158L, db.header.get(5));
         assertEquals(List.of(801L, 1, "A", "C A", "P A", "D A", "V A", "F A", "T A", "Q A", "I A"), db.details.get(0));
         assertEquals(List.of(801L, 2, "B", "C B", "P B", "D B", "V B", "F B", "T B", "Q B", "I B"), db.details.get(1));
     }
@@ -37,7 +38,7 @@ class JdbcRecetaDAOTest {
     void revierteTodoSiFallaElSegundoMedicamento() {
         FakeJdbc db = new FakeJdbc();
         db.failSecond = true;
-        assertThrows(SQLException.class, () -> db.dao().createStructured(5, 44, 31, List.of(A, B), ""));
+        assertThrows(SQLException.class, () -> db.dao().createStructured(5, 44, 31, 158, List.of(A, B), ""));
         assertEquals(List.of("begin", "header", "detail", "detail", "rollback", "close"), db.events);
         assertEquals(0, db.details.size());
         assertEquals(0, db.header.size());
@@ -47,7 +48,7 @@ class JdbcRecetaDAOTest {
     void noEscribeSiPacienteNoAutorizado() {
         FakeJdbc db = new FakeJdbc();
         db.patientAllowed = false;
-        assertThrows(IllegalStateException.class, () -> db.dao().createStructured(5, 44, 31, List.of(A), ""));
+        assertThrows(IllegalStateException.class, () -> db.dao().createStructured(5, 44, 31, 158, List.of(A), ""));
         assertEquals(List.of("begin", "rollback", "close"), db.events);
     }
 
@@ -69,6 +70,7 @@ class JdbcRecetaDAOTest {
         FakeJdbc db = new FakeJdbc();
         RecetaResumen r = db.dao().findById(5, 44, 801);
         assertEquals(false, r.estructurada());
+        assertEquals(0L, r.idCita());
         assertEquals("Texto previo", r.medicamentos());
         assertEquals("Indicaciones previas", r.indicaciones());
         db.visible = false;
@@ -127,13 +129,16 @@ class JdbcRecetaDAOTest {
                         assertEquals(Map.of(1,5L,2,44L), params);
                         yield rows(List.of(Map.of("id_odontologo",11L)));
                     }
-                    if (q.startsWith("SELECT p.id_paciente")) {
-                        assertEquals(Map.of(1,31L,2,5L,3,5L,4,11L), params);
+                    if (q.startsWith("SELECT c.id_cita")) {
+                        assertEquals(Map.of(1,158L,2,5L,3,31L,4,11L), params);
+                        assertTrue(q.contains("ec.nombre='ATENDIDA'"));
+                        assertTrue(q.contains("JOIN consultas co ON co.id_cita=c.id_cita AND co.id_odontologo=c.id_odontologo"));
+                        assertTrue(q.contains("c.id_cita=? AND c.id_clinica=? AND c.id_paciente=? AND c.id_odontologo=?"));
                         yield rows(patientAllowed ? List.of(Map.of("id_paciente",31L)) : List.of());
                     }
                     if (q.startsWith("SELECT r.id_receta")) {
                         assertEquals(Map.of(1,801L,2,5L,3,44L), params);
-                        yield rows(visible ? List.of(Map.of("id_receta",801L,"id_paciente",31L,"fecha","2026-11-29","paciente","Paciente de prueba","medicamentos","Texto previo","indicaciones","Indicaciones previas","odontologo_emisor","Autor de prueba","colegiatura_emisor","COP-12345")) : List.of());
+                        yield rows(visible ? List.of(Map.of("id_receta",801L,"id_paciente",31L,"id_cita",0L,"fecha","2026-11-29","paciente","Paciente de prueba","medicamentos","Texto previo","indicaciones","Indicaciones previas","odontologo_emisor","Autor de prueba","colegiatura_emisor","COP-12345")) : List.of());
                     }
                     if (q.contains("FROM receta_detalle")) {
                         orderedQuery = q.endsWith("ORDER BY id_receta,orden");

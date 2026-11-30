@@ -9,6 +9,7 @@ import pe.odontosync.User;
 import pe.odontosync.dao.RecetaCrudDAO;
 import pe.odontosync.model.PacienteOpcion;
 import pe.odontosync.model.RecetaResumen;
+import pe.odontosync.model.RecetaCitaOpcion;
 import pe.odontosync.model.RecetaMedicamento;
 
 /** Reglas de negocio para emitir y consultar recetas médicas. */
@@ -56,14 +57,29 @@ public final class RecetaService {
         return dao.findByPatient(current.clinicId(), current.id(), patientId);
     }
 
+    public List<RecetaResumen> historyForAppointment(User current, long patientId, long appointmentId) throws SQLException {
+        requireDentist(current);
+        requirePositiveId(patientId, "Selecciona un paciente válido.");
+        requirePositiveId(appointmentId, "Selecciona una cita válida.");
+        return dao.findByAppointment(current.clinicId(), current.id(), patientId, appointmentId);
+    }
+
+    public List<RecetaCitaOpcion> eligibleAppointments(User current, long patientId) throws SQLException {
+        requireDentist(current);
+        requirePositiveId(patientId, "Selecciona un paciente válido.");
+        return dao.findEligibleAppointments(current.clinicId(), current.id(), patientId);
+    }
+
     public long create(
         User current,
         long patientId,
+        long appointmentId,
         String medicationsRaw,
         String indicationsRaw
     ) throws SQLException {
         requireDentist(current);
         requirePositiveId(patientId, "Selecciona un paciente válido.");
+        requirePositiveId(appointmentId, "Selecciona una cita atendida.");
 
         String medications = required(
             medicationsRaw, MAX_MEDICATIONS, "Los medicamentos"
@@ -77,6 +93,7 @@ public final class RecetaService {
                 current.clinicId(),
                 current.id(),
                 patientId,
+                appointmentId,
                 medications,
                 indications
             );
@@ -88,11 +105,13 @@ public final class RecetaService {
     public long createStructured(
         User current,
         long patientId,
+        long appointmentId,
         List<RecetaMedicamento> items,
         String generalRaw
     ) throws SQLException {
         requireDentist(current);
         requirePositiveId(patientId, "Selecciona un paciente válido.");
+        requirePositiveId(appointmentId, "Selecciona una cita atendida.");
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("Registra al menos un medicamento.");
         }
@@ -117,7 +136,7 @@ public final class RecetaService {
         String general = boundedText(generalRaw, MAX_INDICATIONS, "Indicaciones generales");
 
         try {
-            return dao.createStructured(current.clinicId(), current.id(), patientId,
+            return dao.createStructured(current.clinicId(), current.id(), patientId, appointmentId,
                 List.copyOf(validated), general);
         } catch (IllegalStateException ex) {
             throw new IllegalArgumentException(ex.getMessage(), ex);

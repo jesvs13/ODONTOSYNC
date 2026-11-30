@@ -12,6 +12,10 @@ import org.apache.commons.lang3.StringUtils;
 import pe.odontosync.Role;
 import pe.odontosync.User;
 import pe.odontosync.dao.JdbcClinicaAtencionDAO;
+import pe.odontosync.dao.JdbcRecetaDAO;
+import pe.odontosync.dao.JdbcPacienteDAO;
+import pe.odontosync.service.RecetaService;
+import pe.odontosync.service.PacienteService;
 import pe.odontosync.model.AtencionCitaDetalle;
 import pe.odontosync.security.AuditLog;
 import pe.odontosync.security.AppLog;
@@ -21,6 +25,16 @@ import pe.odontosync.service.AtencionClinicaService;
 @WebServlet("/atencion")
 public final class AtencionServlet extends HttpServlet {
     private final AtencionClinicaService service = new AtencionClinicaService(new JdbcClinicaAtencionDAO());
+
+    private final RecetaService recipes = new RecetaService(new JdbcRecetaDAO());
+    private final PacienteService patients = new PacienteService(new JdbcPacienteDAO());
+
+    private void loadRecipes(HttpServletRequest req, User current, AtencionCitaDetalle appointment) throws SQLException {
+        if ("ATENDIDA".equals(appointment.estadoCita()) && appointment.consulta().isPresent()) {
+            req.setAttribute("patientRecipes", recipes.historyForAppointment(current, appointment.idPaciente(), appointment.idCita()));
+            req.setAttribute("recipePatient", patients.findVisible(current, appointment.idPaciente()).orElse(null));
+        }
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res)
@@ -33,6 +47,7 @@ public final class AtencionServlet extends HttpServlet {
             req.setAttribute("user", current);
             req.setAttribute("active", "agenda");
             req.setAttribute("attention", appointment);
+            loadRecipes(req, current, appointment);
             HttpSession session = req.getSession(false);
             if (session != null) {
                 req.setAttribute("success", session.getAttribute("attentionSuccess"));
@@ -60,6 +75,10 @@ public final class AtencionServlet extends HttpServlet {
             res.sendError(403, "Solicitud rechazada.");
             return;
         }
+        if ("receta".equals(value(req, "accion"))) {
+            emitRecipe(req, res, current);
+            return;
+        }
         long appointmentId;
         try {
             appointmentId = parseId(value(req, "id_cita"), "cita");
@@ -79,6 +98,45 @@ public final class AtencionServlet extends HttpServlet {
         }
         if (appointmentId > 0) res.sendRedirect(req.getContextPath() + "/atencion?id=" + appointmentId);
         else res.sendRedirect(req.getContextPath() + "/agenda");
+    }
+
+    private void emitRecipe(HttpServletRequest req, HttpServletResponse res, User current)
+        throws ServletException, IOException {
+        long id = safeId(value(req, "id_cita"));
+        RecetaFormData draft = null;
+        AtencionCitaDetalle appointment = null;
+        try {
+            appointment = service.load(current, id);
+            if (!"ATENDIDA".equals(appointment.estadoCita()) || appointment.consulta().isEmpty()) {
+                throw new IllegalArgumentException("Primero registra la atención de la cita.");
+            }
+            draft = RecetaFormData.parse(req::getParameterValues);
+            long recipeId = recipes.createStructured(current, appointment.idPaciente(), id, draft.items(), draft.general());
+            AuditLog.businessChange(current, "CREATE", "RECETA", recipeId);
+            flash(req, "attentionSuccess", "Receta médica emitida correctamente.");
+        } catch (IllegalArgumentException ex) {
+            if (appointment != null && draft != null) {
+                try {
+                    req.setAttribute("user", current);
+                    req.setAttribute("active", "agenda");
+                    req.setAttribute("attention", appointment);
+                    loadRecipes(req, current, appointment);
+                    req.setAttribute("recipeDraftItems", draft.items());
+                    req.setAttribute("recipeDraftGeneral", draft.general());
+                    req.setAttribute("recipeDraftError", ex.getMessage());
+                    res.setHeader("Cache-Control", "no-store");
+                    req.getRequestDispatcher("/WEB-INF/views/atencion.jsp").forward(req, res);
+                    return;
+                } catch (SQLException loadError) {
+                    AppLog.error("Fallo recargando atención", loadError);
+                }
+            }
+            flash(req, "attentionError", ex.getMessage());
+        } catch (SQLException ex) {
+            AppLog.error("Fallo emitiendo receta desde atención", ex);
+            flash(req, "attentionError", "No se pudo emitir la receta. Verifica el listado antes de reintentar.");
+        }
+        res.sendRedirect(req.getContextPath() + (id > 0 ? "/atencion?id=" + id : "/agenda"));
     }
 
     private String friendlySqlError(SQLException ex) {

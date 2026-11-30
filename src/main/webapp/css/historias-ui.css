@@ -653,3 +653,16 @@
 @media (max-width: 520px) {
   .recipe-prescribed-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Issue #39 / Paquete 95: selección de atención clínica en el formulario compartido. */
+.recipe-appointment-picker { min-width: 0; padding: 0; border: 0; margin: 0; }
+.recipe-appointment-picker legend { font-weight: 600; margin-bottom: 8px; }
+.recipe-appointment-options { display: grid; gap: 8px; max-height: 230px; overflow: auto; padding: 2px; }
+.crud-form .recipe-appointment-option { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #cbdde7; border-radius: 8px; cursor: pointer; background: #fff; }
+.crud-form .recipe-appointment-option:has(input:checked) { border-color: #176a99; background: #eef6fa; }
+.crud-form .recipe-appointment-option:focus-within { outline: 2px solid #176a99; outline-offset: 1px; }
+.crud-form .recipe-appointment-option input { width: auto; min-width: 0; margin: 0; accent-color: #176a99; flex: 0 0 auto; }
+.recipe-appointment-option strong, .recipe-appointment-option small { display: block; }
+.recipe-appointment-option small { color: #536574; margin-top: 4px; }
+.recipe-appointment-status { margin-left: auto; color: #087658; font-size: 11px; white-space: nowrap; }

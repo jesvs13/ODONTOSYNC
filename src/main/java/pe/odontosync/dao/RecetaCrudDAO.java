@@ -5,6 +5,7 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.util.List;
 import pe.odontosync.model.PacienteOpcion;
 import pe.odontosync.model.RecetaResumen;
+import pe.odontosync.model.RecetaCitaOpcion;
 import pe.odontosync.model.RecetaMedicamento;
 
 /** Operaciones funcionales del módulo Recetas. */
@@ -15,10 +16,19 @@ public interface RecetaCrudDAO extends RecetaDAO {
 
     List<PacienteOpcion> findPatientsByDentist(long clinicId, long dentistUserId) throws SQLException;
 
+    default List<RecetaResumen> findByAppointment(long clinicId, long dentistUserId, long patientId, long appointmentId) throws SQLException {
+        throw new SQLFeatureNotSupportedException("Consulta de recetas por cita no implementada.");
+    }
+
+    default List<RecetaCitaOpcion> findEligibleAppointments(long clinicId, long dentistUserId, long patientId) throws SQLException {
+        throw new SQLFeatureNotSupportedException("Consulta de citas no implementada.");
+    }
+
     long create(
         long clinicId,
         long dentistUserId,
         long patientId,
+        long appointmentId,
         String medications,
         String indications
     ) throws SQLException;
@@ -27,6 +37,7 @@ public interface RecetaCrudDAO extends RecetaDAO {
         long clinicId,
         long dentistUserId,
         long patientId,
+        long appointmentId,
         List<RecetaMedicamento> items,
         String general
     ) throws SQLException {

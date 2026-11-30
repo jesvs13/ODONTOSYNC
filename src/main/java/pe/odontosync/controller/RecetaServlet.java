@@ -66,7 +66,7 @@ public final class RecetaServlet extends HttpServlet {
 
             RecetaFormData draft = RecetaFormData.parse(req::getParameterValues);
             long recipeId = service.createStructured(
-                current, patientId, draft.items(), draft.general()
+                current, patientId, safePositiveLong(value(req, "id_cita")), draft.items(), draft.general()
             );
 
             AuditLog.businessChange(current, "CREATE", "RECETA", recipeId);

@@ -107,6 +107,10 @@ String pdfHref = recipe == null
       <strong><%= Html.escape(recipe.fecha()) %></strong>
     </div>
     <div>
+      <span>Cita vinculada</span>
+      <strong><%= recipe.idCita() > 0 ? "#" + recipe.idCita() : "Histórica — sin cita vinculada" %></strong>
+    </div>
+    <div>
       <span>Teléfono</span>
       <strong><%= Html.escape(patientPhone.isBlank() ? "No registrado" : patientPhone) %></strong>
     </div>

@@ -18,7 +18,7 @@ class RecetaServiceTest {
         RecetaService service = new RecetaService(dao);
 
         long id = service.create(
-            dentist(), 31, "Ibuprofeno 400 mg", "Cada 8 horas por 3 días"
+            dentist(), 31, 158, "Ibuprofeno 400 mg", "Cada 8 horas por 3 días"
         );
 
         assertEquals(801, id);
@@ -66,7 +66,7 @@ class RecetaServiceTest {
 
         assertThrows(
             IllegalArgumentException.class,
-            () -> service.create(dentist(), 31, " ", "Cada 8 horas")
+            () -> service.create(dentist(), 31, 158, " ", "Cada 8 horas")
         );
     }
 
@@ -76,7 +76,7 @@ class RecetaServiceTest {
 
         assertThrows(
             IllegalArgumentException.class,
-            () -> service.create(dentist(), 31, "Ibuprofeno 400 mg", " ")
+            () -> service.create(dentist(), 31, 158, "Ibuprofeno 400 mg", " ")
         );
     }
 
@@ -86,7 +86,7 @@ class RecetaServiceTest {
 
         assertThrows(
             IllegalArgumentException.class,
-            () -> service.create(admin(), 31, "Ibuprofeno 400 mg", "Cada 8 horas")
+            () -> service.create(admin(), 31, 158, "Ibuprofeno 400 mg", "Cada 8 horas")
         );
     }
 
@@ -160,6 +160,7 @@ class RecetaServiceTest {
             long clinicId,
             long dentistUserId,
             long patientId,
+            long appointmentId,
             String medications,
             String indications
         ) {

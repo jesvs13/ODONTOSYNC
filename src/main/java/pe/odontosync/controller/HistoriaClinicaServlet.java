@@ -150,7 +150,7 @@ public final class HistoriaClinicaServlet extends HttpServlet {
                 case "receta" -> {
                     recipeDraft = RecetaFormData.parse(req::getParameterValues);
                     long recipeId = recetaService.createStructured(
-                        current, patientId, recipeDraft.items(), recipeDraft.general()
+                        current, patientId, safeId(value(req, "id_cita")), recipeDraft.items(), recipeDraft.general()
                     );
                     AuditLog.businessChange(
                         current,
@@ -212,6 +212,9 @@ public final class HistoriaClinicaServlet extends HttpServlet {
         req.setAttribute("patientRadiographs", RadiografiaConfig.service().historyForPatient(current, patientId));
         if ("radiografias".equals(tab)) {
             AuditLog.businessChange(current, "LIST", "RADIOGRAFIAS_PACIENTE", patientId);
+        }
+        if ("recetas".equals(tab)) {
+            req.setAttribute("recipeAppointments", recetaService.eligibleAppointments(current, patientId));
         }
         req.setAttribute("historyTab", tab);
     }
