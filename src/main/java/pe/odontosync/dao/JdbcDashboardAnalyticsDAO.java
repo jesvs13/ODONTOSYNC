@@ -86,12 +86,12 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
         Long dentistUserId
     ) throws SQLException {
         String sql = """
-            SELECT DATE_FORMAT(citas_dia.fecha_dia, '%d/%m') AS etiqueta,
+            SELECT DATE_FORMAT(citas_dia.fecha_dia, '%d/%m/%Y') AS etiqueta,
                    COUNT(*) AS valor
             FROM (
                 SELECT c.fecha AS fecha_dia
                 FROM citas c
-                JOIN odontologos o ON o.id_odontologo=c.id_odontologo
+                JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
                 WHERE c.id_clinica=? AND c.fecha BETWEEN ? AND ?
             """ + dentistClause(dentistUserId) + """
             ) citas_dia
@@ -115,7 +115,7 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
         String sql = """
             SELECT e.nombre AS etiqueta, COUNT(*) AS valor
             FROM citas c
-            JOIN odontologos o ON o.id_odontologo=c.id_odontologo
+            JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
             JOIN estados_cita e ON e.id_estado_cita=c.id_estado_cita
             WHERE c.id_clinica=? AND c.fecha BETWEEN ? AND ?
             """ + dentistClause(dentistUserId) + """
@@ -150,7 +150,7 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
         LocalDate to
     ) throws SQLException {
         String sql = """
-            SELECT DATE_FORMAT(pacientes_dia.fecha_dia, '%d/%m') AS etiqueta,
+            SELECT DATE_FORMAT(pacientes_dia.fecha_dia, '%d/%m/%Y') AS etiqueta,
                    COUNT(*) AS valor
             FROM (
                 SELECT DATE(fecha_registro) AS fecha_dia
@@ -169,24 +169,26 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
     public List<DashboardCategory> attentionsByDentist(
         long clinicId,
         LocalDate from,
-        LocalDate to
+        LocalDate to,
+        Long dentistUserId
     ) throws SQLException {
         String sql = """
             SELECT CONCAT(o.nombres, ' ', o.apellidos) AS etiqueta,
                    COUNT(*) AS valor
             FROM citas c
-            JOIN odontologos o ON o.id_odontologo=c.id_odontologo
+            JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
             JOIN estados_cita e ON e.id_estado_cita=c.id_estado_cita
             WHERE c.id_clinica=?
               AND c.fecha BETWEEN ? AND ?
               AND e.nombre='ATENDIDA'
+            """ + dentistClause(dentistUserId) + """
             GROUP BY o.id_odontologo, o.nombres, o.apellidos
             ORDER BY valor DESC, o.apellidos, o.nombres
             """;
 
         return categories(
             sql,
-            new Object[] { clinicId, Date.valueOf(from), Date.valueOf(to) },
+            appointmentParams(clinicId, from, to, dentistUserId),
             false
         );
     }
@@ -216,21 +218,24 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
     public List<DashboardCategory> paymentMethods(
         long clinicId,
         LocalDate from,
-        LocalDate to
+        LocalDate to,
+        Long dentistUserId
     ) throws SQLException {
         String sql = """
             SELECT p.metodo_pago AS etiqueta, COALESCE(SUM(p.monto),0) AS valor
             FROM pagos p
             JOIN citas c ON c.id_cita=p.id_cita
+            JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
             WHERE c.id_clinica=?
               AND DATE(p.fecha_pago) BETWEEN ? AND ?
+            """ + dentistClause(dentistUserId) + """
             GROUP BY p.metodo_pago
             ORDER BY valor DESC, p.metodo_pago
             """;
 
         return categories(
             sql,
-            new Object[] { clinicId, Date.valueOf(from), Date.valueOf(to) },
+            incomeParams(clinicId, from, to, dentistUserId),
             true
         );
     }
@@ -242,7 +247,7 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
         StringBuilder sql = new StringBuilder("""
             SELECT COUNT(*)
             FROM citas c
-            JOIN odontologos o ON o.id_odontologo=c.id_odontologo
+            JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
             """);
 
         if (status != null) {
@@ -268,7 +273,7 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
         return """
             SELECT COUNT(*)
             FROM citas c
-            JOIN odontologos o ON o.id_odontologo=c.id_odontologo
+            JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
             JOIN estados_cita e ON e.id_estado_cita=c.id_estado_cita
             WHERE c.id_clinica=? AND c.fecha BETWEEN ? AND ?
             """ + dentistClause(dentistUserId) + """
@@ -282,20 +287,20 @@ public final class JdbcDashboardAnalyticsDAO implements DashboardAnalyticsDAO {
                 SELECT COALESCE(SUM(p.monto),0)
                 FROM pagos p
                 JOIN citas c ON c.id_cita=p.id_cita
-                JOIN odontologos o ON o.id_odontologo=c.id_odontologo
+                JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
                 WHERE c.id_clinica=?
                   AND DATE(p.fecha_pago) BETWEEN ? AND ?
                 """ + dentistClause(dentistUserId);
         }
 
         return """
-            SELECT DATE_FORMAT(ingresos.fecha_dia, '%d/%m') AS etiqueta,
+            SELECT DATE_FORMAT(ingresos.fecha_dia, '%d/%m/%Y') AS etiqueta,
                    COALESCE(SUM(ingresos.monto),0) AS valor
             FROM (
                 SELECT DATE(p.fecha_pago) AS fecha_dia, p.monto
                 FROM pagos p
                 JOIN citas c ON c.id_cita=p.id_cita
-                JOIN odontologos o ON o.id_odontologo=c.id_odontologo
+                JOIN odontologos o ON o.id_odontologo=c.id_odontologo AND o.id_clinica=c.id_clinica
                 WHERE c.id_clinica=?
                   AND DATE(p.fecha_pago) BETWEEN ? AND ?
             """ + dentistClause(dentistUserId) + """

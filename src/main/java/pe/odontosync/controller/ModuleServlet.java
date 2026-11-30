@@ -52,6 +52,10 @@ public final class ModuleServlet extends HttpServlet {
             res.sendError(403, "No tienes permiso para acceder a esta sección.");
             return;
         }
+        if ("reportes".equals(key)) {
+            res.sendRedirect(req.getContextPath() + "/modulo/dashboard?section=citas");
+            return;
+        }
         try {
             req.setAttribute("user", user);
             req.setAttribute("active", key);

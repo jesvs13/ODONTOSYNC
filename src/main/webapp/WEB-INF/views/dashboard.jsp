@@ -36,7 +36,7 @@ if (dashboard != null) {
     }
 }
 %>
-<link rel="stylesheet" href="<%= Html.escape(base) %>/css/dashboard-analytics.css?v=20261120-3">
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/dashboard-analytics.css?v=20261129-99">
 
 <section class="analytics-heading">
   <div>
@@ -48,7 +48,20 @@ if (dashboard != null) {
       Los datos pertenecen exclusivamente a esta clínica.
     </p>
   </div>
-  <span class="analytics-clinic-chip"><%= Html.escape(user.clinicName()) %></span>
+  <div class="analytics-export-area">
+    <span class="analytics-clinic-chip"><%= Html.escape(user.clinicName()) %></span>
+    <% if (dashboard != null && dashboardError == null) {
+      String exportQuery = base + "/modulo/dashboard?section=" + section;
+      if (!"inventario".equals(section)) exportQuery += "&period=custom&from=" + from + "&to=" + to;
+      if (showDentistFilter && dentistUserId != null) exportQuery += "&odontologo=" + dentistUserId;
+    %>
+    <div class="analytics-export-buttons" aria-label="Exportar reporte de la sección">
+      <a class="analytics-export pdf" href="<%= Html.escape(exportQuery + "&export=pdf") %>">Descargar PDF</a>
+      <a class="analytics-export xlsx" href="<%= Html.escape(exportQuery + "&export=xlsx") %>">Descargar Excel</a>
+    </div>
+    <small>Exporta la sección y los filtros aplicados.</small>
+    <% } %>
+  </div>
 </section>
 
 <nav class="analytics-sections" aria-label="Secciones del dashboard">

@@ -101,10 +101,11 @@
         tooltip: {
           callbacks: {
             label(context) {
-              const value = context.parsed?.y
-                ?? context.parsed?.x
-                ?? context.parsed
-                ?? context.raw
+              // The dataset contains numeric values. In horizontal bars,
+              // parsed.y is the category index, not the measured value.
+              const value = context.raw
+                ?? (canvas.dataset.indexAxis === "y"
+                  ? context.parsed?.x : context.parsed?.y)
                 ?? 0;
               const label = context.label || context.dataset.label || "";
               return `${label ? label + ": " : ""}${formatNumber(value, prefix)}`;

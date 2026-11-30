@@ -46,7 +46,8 @@ public interface DashboardAnalyticsDAO {
     List<DashboardCategory> attentionsByDentist(
         long clinicId,
         LocalDate from,
-        LocalDate to
+        LocalDate to,
+        Long dentistUserId
     ) throws SQLException;
 
     List<DashboardCategory> inventoryStatus(long clinicId)
@@ -55,6 +56,7 @@ public interface DashboardAnalyticsDAO {
     List<DashboardCategory> paymentMethods(
         long clinicId,
         LocalDate from,
-        LocalDate to
+        LocalDate to,
+        Long dentistUserId
     ) throws SQLException;
 }

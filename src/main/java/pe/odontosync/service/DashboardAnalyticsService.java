@@ -108,13 +108,15 @@ public final class DashboardAnalyticsService {
             dao.attentionsByDentist(
                 context.clinicId(),
                 context.from(),
-                context.to()
+                context.to(),
+                context.dentistUserId()
             ),
             dao.inventoryStatus(context.clinicId()),
             dao.paymentMethods(
                 context.clinicId(),
                 context.from(),
-                context.to()
+                context.to(),
+                context.dentistUserId()
             )
         );
     }
@@ -159,7 +161,8 @@ public final class DashboardAnalyticsService {
             dao.attentionsByDentist(
                 context.clinicId(),
                 context.from(),
-                context.to()
+                context.to(),
+                context.dentistUserId()
             ),
             List.of(),
             List.of()
@@ -214,7 +217,8 @@ public final class DashboardAnalyticsService {
             dao.paymentMethods(
                 context.clinicId(),
                 context.from(),
-                context.to()
+                context.to(),
+                context.dentistUserId()
             )
         );
     }

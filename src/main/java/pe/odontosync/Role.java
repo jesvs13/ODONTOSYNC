@@ -52,7 +52,8 @@ public enum Role {
                     .toList()
             );
         }
-        return ImmutableList.copyOf(MODULES.get(this));
+        return ImmutableList.copyOf(MODULES.get(this).stream()
+            .filter(module -> !"reportes".equals(module)).toList());
     }
 
     public String label() { return label; }

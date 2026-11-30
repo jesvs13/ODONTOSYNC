@@ -156,6 +156,17 @@ class DashboardAnalyticsServiceTest {
         assertFalse(dashboard.paymentMethods().isEmpty());
     }
 
+    @Test
+    void filtrosSeAplicanTambienALasDistribuciones() throws Exception {
+        var dao = new FakeDashboardAnalyticsDAO();
+        var service = new DashboardAnalyticsService(dao);
+        var admin = new User(10L,27L,"Administrador","Clínica A",Role.ADMINISTRADOR);
+        service.loadSection(admin, FROM, TO, 44L, "citas");
+        assertEquals(Long.valueOf(44L), dao.attentionsFilter);
+        service.loadSection(admin, FROM, TO, 55L, "finanzas");
+        assertEquals(Long.valueOf(55L), dao.paymentFilter);
+    }
+
     private static final class FakeDashboardAnalyticsDAO
         implements DashboardAnalyticsDAO {
 
@@ -163,6 +174,7 @@ class DashboardAnalyticsServiceTest {
         LocalDate lastFrom;
         LocalDate lastTo;
         Long lastDentistUserId;
+        Long attentionsFilter, paymentFilter;
 
         @Override
         public DashboardSummary summary(
@@ -237,9 +249,11 @@ class DashboardAnalyticsServiceTest {
         public List<DashboardCategory> attentionsByDentist(
             long clinicId,
             LocalDate from,
-            LocalDate to
+            LocalDate to,
+        Long dentistUserId
         ) throws SQLException {
-            capture(clinicId, from, to, null);
+            attentionsFilter = dentistUserId;
+            capture(clinicId, from, to, dentistUserId);
             return List.of(
                 new DashboardCategory("Dra. Ana", new BigDecimal("31"))
             );
@@ -260,9 +274,11 @@ class DashboardAnalyticsServiceTest {
         public List<DashboardCategory> paymentMethods(
             long clinicId,
             LocalDate from,
-            LocalDate to
+            LocalDate to,
+        Long dentistUserId
         ) throws SQLException {
-            capture(clinicId, from, to, null);
+            paymentFilter = dentistUserId;
+            capture(clinicId, from, to, dentistUserId);
             return List.of(
                 new DashboardCategory("Efectivo", new BigDecimal("4200.00")),
                 new DashboardCategory("Tarjeta", new BigDecimal("4250.00"))

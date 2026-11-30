@@ -382,3 +382,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Paquete 99: exportación de la sección visible */
+.analytics-export-area { display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+.analytics-export-buttons { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.analytics-export { display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:9px; padding:10px 13px; background:white; text-decoration:none; font-size:12px; font-weight:700; white-space:nowrap; }
+.analytics-export.pdf { color:#9a3434; } .analytics-export.xlsx { color:#17684b; }
+.analytics-export:hover,.analytics-export:focus-visible { background:#edf5f7; border-color:#7ba9bd; }
+.analytics-export-area small { font-size:11px; color:var(--muted); }
+@media(max-width:650px){ .analytics-heading {flex-direction:column; gap:12px;} .analytics-export-area {align-items:flex-start;} .analytics-export-buttons{justify-content:flex-start;} }

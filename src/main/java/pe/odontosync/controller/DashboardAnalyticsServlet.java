@@ -6,6 +6,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.ByteArrayInputStream;
+import org.apache.commons.io.IOUtils;
+import pe.odontosync.dao.JdbcClinicaDAO;
+import pe.odontosync.dao.JdbcReporteDAO;
+import pe.odontosync.dao.DashboardStockReportDAO;
+import pe.odontosync.model.DashboardReport;
+import pe.odontosync.model.DashboardAnalyticsSnapshot;
+import pe.odontosync.service.ReporteExcelService;
+import pe.odontosync.service.DashboardPdfService;
+import pe.odontosync.security.AuditLog;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.TemporalAdjusters;
@@ -30,7 +40,8 @@ public final class DashboardAnalyticsServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse res)
         throws ServletException, IOException {
 
-        User current = (User) req.getSession(false).getAttribute("user");
+        var session = req.getSession(false);
+        User current = session == null ? null : (User) session.getAttribute("user");
         if (current == null || current.role() != Role.ADMINISTRADOR) {
             res.sendError(
                 HttpServletResponse.SC_FORBIDDEN,
@@ -39,13 +50,16 @@ public final class DashboardAnalyticsServlet extends HttpServlet {
             return;
         }
 
-        String section = section(req.getParameter("section"));
+        String export = clean(req.getParameter("export"));
+        String section = "resumen";
         req.setAttribute("user", current);
         req.setAttribute("active", "dashboard");
-        req.setAttribute("section", section);
-
         try {
-            PeriodRange range = periodRange(req);
+            section = section(req.getParameter("section"));
+            req.setAttribute("section", section);
+            if (!export.isEmpty() && !List.of("pdf", "xlsx").contains(export))
+                throw new IllegalArgumentException("Formato de exportación no válido.");
+            PeriodRange range = "inventario".equals(section) ? new PeriodRange("30d", LocalDate.now(), LocalDate.now()) : periodRange(req);
             boolean dentistFilterEnabled = usesDentistFilter(section);
 
             List<OdontologoDetalle> dentists = dentistFilterEnabled
@@ -71,21 +85,33 @@ public final class DashboardAnalyticsServlet extends HttpServlet {
             req.setAttribute("to", range.to());
             req.setAttribute("dentistUserId", dentistUserId);
             req.setAttribute("dentists", dentists);
-            req.setAttribute(
-                "dashboard",
-                dashboardService.loadSection(
-                    current,
-                    range.from(),
-                    range.to(),
-                    dentistUserId,
-                    section
-                )
-            );
+            DashboardAnalyticsSnapshot snapshot = dashboardService.loadSection(
+                current, range.from(), range.to(), dentistUserId, section);
+            if (!export.isEmpty()) {
+                String dentistName = dentistUserId == null ? "Todos los odontólogos" : dentists.stream()
+                    .filter(d -> d.idUsuario() == dentistUserId).findFirst().orElseThrow().nombreCompleto();
+                var clinic = new JdbcClinicaDAO().findById(current.clinicId())
+                    .orElseThrow(() -> new IllegalArgumentException("La clínica autenticada no existe."));
+                var stock = "inventario".equals(section) ? new DashboardStockReportDAO().lowStock(current.clinicId()) : List.<DashboardReport.Stock>of();
+                var report = DashboardReport.from(clinic, section, range.from(), range.to(), dentistName, snapshot, stock);
+                byte[] bytes = "pdf".equals(export) ? new DashboardPdfService().generate(report)
+                    : new ReporteExcelService(new JdbcReporteDAO()).exportDashboard(report);
+                res.setContentType("pdf".equals(export) ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                res.setHeader("Content-Disposition", "attachment; filename=odontosync_" + section + "_" + LocalDate.now() + "." + export);
+                res.setHeader("Cache-Control", "no-store");
+                res.setContentLength(bytes.length);
+                try (ByteArrayInputStream input = new ByteArrayInputStream(bytes)) { IOUtils.copy(input, res.getOutputStream()); }
+                res.getOutputStream().flush();
+                AuditLog.reportExported(current, "dashboard-" + section + "." + export);
+                return;
+            }
+            req.setAttribute("dashboard", snapshot);
 
             req.getRequestDispatcher(
                 "/WEB-INF/views/dashboard.jsp"
             ).forward(req, res);
         } catch (IllegalArgumentException ex) {
+            if (!export.isEmpty()) { res.sendError(400, ex.getMessage()); return; }
             req.setAttribute("dashboardError", ex.getMessage());
             req.setAttribute("dentists", List.of());
             req.getRequestDispatcher(

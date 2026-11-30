@@ -206,7 +206,7 @@ public final class RecetaPdfService {
         return String.join("  ·  ", parts);
     }
 
-    private static List<String> wrap(String value, int size, boolean bold, int width) {
+    static List<String> wrap(String value, int size, boolean bold, int width) {
         List<String> result = new ArrayList<>();
         // Cortar por puntos de código evita partir caracteres suplementarios.
         for (String raw : safe(value).replace("\r\n", "\n").replace('\r', '\n').replace('\t', ' ').split("\n", -1)) {
@@ -244,7 +244,7 @@ public final class RecetaPdfService {
         return font.getStringBounds(line, FONT_CONTEXT).getWidth();
     }
 
-    private static void text(StringBuilder out, boolean bold, int size, int x, int y, String value) {
+    static void text(StringBuilder out, boolean bold, int size, int x, int y, String value) {
         String v = safe(value).replace('\r', ' ').replace('\n', ' ').replace('\t', ' ');
         if (v.codePoints().anyMatch(Character::isISOControl)) {
             throw new IllegalStateException("La receta contiene un carácter de control que no se puede imprimir.");
@@ -279,7 +279,7 @@ public final class RecetaPdfService {
         out.append("f\nQ\nEMC\n");
     }
 
-    private static byte[] buildPdf(List<String> pages) {
+    static byte[] buildPdf(List<String> pages) {
         ByteArrayOutputStream pdf = new ByteArrayOutputStream();
         List<Integer> offsets = new ArrayList<>();
         write(pdf, "%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n");
