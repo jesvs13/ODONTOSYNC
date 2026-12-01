@@ -376,10 +376,6 @@ if (appointments != null) for (CitaDetalle x : appointments) {
 
       </div>
     </section>
-    <div class="agenda-validation-tip span-2">
-      <strong>Validación automática</strong>
-      <span>La cita debe estar dentro de un bloque horario ACTIVO del odontólogo. También se revisan bloqueos de agenda, cruces del profesional y cruces del paciente.</span>
-    </div>
 
     </div>
     <div class="form-actions agenda-editor-footer">
@@ -409,11 +405,6 @@ if (appointments != null) for (CitaDetalle x : appointments) {
 <% } %>
 <% } %>
 
-<p class="read-only agenda-scope-note">
-  <%= canSchedule
-      ? "Las citas no se eliminan físicamente: se cancelan para conservar la trazabilidad. Una cita cancelada o marcada como no asistió libera nuevamente el horario."
-      : "Odontología registra la atención clínica de las citas confirmadas; al guardar la consulta, OdontoSync cambia automáticamente la cita a ATENDIDA." %>
-</p>
 
 <script src="<%= Html.escape(base) %>/js/agenda.js?v=20261130-p97" defer></script>
 <script src="<%= Html.escape(base) %>/js/agenda-calendar.js?v=20261130-p97" defer></script>

@@ -15,7 +15,7 @@ String csrf = (String) session.getAttribute("csrf");
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
-  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261123-issue29-refactor1">
+  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100f">
 </head>
 <body>
 <div class="app-shell">
@@ -44,19 +44,11 @@ String csrf = (String) session.getAttribute("csrf");
       <span><%= Html.escape(user.name()) %></span>
       <span><%= Html.escape(user.clinicName()) %></span>
       <a class="account-security" href="<%= Html.escape(base) %>/cambiar-password">Cambiar contraseña</a>
+      <form class="account-logout-form" action="<%= Html.escape(base) %>/logout" method="post">
+        <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
+        <button class="account-logout" type="submit">CERRAR SESIÓN</button>
+      </form>
     </div>
   </aside>
   <div class="workspace">
-    <header class="topbar">
-      <a class="topbar-brand" href="<%= Html.escape(base) %>/panel" aria-label="OdontoSync inicio">
-        <img src="<%= Html.escape(base) %>/brand/icon-32.png" width="32" height="32" alt="" aria-hidden="true">
-        <strong>OdontoSync</strong>
-      </a>
-      <span class="breadcrumb">/ &nbsp; <%= Html.escape(active.equals("Inicio") ? "Inicio / " + user.role().heading() : Html.moduleLabel(active, user.role())) %></span>
-      <span class="role-chip"><%= Html.escape(user.role().label()) %></span>
-      <form action="<%= Html.escape(base) %>/logout" method="post">
-        <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
-<button class="top-logout" type="submit">CERRAR SESIÓN</button>
-      </form>
-    </header>
     <main class="content">

@@ -182,19 +182,25 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
 
 <section class="table-card crud-list dentist-list">
   <div class="table-top">
-    <div><h2>Equipo odontológico</h2><span><%= canManage ? "Administración gestiona los perfiles profesionales y sus especialidades." : "Vista de consulta para Recepción." %></span></div>
+    <div><h2>Equipo odontológico</h2></div>
   </div>
-  <div class="table-scroll">
+  <div class="table-scroll" data-paginate="10">
     <table>
       <thead><tr><th>Odontólogo</th><th>Colegiatura</th><th>Especialidades</th><th>Contacto</th><th>Ingreso</th><th>Estado</th><% if (canManage) { %><th>Acciones</th><% } %></tr></thead>
       <tbody>
       <% if (dentists != null) for (OdontologoDetalle d : dentists) { %>
         <tr>
-          <td><strong><%= Html.escape(d.nombreCompleto()) %></strong><br><small class="table-secondary"><%= Html.escape(d.correo()) %></small></td>
+          <td>
+            <% String[] parts = d.nombreCompleto() == null ? new String[0] : d.nombreCompleto().trim().split("\\s+"); String ini = (parts.length == 0 ? "" : parts[0].substring(0, 1)) + (parts.length > 1 ? parts[parts.length - 1].substring(0, 1) : ""); %>
+            <div class="person-cell">
+              <span class="avatar" aria-hidden="true"><%= Html.escape(ini.toUpperCase(java.util.Locale.ROOT)) %></span>
+              <div><strong><%= Html.escape(d.nombreCompleto()) %></strong><br><small class="table-secondary" title="<%= Html.escape(d.correo()) %>"><%= Html.escape(d.correo()) %></small></div>
+            </div>
+          </td>
           <td><%= Html.escape(d.numeroColegiatura()) %></td>
           <td><span class="specialty-text"><%= Html.escape(d.especialidadesTexto()) %></span></td>
           <td><%= Html.escape(d.telefono() == null ? "—" : d.telefono()) %></td>
-          <td><%= d.fechaIngreso() == null ? "—" : d.fechaIngreso() %></td>
+          <td><%= d.fechaIngreso() == null ? "—" : d.fechaIngreso().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) %></td>
           <td><span class="status-pill <%= "INACTIVO".equals(d.estado()) ? "status-inactive" : "" %>"><%= Html.escape(d.estado()) %></span></td>
           <% if (canManage) { %><td><div class="row-actions">
             <a class="btn tiny secondary" href="<%= Html.escape(base) %>/odontologos?editar=<%= d.idOdontologo() %>">Editar</a>
@@ -215,7 +221,6 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
   </div>
 </section>
 
-<p class="read-only"><%= canManage ? "La baja es lógica: citas, historias y atenciones anteriores nunca se eliminan." : "Recepción puede consultar profesionales y sus datos de contacto; la edición corresponde a Administración." %></p>
 <script src="<%= Html.escape(base) %>/js/odontologos-dialog.js?v=20261127-issue37-84" defer></script>
 <script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261127-1" defer></script>
 <%@ include file="layout-bottom.jspf" %>

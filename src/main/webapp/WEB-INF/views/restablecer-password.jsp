@@ -14,7 +14,7 @@ boolean usableForm = error == null || (token != null && token.length() == 43);
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Restablecer contraseña | OdontoSync</title>
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
-  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261112-password-reset">
+  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
 </head>
 <body>
   <main class="login-screen">

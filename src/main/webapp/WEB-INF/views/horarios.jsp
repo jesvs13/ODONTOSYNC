@@ -86,7 +86,6 @@ DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", new Local
         <option value="INACTIVO" <%= "INACTIVO".equals(selectedStatus) ? "selected" : "" %>>INACTIVO</option>
       </select>
     </label>
-    <div class="schedule-tip"><strong>Validación automática</strong><span>OdontoSync impide registrar dos bloques activos que se superpongan el mismo día para el mismo profesional.</span></div>
 
     <div class="form-actions">
       <button class="btn primary" type="submit"><%= editing ? "Guardar cambios" : "Agregar horario" %></button>
@@ -146,7 +145,6 @@ DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", new Local
     <label data-block-time>Inicio<input type="time" name="hora_inicio" value="08:00" required></label>
     <label data-block-time>Fin<input type="time" name="hora_fin" value="12:00" required></label>
     <label class="block-reason-field">Motivo<textarea name="motivo" maxlength="255" required rows="3" placeholder="Permiso, reunión, ausencia..."></textarea></label>
-    <div class="schedule-tip"><strong>Protección de citas</strong><span>No se permite bloquear un intervalo que ya tenga citas vigentes. No se cancelarán citas automáticamente.</span></div>
     <div class="form-actions"><button class="btn primary" type="submit">Registrar bloqueo</button></div>
   </form>
 </dialog>
@@ -169,7 +167,7 @@ DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", new Local
 
 <section class="table-card crud-list schedule-list">
   <div class="table-top">
-    <div><h2>Disponibilidad semanal</h2><span><%= canManage ? "Administración puede editar, desactivar o reactivar bloques." : "Vista de consulta según tu perfil." %></span></div>
+    <div><h2>Disponibilidad semanal</h2></div>
   </div>
   <div class="table-scroll">
     <table>
@@ -202,6 +200,5 @@ DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", new Local
   </div>
 </section>
 
-<p class="read-only"><%= canManage ? "Al inactivar un odontólogo, sus bloques horarios activos también pasan a INACTIVO para evitar disponibilidad incorrecta." : user.role() == Role.ODONTOLOGO ? "Los cambios de disponibilidad son gestionados por Administración." : "Recepción consulta la disponibilidad para coordinar citas; la configuración corresponde a Administración." %></p>
 <script src="<%= Html.escape(base) %>/js/horarios-dialog.js?v=20261130-p97" defer></script>
 <%@ include file="layout-bottom.jspf" %>

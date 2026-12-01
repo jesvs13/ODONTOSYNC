@@ -99,10 +99,6 @@ if (patientWhatsappNumber.length() == 9 && patientWhatsappNumber.startsWith("9")
       <textarea name="recomendaciones" maxlength="5000" rows="4" placeholder="Cuidados, controles o indicaciones posteriores"><%= Html.escape(editingClinical ? c.recomendaciones() : "") %></textarea>
     </label>
 
-    <div class="clinical-integrity-tip span-2">
-      <strong>TRAZABILIDAD CLÍNICA</strong>
-      <span>La atención queda vinculada a esta cita y a tu cuenta de odontólogo. La historia clínica se abre automáticamente si el paciente aún no tiene una.</span>
-    </div>
     <div class="form-actions">
       <a class="btn secondary" href="<%= Html.escape(base) %>/agenda">Cancelar</a>
       <button class="btn primary" type="submit"><%= editingClinical ? "Guardar cambios clínicos" : "Guardar y finalizar atención" %></button>

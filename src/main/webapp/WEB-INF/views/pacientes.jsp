@@ -217,7 +217,7 @@ boolean editing = edit != null;
   <div class="table-top">
     <div><h2><%= user.role() == pe.odontosync.Role.ODONTOLOGO ? "Pacientes vinculados" : "Pacientes registrados" %></h2><span>La baja es lógica: el historial clínico nunca se elimina.</span></div>
   </div>
-  <div class="table-scroll">
+  <div class="table-scroll" data-paginate="10">
     <table>
       <thead><tr><th>Paciente</th><th>Documento</th><th>Contacto</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody>
@@ -249,12 +249,5 @@ boolean editing = edit != null;
 </section>
 <% } %>
 
-<p class="read-only">
-  <%= file != null
-      ? "Estás consultando una ficha individual. Usa “Volver” para regresar al listado de pacientes."
-      : (canManage
-          ? "Administración y Recepción pueden mantener los datos del paciente. Odontología consulta únicamente pacientes vinculados a sus citas."
-          : "Tu perfil es de consulta: los datos administrativos se gestionan desde Administración o Recepción.") %>
-</p>
 <script src="<%= Html.escape(base) %>/js/pacientes-dialog.js" defer></script>
 <%@ include file="layout-bottom.jspf" %>

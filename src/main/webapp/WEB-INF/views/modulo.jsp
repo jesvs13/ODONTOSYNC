@@ -9,7 +9,6 @@
   <div class="table-top">
     <h2><%= Html.escape(table.title()) %></h2>
     <div class="table-actions">
-      <span>Vista de consulta</span>
       <% if ("reportes".equals(active)) { %>
         <a class="btn primary" href="<%= Html.escape(base) %>/reportes/exportar-citas.xlsx">Exportar Excel</a>
       <% } %>
@@ -31,11 +30,4 @@
     </table>
   </div>
 </section>
-<p class="read-only">
-  <% if ("reportes".equals(active)) { %>
-    Datos consultados en MySQL. El archivo XLSX se genera en Java con Apache POI y la descarga queda registrada en el log de auditoría.
-  <% } else { %>
-    Datos consultados en MySQL.
-  <% } %>
-</p>
 <%@ include file="layout-bottom.jspf" %>

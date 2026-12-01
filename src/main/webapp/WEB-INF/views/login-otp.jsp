@@ -16,7 +16,7 @@ String base = request.getContextPath();
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
-  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261120-login-otp">
+  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
 </head>
 <body>
   <main class="login-screen">

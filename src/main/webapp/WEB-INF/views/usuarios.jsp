@@ -70,12 +70,9 @@ if (users != null) {
       <h2>Usuarios registrados</h2>
       <span><%= totalUsers %> cuenta(s) pertenecientes a <%= Html.escape(user.clinicName()) %></span>
     </div>
-    <% if (!editing) { %>
-      <button class="btn tiny primary" type="button" data-open-user-dialog>+ Nuevo usuario</button>
-    <% } %>
   </div>
 
-  <div class="table-scroll users-table-scroll">
+  <div class="table-scroll users-table-scroll" data-paginate="10" data-filter>
     <table>
       <thead>
         <tr>
@@ -91,10 +88,16 @@ if (users != null) {
       <% if (users != null) for (UsuarioDetalle item : users) { %>
         <tr class="<%= item.id() == user.id() ? "users-current-row" : "" %>">
           <td>
-            <strong><%= Html.escape(item.nombres() + " " + item.apellidos()) %></strong>
-            <% if (item.id() == user.id()) { %>
-              <span class="users-current-badge">Cuenta actual</span>
-            <% } %>
+            <% String ini = ((item.nombres() == null || item.nombres().isBlank() ? "" : item.nombres().trim().substring(0, 1)) + (item.apellidos() == null || item.apellidos().isBlank() ? "" : item.apellidos().trim().substring(0, 1))).toUpperCase(java.util.Locale.ROOT); %>
+            <div class="person-cell">
+              <span class="avatar" aria-hidden="true"><%= Html.escape(ini) %></span>
+              <div>
+                <strong><%= Html.escape(item.nombres() + " " + item.apellidos()) %></strong>
+                <% if (item.id() == user.id()) { %>
+                  <span class="users-current-badge">Cuenta actual</span>
+                <% } %>
+              </div>
+            </div>
           </td>
           <td>
             <%= Html.escape(item.correo()) %>
@@ -232,10 +235,6 @@ if (users != null) {
     </label>
 
     <% if (professional) { %>
-      <div class="users-security-note span-2">
-        <strong>Datos profesionales</strong>
-        <span>Los datos personales, la colegiatura y las especialidades se gestionan desde <a href="<%= Html.escape(base) %>/odontologos">Odontólogos</a>. Para habilitar una cuenta, el perfil profesional debe estar activo.</span>
-      </div>
     <% } %>
 
     <% if (editing) { %>
@@ -250,10 +249,6 @@ if (users != null) {
       <div class="span-2 read-only"><strong>Contraseña temporal automática</strong><p>Se mostrará una sola vez al registrar la cuenta. El usuario deberá cambiarla después de verificar su correo.</p></div>
     <% } %>
 
-    <div class="users-security-note span-2">
-      <strong>Seguridad de la cuenta</strong>
-      <span>Los permisos se determinan por rol y las contraseñas se almacenan mediante hash PBKDF2, nunca como texto plano.</span>
-    </div>
 
     <div class="form-actions">
       <a class="btn secondary" href="<%= Html.escape(base) %>/usuarios">Cancelar</a>
@@ -310,9 +305,6 @@ if (users != null) {
   </div>
 </dialog>
 
-<p class="read-only users-scope-note">
-  Registra a los profesionales desde Odontólogos. Aquí se administran las cuentas de acceso de todos los roles de tu clínica.
-</p>
 
 <script src="<%= Html.escape(base) %>/js/usuarios-ui.js?v=20261127-issue35-2" defer></script>
 <script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261127-1" defer></script>

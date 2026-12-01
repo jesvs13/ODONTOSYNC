@@ -132,12 +132,6 @@
       <textarea name="indicaciones_generales" maxlength="5000" rows="3" placeholder="Recomendaciones generales del odontólogo"><%= Html.escape(draftGeneral) %></textarea>
     </label>
 
-    <div class="clinical-integrity-tip span-2">
-      <strong>TRAZABILIDAD</strong>
-      <span>
-        La receta conservará cita, paciente, clínica y odontólogo emisor. El PDF y WhatsApp seguirán disponibles desde el detalle individual.
-      </span>
-    </div>
 
     <div class="form-actions">
       <button class="btn secondary" type="button" data-close-clinical-dialog>Cancelar</button>

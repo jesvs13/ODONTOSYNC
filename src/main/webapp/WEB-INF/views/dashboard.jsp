@@ -45,7 +45,6 @@ if (dashboard != null) {
     <p>
       Indicadores y tendencias de
       <strong><%= Html.escape(user.clinicName()) %></strong>.
-      Los datos pertenecen exclusivamente a esta clínica.
     </p>
   </div>
   <div class="analytics-export-area">
@@ -367,7 +366,7 @@ if (dashboard != null) {
   <div>
     <span>INVENTARIO</span>
     <h2>Estado de abastecimiento</h2>
-    <p>Consulta la situación vigente del stock perteneciente exclusivamente a esta clínica.</p>
+    <p>Estado actual del stock de insumos.</p>
   </div>
 </section>
 

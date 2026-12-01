@@ -48,5 +48,4 @@ String error = (String) request.getAttribute("error");
   </form>
 </section>
 
-<p class="read-only">La nueva contraseña se procesa con PBKDF2-HMAC-SHA256 y un salt aleatorio antes de guardarse.</p>
 <%@ include file="layout-bottom.jspf" %>

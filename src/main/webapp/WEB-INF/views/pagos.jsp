@@ -48,7 +48,7 @@ if (history != null) {
   <article>
     <span>Cobros visibles</span>
     <strong><%= historyCount %></strong>
-    <small>Últimos pagos recuperados por el módulo</small>
+    <small>Pagos registrados en el historial</small>
   </article>
   <article>
     <span>Métodos utilizados</span>
@@ -72,13 +72,9 @@ if (history != null) {
       <h2>Historial de pagos</h2>
       <span>Últimos 50 cobros registrados para esta clínica.</span>
     </div>
-
-    <% if (canRegister && pendingCount > 0) { %>
-      <button class="btn tiny primary" type="button" data-open-payment-dialog>+ Registrar pago</button>
-    <% } %>
   </div>
 
-  <div class="table-scroll payments-table-scroll">
+  <div class="table-scroll payments-table-scroll" data-paginate="10" data-filter>
     <table>
       <thead>
         <tr>
@@ -91,7 +87,7 @@ if (history != null) {
       <tbody>
       <% if (history != null) for (PagoResumen p : history) { %>
         <tr>
-          <td><%= Html.escape(p.fecha()) %></td>
+          <td><% String f = p.fecha() == null ? "" : p.fecha(); if (f.length() >= 16 && f.charAt(4) == '-') f = f.substring(8, 10) + "/" + f.substring(5, 7) + "/" + f.substring(0, 4) + " · " + f.substring(11, 16); %><%= Html.escape(f) %></td>
           <td><strong><%= Html.escape(p.paciente()) %></strong></td>
           <td class="payments-amount">S/ <%= Html.escape(p.monto()) %></td>
           <td>
@@ -171,10 +167,6 @@ if (history != null) {
                 placeholder="Dato adicional del cobro (opcional)"></textarea>
     </label>
 
-    <div class="payments-payment-note span-2">
-      <strong>Registro único por cita</strong>
-      <span>OdontoSync valida que la cita pertenezca a esta clínica, esté ATENDIDA y todavía no tenga un pago registrado.</span>
-    </div>
 
     <div class="form-actions">
       <button class="btn secondary" type="button" data-close-payment-dialog>Cancelar</button>
@@ -184,9 +176,6 @@ if (history != null) {
 </dialog>
 <% } %>
 
-<p class="read-only payments-scope-note">
-  Los cobros están aislados por clínica. La carga de comprobantes permanece fuera del alcance actual del módulo.
-</p>
 
 <script src="<%= Html.escape(base) %>/js/pagos-ui.js?v=20261120-issue29-ux1" defer></script>
 <%@ include file="layout-bottom.jspf" %>

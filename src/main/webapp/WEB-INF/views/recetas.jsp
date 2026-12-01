@@ -55,10 +55,6 @@ long selected = selectedPatientId == null ? 0L : selectedPatientId.longValue();
         placeholder="Cuidados, duración, restricciones y otras indicaciones para el paciente."></textarea>
     </label>
 
-    <div class="clinical-integrity-tip span-2">
-      <strong>TRAZABILIDAD</strong>
-      <span>La receta se registra con el paciente, la clínica y tu cuenta de odontólogo. No se permite emitir recetas para pacientes ajenos a tus citas.</span>
-    </div>
 
     <div class="form-actions">
       <button class="btn primary" type="submit">Emitir receta</button>
@@ -98,5 +94,4 @@ long selected = selectedPatientId == null ? 0L : selectedPatientId.longValue();
   </div>
 </section>
 
-<p class="read-only">Las recetas también quedan visibles dentro de la ficha longitudinal del paciente.</p>
 <%@ include file="layout-bottom.jspf" %>

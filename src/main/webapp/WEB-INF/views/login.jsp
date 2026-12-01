@@ -15,7 +15,7 @@ String verification = request.getParameter("verificacion");
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
-  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261112-password-reset">
+  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
 </head>
 <body>
   <main class="login-screen">
@@ -36,11 +36,6 @@ String verification = request.getParameter("verificacion");
         <button class="primary" type="submit">Ingresar</button>
       </form>
       <p class="forgot-password-link"><a href="<%= Html.escape(base) %>/olvide-password">¿Olvidaste tu contraseña?</a></p>
-      <p class="login-note">El rol se reconoce a partir de tu cuenta.</p>
-      <div class="login-info">
-        <strong>ACCESO SEGURO</strong>
-        <span>Ingresa con la cuenta registrada en tu clínica. El sistema mostrará las opciones de tu perfil.</span>
-      </div>
     </section>
   </main>
 </body>

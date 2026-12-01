@@ -106,9 +106,6 @@ if (historyTab == null) historyTab = "resumen";
   </div>
 </section>
 
-<p class="read-only">
-  Al abrir un paciente accederás a su resumen, antecedentes, consultas y recetas sin cargar todo el contenido en una sola pantalla.
-</p>
 
 <% } else {
    PacienteDetalle p = view.paciente();
@@ -685,9 +682,6 @@ if (historyTab == null) historyTab = "resumen";
 <script src="<%= Html.escape(base) %>/js/radiografias-ui.js?v=98" defer></script>
 <% } %>
 
-<p class="read-only clinical-scope-note">
-  Los antecedentes, alergias, consultas y recetas forman parte de la historia longitudinal del paciente y mantienen su trazabilidad.
-</p>
 
 <script src="<%= Html.escape(base) %>/js/historias-ui.js?v=39-95" defer></script>
 <% } %>

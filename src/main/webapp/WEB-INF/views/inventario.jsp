@@ -82,14 +82,10 @@ if (items != null) {
     <div class="table-top inventory-table-top">
       <div>
         <h2>Existencias</h2>
-        <span>El stock actual proviene exclusivamente del historial de movimientos.</span>
       </div>
-      <% if (canManage) { %>
-        <button class="btn tiny primary" type="button" data-open-inventory-item>+ Nuevo insumo</button>
-      <% } %>
     </div>
 
-    <div class="table-scroll inventory-table-scroll">
+    <div class="table-scroll inventory-table-scroll" data-paginate="10" data-filter>
       <table>
         <thead>
           <tr>
@@ -168,7 +164,7 @@ if (items != null) {
       <% } %>
     </div>
 
-    <div class="table-scroll inventory-table-scroll inventory-history-scroll">
+    <div class="table-scroll inventory-table-scroll inventory-history-scroll" data-paginate="10" data-filter>
       <table>
         <thead>
           <tr>
@@ -339,9 +335,6 @@ if (items != null) {
 </dialog>
 <% } %>
 
-<p class="read-only inventory-scope-note">
-  Los insumos y movimientos se limitan a la clínica de la sesión. El stock no se modifica directamente: toda variación queda registrada en el historial.
-</p>
 
 <script src="<%= Html.escape(base) %>/js/inventario-ui.js?v=20261120-issue29-ux1" defer></script>
 <%@ include file="layout-bottom.jspf" %>
