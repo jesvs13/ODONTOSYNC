@@ -1,0 +1,36 @@
+<% if (details != null && !details.series().isEmpty()) { %>
+<section class="clinical-extra clinical-extra-charts">
+  <div class="analytics-grid">
+  <% for (var series : details.series()) { %>
+    <article class="analytics-chart-card">
+      <header><div><h2><%= Html.escape(series.title()) %></h2></div></header>
+      <div class="analytics-chart-wrap">
+        <canvas class="analytics-chart" data-chart-type="<%= Html.escape(series.type().equals("horizontal") ? "bar" : series.type()) %>" data-index-axis="<%= series.type().equals("horizontal") ? "y" : "x" %>" data-value-prefix="<%= series.unit().equals("S/") ? "S/ " : "" %>" aria-label="<%= Html.escape(series.title()) %>"></canvas>
+      </div>
+      <ul class="analytics-chart-data analytics-legend clinical-extra-legend">
+        <% for (var item : series.data()) { %>
+          <li data-label="<%= Html.escape(item.label()) %>" data-value="<%= item.value().toPlainString() %>"><span title="<%= Html.escape(item.label()) %>"><%= Html.escape(item.label()) %></span><strong><%= Html.escape(ClinicalDashboardDetails.display(item.value(), series.unit().equals("S/") ? "S/ " : "")) %></strong></li>
+        <% } %>
+      </ul>
+      <% if (series.data().isEmpty()) { %><p class="clinical-extra-note">Sin datos en el período.</p><% } %>
+    </article>
+  <% } %>
+  </div>
+</section>
+<% } %>
+<% if (details != null && "inventario".equals(section)) { %>
+<section class="analytics-chart-card clinical-extra-charts">
+  <header><div><span>ALERTAS DE STOCK</span><h2>Insumos por reponer</h2></div></header>
+  <div class="clinical-stock-scroll">
+    <table class="clinical-stock-table">
+      <thead><tr><th scope="col">Insumo</th><th scope="col">Unidad</th><th scope="col">Actual</th><th scope="col">Mínimo</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+      <% for (var item : details.stock()) { %>
+        <tr><td><%= Html.escape(item.name()) %></td><td><%= Html.escape(item.unit()) %></td><td><%= item.current() %></td><td><%= item.minimum() %></td><td><span class="clinical-stock-status <%= item.current().signum()==0 ? "empty" : "low" %>"><%= item.current().signum()==0 ? "Agotado" : "Bajo" %></span></td></tr>
+      <% } %>
+      <% if (details.stock().isEmpty()) { %><tr><td colspan="5">No hay insumos por reponer.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<% } %>

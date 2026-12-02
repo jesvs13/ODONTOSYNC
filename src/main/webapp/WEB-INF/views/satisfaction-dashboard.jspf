@@ -1,0 +1,12 @@
+<% pe.odontosync.service.SatisfactionService.Snapshot satisfaction =
+    (pe.odontosync.service.SatisfactionService.Snapshot) request.getAttribute("satisfaction");
+   if (satisfaction != null) { %>
+<section class="satisfaction-group"><h2>Experiencia y calidad de atención</h2><p>Resultados de las invitaciones generadas en el período, incluidas sus respuestas recibidas hasta hoy.</p><a class="analytics-export" href="<%= Html.escape(base) %>/modulo/encuestas-pacientes">Gestionar invitaciones</a></section>
+<% for(int group=0;group<2;group++){ var groupDetails=group==0?satisfaction.patients():satisfaction.staff(); if(group==1){ %><section class="satisfaction-group"><h2>Experiencia con OdontoSync</h2><p>Valoraciones del personal durante el período.</p></section><% } %>
+<div class="analytics-kpis ux-kpis">
+<% for(var metric:groupDetails.metrics()){String unit=metric.label().endsWith("(%)")?"%":""; %><article class="analytics-kpi"><span><%= Html.escape(metric.label().replace(" (%)","")) %></span><strong><%= Html.escape(ClinicalDashboardDetails.display(metric.value(),unit)) %></strong><small><%= Html.escape(metric.note()) %></small></article><% } %>
+</div>
+<div class="analytics-grid">
+<% for(var series:groupDetails.series()){ %><article class="analytics-chart-card"><header><h2><%= Html.escape(series.title()) %></h2></header><div class="analytics-chart-wrap"><canvas class="analytics-chart" data-chart-type="<%= Html.escape(series.type().equals("horizontal")?"bar":series.type()) %>" data-index-axis="<%= series.type().equals("horizontal")?"y":"x" %>" aria-label="<%= Html.escape(series.title()) %>"></canvas></div><ul class="analytics-chart-data analytics-legend"><% for(var item:series.data()){ %><li data-label="<%= Html.escape(item.label()) %>" data-value="<%= item.value().toPlainString() %>"><span><%= Html.escape(item.label()) %></span><strong><%= Html.escape(ClinicalDashboardDetails.display(item.value(),series.unit().equals("%")?"%":"")) %></strong></li><% } %></ul></article><% } %>
+</div>
+<% } } %>

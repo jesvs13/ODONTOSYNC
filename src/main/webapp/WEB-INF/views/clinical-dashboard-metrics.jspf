@@ -1,0 +1,15 @@
+<% if (details != null && !details.metrics().isEmpty()) { %>
+<section class="clinical-extra" aria-label="Indicadores de gestión">
+  <div class="analytics-kpis">
+    <% for (var metric : details.metrics()) {
+      String metricUnit = metric.label().endsWith("(%)") ? "%" : metric.label().endsWith("(S/)") ? "S/ " : "";
+    %>
+    <article class="analytics-kpi clinical-extra-kpi">
+      <span><%= Html.escape(metric.label().replace(" (%)", "").replace(" (S/)", "")) %></span>
+      <strong><%= Html.escape(ClinicalDashboardDetails.display(metric.value(), metricUnit)) %></strong>
+      <small><%= Html.escape(metric.note()) %></small>
+    </article>
+    <% } %>
+  </div>
+</section>
+<% } %>

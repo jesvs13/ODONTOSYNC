@@ -148,7 +148,7 @@ public final class ReporteExcelService {
                         Cell c = row.createCell(col); Object value=values.get(col);
                         if (value instanceof Number n) {
                             c.setCellValue(n.doubleValue());
-                            boolean money = table.headers().get(col).contains("S/") || (table.name().equals("Indicadores") && values.get(0).toString().contains("S/"));
+                            boolean money = table.headers().get(col).contains("S/") || (table.name().startsWith("Indicadores") && values.get(0).toString().contains("S/"));
                             c.setCellStyle(money ? moneyStyle : numberStyle);
                         } else { c.setCellValue(clean(String.valueOf(value))); c.setCellStyle(wrapStyle); }
                     }

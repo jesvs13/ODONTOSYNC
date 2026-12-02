@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.math.BigDecimal,java.time.LocalDate,java.util.List,java.util.Locale" %>
-<%@ page import="pe.odontosync.model.DashboardAnalyticsSnapshot,pe.odontosync.model.DashboardCategory,pe.odontosync.model.DashboardPoint,pe.odontosync.model.OdontologoDetalle" %>
+<%@ page import="pe.odontosync.model.DashboardAnalyticsSnapshot,pe.odontosync.model.DashboardCategory,pe.odontosync.model.DashboardPoint,pe.odontosync.model.OdontologoDetalle,pe.odontosync.model.ClinicalDashboardDetails" %>
 <%@ include file="layout-top.jspf" %>
 <%
 DashboardAnalyticsSnapshot dashboard =
@@ -8,6 +8,7 @@ DashboardAnalyticsSnapshot dashboard =
 @SuppressWarnings("unchecked")
 List<OdontologoDetalle> dentists =
     (List<OdontologoDetalle>) request.getAttribute("dentists");
+ClinicalDashboardDetails details = (ClinicalDashboardDetails) request.getAttribute("clinicalDetails");
 String dashboardError = (String) request.getAttribute("dashboardError");
 String period = (String) request.getAttribute("period");
 String section = (String) request.getAttribute("section");
@@ -36,7 +37,7 @@ if (dashboard != null) {
     }
 }
 %>
-<link rel="stylesheet" href="<%= Html.escape(base) %>/css/dashboard-analytics.css?v=20261129-99">
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/dashboard-analytics.css?v=20261202-f3">
 
 <section class="analytics-heading">
   <div>
@@ -49,7 +50,7 @@ if (dashboard != null) {
   </div>
   <div class="analytics-export-area">
     <span class="analytics-clinic-chip"><%= Html.escape(user.clinicName()) %></span>
-    <% if (dashboard != null && dashboardError == null) {
+    <% if ((dashboard != null || request.getAttribute("satisfaction") != null) && dashboardError == null) {
       String exportQuery = base + "/modulo/dashboard?section=" + section;
       if (!"inventario".equals(section)) exportQuery += "&period=custom&from=" + from + "&to=" + to;
       if (showDentistFilter && dentistUserId != null) exportQuery += "&odontologo=" + dentistUserId;
@@ -58,7 +59,7 @@ if (dashboard != null) {
       <a class="analytics-export pdf" href="<%= Html.escape(exportQuery + "&export=pdf") %>">Descargar PDF</a>
       <a class="analytics-export xlsx" href="<%= Html.escape(exportQuery + "&export=xlsx") %>">Descargar Excel</a>
     </div>
-    <small>Exporta la sección y los filtros aplicados.</small>
+  
     <% } %>
   </div>
 </section>
@@ -74,6 +75,7 @@ if (dashboard != null) {
      href="<%= Html.escape(base) %>/modulo/dashboard?section=finanzas">Finanzas</a>
   <a class="<%= "inventario".equals(section) ? "active" : "" %>"
      href="<%= Html.escape(base) %>/modulo/dashboard?section=inventario">Inventario</a>
+  <a class="<%= "satisfaccion".equals(section) ? "active" : "" %>" href="<%= Html.escape(base) %>/modulo/dashboard?section=satisfaccion">Satisfacción</a>
 </nav>
 
 <% if (!"inventario".equals(section)) { %>
@@ -127,7 +129,7 @@ if (dashboard != null) {
 <section class="analytics-context-note">
   <div>
     <strong>Inventario actual de la clínica</strong>
-    <span>Esta sección muestra el estado vigente del stock y no depende de un odontólogo ni de un período clínico.</span>
+    <span>Stock vigente al día de hoy.</span>
   </div>
 </section>
 <% } %>
@@ -137,13 +139,15 @@ if (dashboard != null) {
 <% } %>
 
 <% if (dashboard != null) { %>
+<% if (Boolean.TRUE.equals(request.getAttribute("clinicalDetailsError"))) { %>
+<div class="analytics-alert" role="alert">Algunos indicadores no están disponibles. Intenta nuevamente.</div>
+<% } %>
 
 <% if ("resumen".equals(section)) { %>
 <section class="analytics-section-intro">
   <div>
     <span>RESUMEN GENERAL</span>
     <h2>Panorama ejecutivo de la clínica</h2>
-    <p>Una lectura rápida de pacientes, actividad, ingresos y asistencia del período seleccionado.</p>
   </div>
 </section>
 
@@ -151,12 +155,10 @@ if (dashboard != null) {
   <article class="analytics-kpi">
     <span>Pacientes registrados</span>
     <strong><%= dashboard.summary().patients() %></strong>
-    <small>Solo de <%= Html.escape(user.clinicName()) %></small>
   </article>
   <article class="analytics-kpi">
     <span>Citas del período</span>
     <strong><%= dashboard.summary().appointments() %></strong>
-    <small>Actividad clínica registrada</small>
   </article>
   <article class="analytics-kpi">
     <span>Ingresos</span>
@@ -170,6 +172,7 @@ if (dashboard != null) {
   </article>
 </section>
 
+<%@ include file="clinical-dashboard-metrics.jspf" %>
 <section class="analytics-domain-links" aria-label="Áreas analíticas">
   <a href="<%= Html.escape(base) %>/modulo/dashboard?section=citas">
     <span>Actividad clínica</span>
@@ -199,7 +202,6 @@ if (dashboard != null) {
   <div>
     <span>CITAS Y ATENCIÓN</span>
     <h2>Actividad asistencial</h2>
-    <p>Analiza el comportamiento de las citas y, cuando corresponda, filtra por odontólogo.</p>
   </div>
 </section>
 
@@ -207,7 +209,6 @@ if (dashboard != null) {
   <article class="analytics-kpi">
     <span>Citas del período</span>
     <strong><%= dashboard.summary().appointments() %></strong>
-    <small>Según los filtros aplicados</small>
   </article>
   <article class="analytics-kpi">
     <span>Tasa de asistencia</span>
@@ -216,11 +217,11 @@ if (dashboard != null) {
   </article>
 </section>
 
+<%@ include file="clinical-dashboard-metrics.jspf" %>
 <section class="analytics-grid">
   <article class="analytics-chart-card analytics-wide">
     <header>
       <div><span>TENDENCIA</span><h2>Citas por período</h2></div>
-      <small>Gráfico de barras</small>
     </header>
     <div class="analytics-chart-wrap">
       <canvas class="analytics-chart" data-chart-type="bar" aria-label="Citas por período"></canvas>
@@ -237,7 +238,6 @@ if (dashboard != null) {
   <article class="analytics-chart-card">
     <header>
       <div><span>DISTRIBUCIÓN</span><h2>Estado de citas</h2></div>
-      <small>Gráfico de dona</small>
     </header>
     <div class="analytics-chart-wrap">
       <canvas class="analytics-chart" data-chart-type="donut" aria-label="Estado de citas"></canvas>
@@ -254,7 +254,6 @@ if (dashboard != null) {
   <article class="analytics-chart-card">
     <header>
       <div><span>PROFESIONALES</span><h2>Atenciones por odontólogo</h2></div>
-      <small>Gráfico de barras</small>
     </header>
     <div class="analytics-chart-wrap">
       <canvas class="analytics-chart" data-chart-type="bar" data-index-axis="y" aria-label="Atenciones por odontólogo"></canvas>
@@ -275,7 +274,6 @@ if (dashboard != null) {
   <div>
     <span>PACIENTES</span>
     <h2>Crecimiento de la base de pacientes</h2>
-    <p>Consulta los registros de pacientes de la clínica y su evolución en el período.</p>
   </div>
 </section>
 
@@ -287,11 +285,11 @@ if (dashboard != null) {
   </article>
 </section>
 
+<%@ include file="clinical-dashboard-metrics.jspf" %>
 <section class="analytics-grid">
   <article class="analytics-chart-card analytics-wide">
     <header>
       <div><span>CRECIMIENTO</span><h2>Pacientes nuevos</h2></div>
-      <small>Gráfico de línea</small>
     </header>
     <div class="analytics-chart-wrap">
       <canvas class="analytics-chart" data-chart-type="line" aria-label="Pacientes nuevos"></canvas>
@@ -312,7 +310,6 @@ if (dashboard != null) {
   <div>
     <span>FINANZAS</span>
     <h2>Ingresos y formas de cobro</h2>
-    <p>Analiza la evolución de ingresos y la composición de los métodos de pago registrados.</p>
   </div>
 </section>
 
@@ -324,11 +321,11 @@ if (dashboard != null) {
   </article>
 </section>
 
+<%@ include file="clinical-dashboard-metrics.jspf" %>
 <section class="analytics-grid">
   <article class="analytics-chart-card">
     <header>
       <div><span>INGRESOS</span><h2>Evolución de ingresos</h2></div>
-      <small>Gráfico de barras</small>
     </header>
     <div class="analytics-chart-wrap">
       <canvas class="analytics-chart" data-chart-type="bar" data-value-prefix="S/ " aria-label="Ingresos por período"></canvas>
@@ -345,7 +342,6 @@ if (dashboard != null) {
   <article class="analytics-chart-card">
     <header>
       <div><span>COBROS</span><h2>Métodos de pago</h2></div>
-      <small>Gráfico de pastel</small>
     </header>
     <div class="analytics-chart-wrap">
       <canvas class="analytics-chart" data-chart-type="pie" data-value-prefix="S/ " aria-label="Métodos de pago"></canvas>
@@ -366,7 +362,6 @@ if (dashboard != null) {
   <div>
     <span>INVENTARIO</span>
     <h2>Estado de abastecimiento</h2>
-    <p>Estado actual del stock de insumos.</p>
   </div>
 </section>
 
@@ -388,11 +383,11 @@ if (dashboard != null) {
   </article>
 </section>
 
+<%@ include file="clinical-dashboard-metrics.jspf" %>
 <section class="analytics-grid">
   <article class="analytics-chart-card analytics-wide">
     <header>
       <div><span>ABASTECIMIENTO</span><h2>Estado del inventario</h2></div>
-      <small>Gráfico de dona</small>
     </header>
     <div class="analytics-chart-wrap">
       <canvas class="analytics-chart" data-chart-type="donut" aria-label="Estado del inventario"></canvas>
@@ -408,8 +403,10 @@ if (dashboard != null) {
 </section>
 <% } %>
 
+<%@ include file="clinical-dashboard-series.jspf" %>
 <% } %>
 
+<%@ include file="satisfaction-dashboard.jspf" %>
 <script src="<%= Html.escape(base) %>/webjars/chart.js/4.6.1/dist/chart.umd.min.js" defer></script>
 <script src="<%= Html.escape(base) %>/js/dashboard-analytics.js?v=20261120-2" defer></script>
 <%@ include file="layout-bottom.jspf" %>

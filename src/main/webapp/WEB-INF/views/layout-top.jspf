@@ -28,6 +28,10 @@ String csrf = (String) session.getAttribute("csrf");
     <nav aria-label="Menú principal">
       <a class="nav-link <%= active.equals("Inicio") ? "active" : "" %>" href="<%= Html.escape(base) %>/panel"><span class="dot"></span>Inicio</a>
       <% for (String module : user.role().modules()) {
+           if ("dashboard".equals(module) && user.role() == pe.odontosync.Role.ADMINISTRADOR) { %>
+        <a class="nav-link <%= active.equals("encuestas-pacientes") ? "active" : "" %>" href="<%= Html.escape(base) %>/modulo/encuestas-pacientes"><span class="dot"></span>Encuestas de pacientes</a>
+      <% }
+
            String moduleHref = "usuarios".equals(module) ? base + "/usuarios"
                : "pacientes".equals(module) ? base + "/pacientes"
                : "odontologos".equals(module) ? base + "/odontologos"
@@ -38,11 +42,15 @@ String csrf = (String) session.getAttribute("csrf");
       %>
         <a class="nav-link <%= active.equals(module) ? "active" : "" %>" href="<%= Html.escape(moduleHref) %>"><span class="dot"></span><%= Html.escape(Html.moduleLabel(module, user.role())) %></a>
       <% } %>
+      <% if (user.role() == pe.odontosync.Role.RECEPCIONISTA) { %>
+        <a class="nav-link <%= active.equals("encuestas-pacientes") ? "active" : "" %>" href="<%= Html.escape(base) %>/modulo/encuestas-pacientes"><span class="dot"></span>Encuestas de pacientes</a>
+      <% } %>
     </nav>
     <div class="account">
       <strong><%= Html.escape(user.role().label()) %></strong>
       <span><%= Html.escape(user.name()) %></span>
       <span><%= Html.escape(user.clinicName()) %></span>
+      <a class="account-security" href="<%= Html.escape(base) %>/modulo/ux-feedback">Valorar OdontoSync</a>
       <a class="account-security" href="<%= Html.escape(base) %>/cambiar-password">Cambiar contraseña</a>
       <form class="account-logout-form" action="<%= Html.escape(base) %>/logout" method="post">
         <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">

@@ -89,7 +89,7 @@ public final class DashboardPdfService {
         }
         String format(Object v,Table table,int col,List<Object> row) {
             if(v instanceof Number) {
-                boolean money=table.headers().get(col).contains("S/") || (table.name().equals("Indicadores") && row.get(0).toString().contains("S/"));
+                boolean money=table.headers().get(col).contains("S/") || (table.name().startsWith("Indicadores") && row.get(0).toString().contains("S/"));
                 if(money) return "S/ " + String.format(Locale.US,"%,.2f",((Number)v).doubleValue());
                 return v instanceof BigDecimal d ? d.toPlainString():v.toString();
             }

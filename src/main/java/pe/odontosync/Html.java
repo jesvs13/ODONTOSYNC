@@ -20,6 +20,8 @@ public final class Html {
     public static String moduleLabel(String key) {
         return switch (key) {
             case "dashboard" -> "Dashboard";
+            case "ux-feedback" -> "Valorar OdontoSync";
+            case "encuestas-pacientes" -> "Encuestas de pacientes";
             case "pacientes" -> "Pacientes";
             case "odontologos" -> "Odontólogos";
             case "horarios" -> "Horarios";

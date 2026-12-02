@@ -9,6 +9,11 @@ import java.io.IOException;
 import java.io.ByteArrayInputStream;
 import org.apache.commons.io.IOUtils;
 import pe.odontosync.dao.JdbcClinicaDAO;
+import pe.odontosync.dao.JdbcClinicalDashboardDAO;
+import pe.odontosync.model.ClinicalDashboardDetails;
+import pe.odontosync.model.ClinicalDashboardReport;
+import pe.odontosync.model.SatisfactionReport;
+import pe.odontosync.service.SatisfactionService;
 import pe.odontosync.dao.JdbcReporteDAO;
 import pe.odontosync.dao.DashboardStockReportDAO;
 import pe.odontosync.model.DashboardReport;
@@ -85,15 +90,47 @@ public final class DashboardAnalyticsServlet extends HttpServlet {
             req.setAttribute("to", range.to());
             req.setAttribute("dentistUserId", dentistUserId);
             req.setAttribute("dentists", dentists);
+            if ("satisfaccion".equals(section)) {
+                var satisfaction = new SatisfactionService().load(current,range.from(),range.to());
+                req.setAttribute("satisfaction",satisfaction);
+                if (!export.isEmpty()) {
+                    var clinic = new JdbcClinicaDAO().findById(current.clinicId()).orElseThrow();
+                    var report = SatisfactionReport.from(clinic,range.from(),range.to(),satisfaction);
+                    byte[] bytes = "pdf".equals(export) ? new DashboardPdfService().generate(report)
+                        : new ReporteExcelService(new JdbcReporteDAO()).exportDashboard(report);
+                    res.setContentType("pdf".equals(export) ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    res.setHeader("Content-Disposition", "attachment; filename=odontosync_satisfaccion_" + LocalDate.now() + "." + export);
+                    res.setHeader("Cache-Control", "no-store"); res.setContentLength(bytes.length);
+                    res.getOutputStream().write(bytes); res.getOutputStream().flush();
+                    AuditLog.reportExported(current,"dashboard-satisfaccion." + export);
+                    return;
+                }
+                req.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(req,res); return;
+            }
             DashboardAnalyticsSnapshot snapshot = dashboardService.loadSection(
                 current, range.from(), range.to(), dentistUserId, section);
+            List<DashboardReport.Stock> stock = List.of();
+            ClinicalDashboardDetails details = null;
+            boolean stockReady = !"inventario".equals(section);
+            try {
+                if ("inventario".equals(section)) {
+                    stock = new DashboardStockReportDAO().lowStock(current.clinicId());
+                    stockReady = true;
+                }
+                details = new JdbcClinicalDashboardDAO().load(current, range.from(), range.to(), dentistUserId, section, snapshot, stock);
+            } catch (java.sql.SQLException ex) {
+                AppLog.error("Fallo en indicadores clínicos complementarios", ex);
+                req.setAttribute("clinicalDetailsError", true);
+                if (!export.isEmpty() && !stockReady) { res.sendError(503, "No se pudo consultar el stock del reporte. Intenta nuevamente."); return; }
+            }
+            req.setAttribute("clinicalDetails", details);
             if (!export.isEmpty()) {
                 String dentistName = dentistUserId == null ? "Todos los odontólogos" : dentists.stream()
                     .filter(d -> d.idUsuario() == dentistUserId).findFirst().orElseThrow().nombreCompleto();
                 var clinic = new JdbcClinicaDAO().findById(current.clinicId())
                     .orElseThrow(() -> new IllegalArgumentException("La clínica autenticada no existe."));
-                var stock = "inventario".equals(section) ? new DashboardStockReportDAO().lowStock(current.clinicId()) : List.<DashboardReport.Stock>of();
                 var report = DashboardReport.from(clinic, section, range.from(), range.to(), dentistName, snapshot, stock);
+                report = ClinicalDashboardReport.extend(report, details);
                 byte[] bytes = "pdf".equals(export) ? new DashboardPdfService().generate(report)
                     : new ReporteExcelService(new JdbcReporteDAO()).exportDashboard(report);
                 res.setContentType("pdf".equals(export) ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -133,6 +170,7 @@ public final class DashboardAnalyticsServlet extends HttpServlet {
             case "pacientes" -> "pacientes";
             case "finanzas" -> "finanzas";
             case "inventario" -> "inventario";
+            case "satisfaccion" -> "satisfaccion";
             default -> throw new IllegalArgumentException(
                 "La sección del dashboard no es válida."
             );
