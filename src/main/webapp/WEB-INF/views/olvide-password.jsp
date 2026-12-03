@@ -30,7 +30,7 @@ String base = request.getContextPath();
       <form action="<%= Html.escape(base) %>/olvide-password" method="post">
         <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
         <label for="correo">Correo electrónico</label>
-        <input id="correo" name="correo" type="email" autocomplete="email" required maxlength="150" placeholder="usuario@odontosync.pe">
+        <input id="correo" name="correo" type="email" autocomplete="email" required maxlength="150" placeholder="tu.correo@ejemplo.com">
         <button class="primary" type="submit">Enviar instrucciones</button>
       </form>
 

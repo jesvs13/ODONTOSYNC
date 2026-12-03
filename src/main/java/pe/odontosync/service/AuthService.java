@@ -25,10 +25,10 @@ public final class AuthService {
         return user;
     }
 
-    /** Valida correo/contraseña sin considerar la sesión todavía autenticada. */
+    /** Valida usuario/contraseña sin considerar la sesión todavía autenticada. */
     public User verifyFirstFactor(String email, char[] password) throws SQLException {
         User match = null;
-        for (LoginAccount account : usuarioDAO.findLoginAccountsByEmail(email)) {
+        for (LoginAccount account : usuarioDAO.findLoginAccountsByUsername(email)) {
             Role role = Role.fromDatabase(account.roleName());
             boolean valid = "ACTIVO".equals(account.userStatus())
                 && "ACTIVA".equals(account.clinicStatus())

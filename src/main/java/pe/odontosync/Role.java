@@ -8,7 +8,8 @@ import java.util.List;
 public enum Role {
     ADMINISTRADOR("Administrador"),
     RECEPCIONISTA("Recepción"),
-    ODONTOLOGO("Odontólogo");
+    ODONTOLOGO("Odontólogo"),
+    SUPERADMIN("Superadministrador");
 
     private static final ImmutableListMultimap<Role, String> MODULES =
         ImmutableListMultimap.<Role, String>builder()
@@ -63,6 +64,7 @@ public enum Role {
             case ADMINISTRADOR -> "Resumen por clínica y accesos de administración";
             case RECEPCIONISTA -> "Agenda diaria, pacientes y cobros";
             case ODONTOLOGO -> "Atenciones, historia clínica y recetas";
+            case SUPERADMIN -> "Gestión empresarial";
         };
     }
     public String welcome() {
@@ -70,6 +72,7 @@ public enum Role {
             case ADMINISTRADOR -> "La clínica, de un vistazo";
             case RECEPCIONISTA -> "Tu jornada comienza aquí";
             case ODONTOLOGO -> "Tus pacientes te esperan";
+            case SUPERADMIN -> "Tu negocio, de un vistazo";
         };
     }
     public String detail() {
@@ -77,6 +80,7 @@ public enum Role {
             case ADMINISTRADOR -> "Consulta operaciones, cobros e indicadores.";
             case RECEPCIONISTA -> "Coordina citas, pacientes y pagos.";
             case ODONTOLOGO -> "Continúa con tus atenciones y registros clínicos.";
+            case SUPERADMIN -> "Consulta clientes y suscripciones.";
         };
     }
     public String code() {
@@ -84,6 +88,7 @@ public enum Role {
             case ADMINISTRADOR -> "CU01 · RF02";
             case RECEPCIONISTA -> "CU01 · CU02 · CU06";
             case ODONTOLOGO -> "CU01 · CU03 · CU04";
+            case SUPERADMIN -> "";
         };
     }
 

@@ -42,6 +42,7 @@ public final class DashboardService {
         Objects.requireNonNull(user, "user no puede ser null");
 
         return switch (user.role()) {
+            case SUPERADMIN -> throw new IllegalArgumentException("Utiliza el panel empresarial.");
             case ADMINISTRADOR ->
                 administrator(dashboardDAO.findAdministratorMetrics(user.clinicId()));
             case RECEPCIONISTA ->

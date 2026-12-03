@@ -167,6 +167,31 @@ class UsuarioCrudServiceTest {
         }
     }
 
+    @Test
+    void creaCuentaConUsuarioGeneradoYCorreoPersonalSeparado() throws Exception {
+        FakeDao dao=new FakeDao();
+        try(CreatedAccount created=new UsuarioCrudService(dao).create(1,"Maria","Lopez","Diaz","","RECEPCIONISTA","ACTIVO","01234567"," Maria+OTP@example.com ")) {
+            assertEquals("mlopez",pe.odontosync.security.AccountIdentity.username(created.correo()));
+            assertEquals("maria+otp@example.com",dao.createdContact);
+            assertEquals("mlopez@odontosync.pe",dao.createdEmail);
+            assertTrue(Passwords.matches(created.temporaryPassword(),dao.createdHash));
+        }
+    }
+    @Test
+    void rechazaCorreoPersonalVacioAntesDePersistir() {
+        FakeDao dao=new FakeDao();
+        assertThrows(IllegalArgumentException.class,()->new UsuarioCrudService(dao).create(1,"Maria","Lopez","Diaz","","RECEPCIONISTA","ACTIVO","01234567",""));
+        assertEquals(0,dao.createAttempts);
+    }
+    @Test
+    void editarContactoNoCambiaIdentidadDeAcceso() throws Exception {
+        FakeDao dao=new FakeDao();
+        dao.users.add(new UsuarioDetalle(2,"Maria","Lopez","original@odontosync.pe",null,Role.RECEPCIONISTA,"ACTIVO",null));
+        new UsuarioCrudService(dao).update(1,1,2,"Maria","Lopez","","RECEPCIONISTA","ACTIVO",new char[0],"","nuevo@example.com");
+        assertEquals("original@odontosync.pe",dao.updatedEmail);
+        assertEquals("nuevo@example.com",dao.updatedContact);
+    }
+
     private static UsuarioDetalle dentistAccount() {
         return new UsuarioDetalle(20, "Carlos", "Ramirez Vega", "cramirez@odontosync.pe", "999111222",
             Role.ODONTOLOGO, "ACTIVO", "12345");
@@ -186,6 +211,8 @@ class UsuarioCrudServiceTest {
         String createdEmail;
         String createdHash;
         String createdDni;
+        String createdContact;
+        String updatedContact;
 
         public List<UsuarioDetalle> findDetailedByClinic(long c) { return users; }
         public Optional<UsuarioDetalle> findDetailedById(long c, long id) {
@@ -199,7 +226,11 @@ class UsuarioCrudServiceTest {
             if (race) { race = false; occupied.add(e); throw new SQLException("duplicate", "23000", 1062); }
             createdDni=dni; createdSurnames=a; createdRole=r; createdEmail=e; createdHash=h; return 10;
         }
+        @Override public long create(long c,Role r,String n,String a,String e,String t,String h,String s,String dni,String contact) throws SQLException {
+            createdContact=contact;return create(c,r,n,a,e,t,h,s,dni);
+        }
         public void update(long c,long id,Role r,String n,String a,String e,String t,String h,String s,String col) { updatedEmail=e; }
+        @Override public void update(long c,long id,Role r,String n,String a,String e,String t,String h,String s,String col,String contact) { updatedContact=contact;update(c,id,r,n,a,e,t,h,s,col); }
         public boolean delete(long c,long id) { deleted = true; return true; }
     }
 }

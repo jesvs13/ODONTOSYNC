@@ -12,7 +12,7 @@ boolean usableForm = error == null || (token != null && token.length() == 43);
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Restablecer contraseña | OdontoSync</title>
+  <title>Establecer contraseña | OdontoSync</title>
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
 </head>
@@ -22,7 +22,7 @@ boolean usableForm = error == null || (token != null && token.length() == 43);
       <img class="brand-login" src="<%= Html.escape(base) %>/brand/logo-login.svg" alt="OdontoSync - Gestión Dental Digital" width="260" height="65">
       <p class="muted login-subtitle">Protección de cuenta</p>
       <div class="divider"></div>
-      <h1>Restablecer contraseña</h1>
+      <h1>Establecer contraseña</h1>
 
       <% if (error != null) { %><p class="alert danger" role="alert"><%= Html.escape(error) %></p><% } %>
 
@@ -43,7 +43,7 @@ boolean usableForm = error == null || (token != null && token.length() == 43);
       <% } %>
 
       <p class="login-note reset-back"><a href="<%= Html.escape(base) %>/olvide-password">Solicitar un nuevo enlace</a></p>
-      <p class="login-note reset-back"><a href="<%= Html.escape(base) %>/login">Volver al login</a></p>
+      <p class="login-note reset-back"><a href="<%= Html.escape(base) %>/login">Volver a iniciar sesión</a></p>
     </section>
   </main>
 </body>

@@ -29,8 +29,8 @@ String verification = request.getParameter("verificacion");
       <% if ("expirada".equals(verification)) { %><p class="alert danger" role="alert">El código de seguridad venció. Inicia sesión nuevamente.</p><% } %>
       <% if ("bloqueada".equals(verification)) { %><p class="alert danger" role="alert">La verificación fue bloqueada por demasiados códigos incorrectos. Inicia sesión nuevamente.</p><% } %>
       <form action="<%= Html.escape(base) %>/login" method="post">
-        <label for="correo">Correo electrónico</label>
-        <input id="correo" name="correo" type="email" autocomplete="username" required maxlength="150" placeholder="usuario@odontosync.pe">
+        <label for="usuario">Nombre de usuario</label>
+        <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="150" placeholder="Ingresa tu usuario">
         <label for="clave">Contraseña</label>
         <input id="clave" name="clave" type="password" autocomplete="current-password" required>
         <button class="primary" type="submit">Ingresar</button>

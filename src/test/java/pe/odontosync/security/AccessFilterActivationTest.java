@@ -63,6 +63,18 @@ class AccessFilterActivationTest {
         assertEquals(CONTEXT + "/cambiar-password", result.redirect());
     }
 
+    @Test
+    void panelEmpresarialNoComparteRutasClinicas() throws Exception {
+        assertTrue(filter(user(Role.SUPERADMIN,false), "/modulo/saas", "/modulo/saas", "GET").proceeded());
+        for (String path : new String[]{"/pacientes", "/historias", "/modulo/dashboard", "/modulo/recetas/pdf", "/reportes/exportar-citas.xlsx", "/modulo/ux-feedback"}) {
+            assertFalse(filter(user(Role.SUPERADMIN,false),path,path,"GET").proceeded());
+        }
+        for (Role role : new Role[]{Role.ADMINISTRADOR,Role.RECEPCIONISTA,Role.ODONTOLOGO}) {
+            assertFalse(filter(user(role,false),"/modulo/saas","/modulo/saas","GET").proceeded());
+        }
+        assertTrue(filter(user(Role.ADMINISTRADOR,false),"/modulo/dashboard","/modulo/dashboard","GET").proceeded());
+    }
+
     private static User user(Role role, boolean required) {
         return new User(2L, 5L, "Usuario Prueba", "Clínica de prueba", role, required);
     }

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import pe.odontosync.Role;
+import pe.odontosync.security.AccountIdentity;
 import pe.odontosync.User;
 import pe.odontosync.config.DatabaseConnection;
 import pe.odontosync.model.LoginAccount;
@@ -38,7 +39,7 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
         """;
 
     private static final String FIND_DETAILED_BY_CLINIC = """
-        SELECT u.id_usuario, u.nombres, u.apellidos, u.correo, u.telefono,
+        SELECT u.id_usuario, u.nombres, u.apellidos, u.correo, u.telefono, u.correo_contacto, u.correo_verificado_en,
                r.nombre AS rol, u.estado, o.numero_colegiatura
         FROM usuarios u
         JOIN roles r ON r.id_rol = u.id_rol
@@ -49,7 +50,7 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
         """;
 
     private static final String FIND_DETAILED_BY_ID = """
-        SELECT u.id_usuario, u.nombres, u.apellidos, u.correo, u.telefono,
+        SELECT u.id_usuario, u.nombres, u.apellidos, u.correo, u.telefono, u.correo_contacto, u.correo_verificado_en,
                r.nombre AS rol, u.estado, o.numero_colegiatura
         FROM usuarios u
         JOIN roles r ON r.id_rol = u.id_rol
@@ -59,9 +60,17 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
 
     @Override
     public List<LoginAccount> findLoginAccountsByEmail(String email) throws SQLException {
+        return findLoginAccounts(email,FIND_BY_EMAIL);
+    }
+
+    @Override public List<LoginAccount> findLoginAccountsByUsername(String username) throws SQLException {
+        return findLoginAccounts(username,FIND_BY_EMAIL.replace("u.correo = ?", "u.usuario_acceso = ?"));
+    }
+
+    private List<LoginAccount> findLoginAccounts(String email,String sql) throws SQLException {
         List<LoginAccount> accounts = new ArrayList<>();
         try (Connection cn = DatabaseConnection.getConnection();
-             PreparedStatement ps = cn.prepareStatement(FIND_BY_EMAIL)) {
+             PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setQueryTimeout(8);
             ps.setString(1, email);
             try (ResultSet rs = ps.executeQuery()) {
@@ -77,6 +86,27 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
             }
         }
         return accounts;
+    }
+
+    /** Nunca utiliza el texto que ingresó el usuario como dirección de entrega. */
+    public String otpRecipient(User user) throws SQLException {
+        try (Connection cn=DatabaseConnection.getConnection(); PreparedStatement ps=cn.prepareStatement(
+            "SELECT correo_contacto,correo FROM usuarios WHERE id_usuario=? AND id_clinica=? AND version_credencial=? AND estado='ACTIVO'")) {
+            ps.setLong(1,user.id());ps.setLong(2,user.clinicId());ps.setLong(3,user.credentialVersion());
+            try(ResultSet rs=ps.executeQuery()) {
+                if(!rs.next())return null;
+                String contact=rs.getString(1);
+                return contact!=null?contact:AccountIdentity.localMailpit()?rs.getString(2):null;
+            }
+        }
+    }
+    /** OTP exitoso: confirma el buzón registrado, no el alias histórico. */
+    public void confirmOtpContact(User user,String recipient) throws SQLException {
+        if(!AccountIdentity.realDelivery())return;
+        try(Connection cn=DatabaseConnection.getConnection(); PreparedStatement ps=cn.prepareStatement(
+            "UPDATE usuarios SET correo_verificado_en=COALESCE(correo_verificado_en,CURRENT_TIMESTAMP) WHERE id_usuario=? AND id_clinica=? AND version_credencial=? AND correo_contacto=? AND estado='ACTIVO'")) {
+            ps.setLong(1,user.id());ps.setLong(2,user.clinicId());ps.setLong(3,user.credentialVersion());ps.setString(4,recipient);ps.executeUpdate();
+        }
     }
 
     /** Comprueba la vigencia contra MySQL, incluyendo el estado y rol actuales. */
@@ -108,6 +138,7 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
                     UPDATE usuarios SET password_hash = ?, debe_cambiar_password = 1,
                         version_credencial = version_credencial + 1
                     WHERE id_clinica = ? AND id_usuario = ?
+                      AND id_rol NOT IN (SELECT id_rol FROM roles WHERE nombre='SUPERADMIN')
                     """;
                 try (PreparedStatement ps = cn.prepareStatement(update)) {
                     ps.setQueryTimeout(8);
@@ -194,9 +225,9 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
     @Override
     public boolean emailExistsGlobally(String email) throws SQLException {
         try (Connection cn = DatabaseConnection.getConnection();
-             PreparedStatement ps = cn.prepareStatement("SELECT 1 FROM usuarios WHERE correo = ? LIMIT 1")) {
+             PreparedStatement ps = cn.prepareStatement("SELECT 1 FROM usuarios WHERE usuario_acceso = ? LIMIT 1")) {
             ps.setQueryTimeout(8);
-            ps.setString(1, email);
+            ps.setString(1, AccountIdentity.username(email));
             try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
         }
     }
@@ -220,6 +251,10 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
         long clinicId, Role role, String nombres, String apellidos, String correo,
         String telefono, String passwordHash, String estado, String dni
     ) throws SQLException {
+        return create(clinicId,role,nombres,apellidos,correo,telefono,passwordHash,estado,dni,null);
+    }
+    @Override public long create(long clinicId, Role role, String nombres, String apellidos, String correo,
+        String telefono, String passwordHash, String estado, String dni, String contact) throws SQLException {
         if (role == Role.ODONTOLOGO) throw new IllegalArgumentException("Registra al profesional desde Odontólogos.");
         Connection cn = DatabaseConnection.getConnection();
         try {
@@ -228,8 +263,8 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
             long userId;
             String sql = """
                 INSERT INTO usuarios
-                    (id_clinica, id_rol, nombres, apellidos, correo, password_hash, telefono, estado, dni, debe_cambiar_password)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                    (id_clinica, id_rol, nombres, apellidos, correo, password_hash, telefono, estado, dni, debe_cambiar_password, correo_contacto)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                 """;
             try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setLong(1, clinicId);
@@ -241,6 +276,7 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
                 ps.setString(7, telefono);
                 ps.setString(8, estado);
                 ps.setString(9, pe.odontosync.security.DniPolicy.normalize(dni));
+                ps.setString(10, contact);
                 ps.executeUpdate();
                 try (ResultSet keys = ps.getGeneratedKeys()) {
                     if (!keys.next()) throw new SQLException("MySQL no devolvió el id del usuario creado.");
@@ -262,11 +298,16 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
         long clinicId, long userId, Role role, String nombres, String apellidos, String correo,
         String telefono, String passwordHashOrNull, String estado, String numeroColegiatura
     ) throws SQLException {
+        update(clinicId,userId,role,nombres,apellidos,correo,telefono,passwordHashOrNull,estado,numeroColegiatura,null);
+    }
+    @Override public void update(long clinicId,long userId,Role role,String nombres,String apellidos,String correo,
+        String telefono,String passwordHashOrNull,String estado,String numeroColegiatura,String contact) throws SQLException {
         Connection cn = DatabaseConnection.getConnection();
         try {
             cn.setAutoCommit(false);
             if (role == Role.ODONTOLOGO) {
                 updateDentistAccess(cn, clinicId, userId, estado, passwordHashOrNull);
+                updateContact(cn,clinicId,userId,contact);
                 cn.commit();
                 return;
             }
@@ -276,13 +317,13 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
                 SET id_rol=?, nombres=?, apellidos=?, correo=?, telefono=?, estado=?
                 WHERE id_clinica=? AND id_usuario=?
                   AND NOT EXISTS (SELECT 1 FROM odontologos o WHERE o.id_usuario=usuarios.id_usuario)
-                  AND id_rol<>(SELECT id_rol FROM roles WHERE nombre='ODONTOLOGO')
+                  AND id_rol NOT IN (SELECT id_rol FROM roles WHERE nombre IN ('ODONTOLOGO','SUPERADMIN'))
                 """ : """
                 UPDATE usuarios
                 SET id_rol=?, nombres=?, apellidos=?, correo=?, telefono=?, estado=?, password_hash=?
                 WHERE id_clinica=? AND id_usuario=?
                   AND NOT EXISTS (SELECT 1 FROM odontologos o WHERE o.id_usuario=usuarios.id_usuario)
-                  AND id_rol<>(SELECT id_rol FROM roles WHERE nombre='ODONTOLOGO')
+                  AND id_rol NOT IN (SELECT id_rol FROM roles WHERE nombre IN ('ODONTOLOGO','SUPERADMIN'))
                 """;
             try (PreparedStatement ps = cn.prepareStatement(sql)) {
                 int i = 1;
@@ -298,12 +339,21 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
                 if (ps.executeUpdate() != 1) throw new SQLException("No se encontró el usuario a actualizar.");
             }
 
+            updateContact(cn,clinicId,userId,contact);
             cn.commit();
         } catch (SQLException | RuntimeException ex) {
             rollbackQuietly(cn);
             throw ex;
         } finally {
             closeQuietly(cn);
+        }
+    }
+
+    private void updateContact(Connection cn,long clinicId,long userId,String contact) throws SQLException {
+        if(contact==null)return;
+        // El cambio revoca sesiones y tokens vinculados a la versión anterior.
+        try(PreparedStatement ps=cn.prepareStatement("UPDATE usuarios SET correo_contacto=?,correo_verificado_en=NULL,version_credencial=version_credencial+1 WHERE id_clinica=? AND id_usuario=? AND NOT(correo_contacto <=> ?) AND id_rol NOT IN (SELECT id_rol FROM roles WHERE nombre='SUPERADMIN')")) {
+            ps.setString(1,contact);ps.setLong(2,clinicId);ps.setLong(3,userId);ps.setString(4,contact);ps.executeUpdate();
         }
     }
 
@@ -320,7 +370,7 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
                 """
                 DELETE FROM usuarios WHERE id_clinica=? AND id_usuario=?
                   AND NOT EXISTS (SELECT 1 FROM odontologos o WHERE o.id_usuario=usuarios.id_usuario)
-                  AND id_rol<>(SELECT id_rol FROM roles WHERE nombre='ODONTOLOGO')
+                  AND id_rol NOT IN (SELECT id_rol FROM roles WHERE nombre IN ('ODONTOLOGO','SUPERADMIN'))
                 """)) {
                 ps.setLong(1, clinicId);
                 ps.setLong(2, userId);
@@ -346,11 +396,12 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
             rs.getLong("id_usuario"), rs.getString("nombres"), rs.getString("apellidos"),
             rs.getString("correo"), rs.getString("telefono"),
             Role.fromDatabase(rs.getString("rol")), rs.getString("estado"),
-            rs.getString("numero_colegiatura")
+            rs.getString("numero_colegiatura"),rs.getString("correo_contacto"),rs.getTimestamp("correo_verificado_en")!=null
         );
     }
 
     private long roleId(Connection cn, Role role) throws SQLException {
+        if (role == Role.SUPERADMIN) throw new IllegalArgumentException("Cuenta empresarial reservada.");
         try (PreparedStatement ps = cn.prepareStatement("SELECT id_rol FROM roles WHERE nombre=?")) {
             ps.setString(1, role.name());
             try (ResultSet rs = ps.executeQuery()) {

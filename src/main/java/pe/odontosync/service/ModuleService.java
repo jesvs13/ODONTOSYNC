@@ -93,8 +93,8 @@ public final class ModuleService {
 
     private TableView dentists(User user) throws SQLException {
         List<List<String>> rows = new ArrayList<>();
-        for (OdontologoResumen d : odontologoDAO.findByClinic(user.clinicId())) rows.add(List.of(safe(d.nombre()), safe(d.colegiatura()), safe(d.correo()), safe(d.estado())));
-        return new TableView("Odontólogos", "Profesionales de tu clínica", List.of("Odontólogo", "Colegiatura", "Correo", "Estado"), rows);
+        for (OdontologoResumen d : odontologoDAO.findByClinic(user.clinicId())) rows.add(List.of(safe(d.nombre()), safe(d.colegiatura()), safe(pe.odontosync.security.AccountIdentity.username(d.correo())), safe(d.estado())));
+        return new TableView("Odontólogos", "Profesionales de tu clínica", List.of("Odontólogo", "Colegiatura", "Usuario", "Estado"), rows);
     }
 
     private TableView schedules(User user) throws SQLException {
@@ -123,8 +123,8 @@ public final class ModuleService {
 
     private TableView users(User user) throws SQLException {
         List<List<String>> rows = new ArrayList<>();
-        for (UsuarioResumen x : usuarioDAO.findByClinic(user.clinicId())) rows.add(List.of(safe(x.nombre()), safe(x.correo()), safe(x.rol()), safe(x.estado())));
-        return new TableView("Usuarios y roles", "Cuentas de tu clínica", List.of("Nombre", "Correo", "Rol", "Estado"), rows);
+        for (UsuarioResumen x : usuarioDAO.findByClinic(user.clinicId())) rows.add(List.of(safe(x.nombre()), safe(pe.odontosync.security.AccountIdentity.username(x.correo())), safe(x.rol()), safe(x.estado())));
+        return new TableView("Usuarios y roles", "Cuentas de tu clínica", List.of("Nombre", "Usuario", "Rol", "Estado"), rows);
     }
 
     private TableView histories(User user) throws SQLException {

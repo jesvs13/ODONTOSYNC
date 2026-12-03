@@ -35,7 +35,7 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
   <form class="patient-search" action="<%= Html.escape(base) %>/odontologos" method="get">
     <label>Buscar profesional</label>
     <div class="search-row">
-      <input name="q" maxlength="80" value="<%= Html.escape(query == null ? "" : query) %>" placeholder="Nombre, colegiatura, correo o especialidad">
+      <input name="q" maxlength="80" value="<%= Html.escape(query == null ? "" : query) %>" placeholder="Nombre, colegiatura, usuario o especialidad">
       <button class="btn secondary" type="submit">Buscar</button>
       <% if (query != null && !query.isBlank()) { %><a class="btn secondary" href="<%= Html.escape(base) %>/odontologos">Limpiar</a><% } %>
     </div>
@@ -73,11 +73,12 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
         <input name="segundo_apellido" maxlength="100" placeholder="Opcional">
       </label>
     <% } %>
-    <label class="span-2">Correo institucional
-      <input type="email" name="correo" readonly data-institutional-email value="<%= Html.escape(editing ? edit.correo() : "") %>" placeholder="Se genera con los nombres y apellidos">
-      <% if (editing) { %><small>El correo de acceso se conserva al editar el perfil.</small>
+    <label class="span-2">Nombre de usuario
+      <input type="text" name="correo" readonly data-institutional-email value="<%= Html.escape(editing ? pe.odontosync.security.AccountIdentity.username(edit.correo()) : "") %>" placeholder="Se genera con los nombres y apellidos">
+      <% if (editing) { %><small>El usuario se conserva. Gestiona el correo personal desde Usuarios.</small>
       <% } else { %><small data-email-status role="status" aria-live="polite">Completa los nombres y apellidos.</small><% } %>
     </label>
+    <% if (!editing) { %><label class="span-2">Correo electrónico personal<input type="email" name="correo_contacto" maxlength="150" required autocomplete="off"></label><% } %>
     <% if (!editing) { %>
       <input type="hidden" name="alta_nonce" value="<%= Html.escape((String) request.getAttribute("altaNonce")) %>">
       <label>DNI
@@ -102,7 +103,7 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
       <small>Al inactivar se deshabilita el acceso activo y los horarios. Para habilitar el acceso tras reactivar, utiliza Usuarios.</small>
     </label>
     <% if (!editing) { %>
-      <div class="span-2 read-only"><strong>Contraseña temporal automática</strong><p>Se mostrará una sola vez al registrar la cuenta. El usuario deberá cambiarla después de verificar su correo.</p></div>
+      <div class="span-2 read-only"><strong>Activación de cuenta</strong><p>El usuario recibirá un enlace para establecer su contraseña.</p></div>
     <% } else { %>
       <p class="span-2 read-only">Para gestionar la contraseña o el bloqueo de acceso, utiliza <a href="<%= Html.escape(base) %>/usuarios?editar=<%= edit.idUsuario() %>">Usuarios</a>.</p>
     <% } %>
@@ -125,6 +126,7 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
       <button class="btn primary" type="submit"><%= editing ? "Guardar cambios" : "Registrar odontólogo" %></button>
     </div>
   </form>
+  <% if (!editing) { %><%@ include file="account-create-result.jspf" %><% } %>
 </dialog>
 <% } %>
 
@@ -194,7 +196,7 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
             <% String[] parts = d.nombreCompleto() == null ? new String[0] : d.nombreCompleto().trim().split("\\s+"); String ini = (parts.length == 0 ? "" : parts[0].substring(0, 1)) + (parts.length > 1 ? parts[parts.length - 1].substring(0, 1) : ""); %>
             <div class="person-cell">
               <span class="avatar" aria-hidden="true"><%= Html.escape(ini.toUpperCase(java.util.Locale.ROOT)) %></span>
-              <div><strong><%= Html.escape(d.nombreCompleto()) %></strong><br><small class="table-secondary" title="<%= Html.escape(d.correo()) %>"><%= Html.escape(d.correo()) %></small></div>
+              <div><strong><%= Html.escape(d.nombreCompleto()) %></strong><br><small class="table-secondary" title="<%= Html.escape(pe.odontosync.security.AccountIdentity.username(d.correo())) %>"><%= Html.escape(pe.odontosync.security.AccountIdentity.username(d.correo())) %></small></div>
             </div>
           </td>
           <td><%= Html.escape(d.numeroColegiatura()) %></td>
@@ -222,5 +224,6 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
 </section>
 
 <script src="<%= Html.escape(base) %>/js/odontologos-dialog.js?v=20261127-issue37-84" defer></script>
-<script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261127-1" defer></script>
+<script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261202-2" defer></script>
+<script src="<%= Html.escape(base) %>/js/account-create-ui.js?v=20261202-43" defer></script>
 <%@ include file="layout-bottom.jspf" %>

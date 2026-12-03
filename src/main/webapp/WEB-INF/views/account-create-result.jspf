@@ -1,0 +1,11 @@
+<template data-create-result-template>
+  <div class="crud-head"><div><h2 id="account-create-title">Cuenta registrada</h2></div></div>
+  <div class="alert success">La cuenta se registró correctamente.</div>
+  <div class="alert" role="status" data-create-delivery></div>
+  <div class="crud-form">
+    <label>Nombre de usuario<input type="text" data-create-username readonly autocomplete="off"></label>
+    <label data-create-destination-row>Correo de destino<input type="text" data-create-destination readonly autocomplete="off"></label>
+  </div>
+  <p data-create-instructions></p>
+  <div class="form-actions"><button type="button" class="btn primary" data-create-done>Aceptar</button></div>
+</template>

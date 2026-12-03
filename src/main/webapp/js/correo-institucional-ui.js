@@ -40,16 +40,25 @@
           });
           const result = (await response.text()).trim();
           if (current !== revision) return;
-          if (!response.ok || response.redirected || !/^[a-z0-9]+@odontosync\.pe$/.test(result)) {
-            status.textContent = response.status === 400 ? result : 'No se pudo consultar el correo. Revisa la sesión e intenta nuevamente.';
+          // El servidor devuelve usuario_acceso, no una dirección de correo.
+          if (response.redirected || response.status === 401 || response.status === 403) {
+            status.textContent = 'La sesión no permite consultar el usuario. Vuelve a iniciar sesión.';
+            return;
+          }
+          if (!response.ok) {
+            status.textContent = response.status === 400 ? result : 'No se pudo consultar la disponibilidad del usuario. Intenta nuevamente.';
+            return;
+          }
+          if (!/^[a-z0-9][a-z0-9._+-]{0,149}$/.test(result)) {
+            status.textContent = 'No se recibió un nombre de usuario válido. Actualiza la página e intenta nuevamente.';
             return;
           }
           email.value = result;
-          status.textContent = 'Correo propuesto. Se confirmará al registrar la cuenta.';
+          status.textContent = 'Usuario propuesto. Se confirmará al registrar la cuenta.';
           submit.disabled = false;
         } catch (error) {
           if (current === revision && error.name !== 'AbortError') {
-            status.textContent = 'No se pudo consultar el correo. Intenta nuevamente.';
+            status.textContent = 'No se pudo consultar el usuario. Intenta nuevamente.';
           }
         }
       }, 300);

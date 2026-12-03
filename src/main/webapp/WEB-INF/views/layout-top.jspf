@@ -50,7 +50,9 @@ String csrf = (String) session.getAttribute("csrf");
       <strong><%= Html.escape(user.role().label()) %></strong>
       <span><%= Html.escape(user.name()) %></span>
       <span><%= Html.escape(user.clinicName()) %></span>
+      <% if (user.role() != pe.odontosync.Role.SUPERADMIN) { %>
       <a class="account-security" href="<%= Html.escape(base) %>/modulo/ux-feedback">Valorar OdontoSync</a>
+      <% } %>
       <a class="account-security" href="<%= Html.escape(base) %>/cambiar-password">Cambiar contraseña</a>
       <form class="account-logout-form" action="<%= Html.escape(base) %>/logout" method="post">
         <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">

@@ -92,7 +92,7 @@ public final class EspecialidadService {
     }
 
     private static void requireAuthenticated(User current) {
-        if (current == null || current.id() <= 0 || current.clinicId() <= 0 || current.role() == null) {
+        if (current == null || current.role() == Role.SUPERADMIN || current.id() <= 0 || current.clinicId() <= 0 || current.role() == null) {
             throw new IllegalArgumentException("Debes iniciar sesión para consultar las especialidades.");
         }
     }

@@ -25,7 +25,7 @@ class EspecialidadServiceTest {
 
     @Test
     void losTresRolesPuedenConsultarElCatalogo() throws Exception {
-        for (Role role : Role.values()) {
+        for (Role role : List.of(Role.ADMINISTRADOR, Role.RECEPCIONISTA, Role.ODONTOLOGO)) {
             assertEquals(List.of(1L, 2L, 10L), ids(service.list(user(1, role))));
         }
     }

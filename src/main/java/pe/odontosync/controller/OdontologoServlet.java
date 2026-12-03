@@ -167,14 +167,19 @@ public final class OdontologoServlet extends HttpServlet {
             suggestEmail(req, res, current);
             return;
         }
+        boolean modalCreate = AccountCreationView.isModalCreation(req);
         char[] password = value(req, "clave").toCharArray();
 
         try {
 
             processAction(req, res, current, password);
+            if (modalCreate) return;
 
         } catch (IllegalArgumentException ex) {
-
+            if (modalCreate) {
+                AccountCreationView.modalError(res, 400, ex.getMessage());
+                return;
+            }
             flash(req, ATTR_ERROR, ex.getMessage());
 
         } catch (SQLException ex) {
@@ -183,7 +188,10 @@ public final class OdontologoServlet extends HttpServlet {
                 "Fallo guardando CRUD de odontólogos",
                 ex
             );
-
+            if (modalCreate) {
+                AccountCreationView.modalError(res, 503, sqlErrorMessage(ex));
+                return;
+            }
             flash(
                 req,
                 ATTR_ERROR,
@@ -210,12 +218,12 @@ public final class OdontologoServlet extends HttpServlet {
         try {
             String email = service.suggestEmail(current, value(req, "nombres"),
                 value(req, "primer_apellido"), value(req, "segundo_apellido"));
-            res.getWriter().write(email);
+            res.getWriter().write(pe.odontosync.security.AccountIdentity.username(email));
         } catch (IllegalArgumentException ex) {
             writeSuggestionError(res, 400, ex.getMessage());
         } catch (SQLException ex) {
             AppLog.error("Fallo consultando disponibilidad de correo", ex);
-            writeSuggestionError(res, 503, "No se pudo consultar la disponibilidad del correo.");
+            writeSuggestionError(res, 503, "No se pudo consultar la disponibilidad del usuario.");
         } catch (IOException ex) {
             AppLog.error("Fallo enviando sugerencia de correo", ex);
         }
@@ -313,7 +321,7 @@ public final class OdontologoServlet extends HttpServlet {
         try (CreatedAccount created = service.create(
             current, value(req, "nombres"), value(req, "primer_apellido"),
             value(req, "segundo_apellido"), value(req, "telefono"), value(req, "dni"),
-            value(req, "colegiatura"), value(req, "fecha_ingreso"), value(req, PARAM_ESTADO), specialtyIds(req)
+            value(req, "colegiatura"), value(req, "fecha_ingreso"), value(req, PARAM_ESTADO), specialtyIds(req), value(req,"correo_contacto")
         )) {
             AuditLog.businessChange(current, "CREATE", ENTITY_ODONTOLOGO, created.id());
             AccountCreationView.show(req, res, current, MODULE_ODONTOLOGOS, created);
@@ -623,7 +631,7 @@ public final class OdontologoServlet extends HttpServlet {
 
         if ("23000".equals(ex.getSQLState())) {
 
-            return "No se pudo guardar: el correo o la colegiatura ya están registrados.";
+            return "No se pudo guardar: el usuario, correo o colegiatura ya están registrados.";
         }
 
         String mysqlMessage =

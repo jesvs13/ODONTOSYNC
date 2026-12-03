@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pe.odontosync.User;
+import pe.odontosync.security.AccountIdentity;
 import pe.odontosync.dao.JdbcUsuarioDAO;
 import pe.odontosync.mail.SmtpLoginOtpMailer;
 import pe.odontosync.security.AuditLog;
@@ -21,13 +22,14 @@ import pe.odontosync.service.AuthService;
 import pe.odontosync.service.LoginOtpDeliveryException;
 import pe.odontosync.service.LoginOtpService;
 
-/** Primer factor del inicio de sesión: correo y contraseña. */
+/** Primer factor del inicio de sesión: nombre de usuario y contraseña. */
 @WebServlet("/login")
 public final class LoginServlet extends HttpServlet {
     private static final Logger LOG = LoggerFactory.getLogger(LoginServlet.class);
     private static final LoginAttemptGuard ATTEMPTS = new LoginAttemptGuard();
 
     private final AuthService authService = new AuthService(new JdbcUsuarioDAO());
+    private final JdbcUsuarioDAO identities = new JdbcUsuarioDAO();
     private final LoginOtpService otpService =
         new LoginOtpService(new SmtpLoginOtpMailer());
 
@@ -50,14 +52,12 @@ public final class LoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse res)
         throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        String email = StringUtils.lowerCase(
-            StringUtils.trimToEmpty(req.getParameter("correo"))
-        );
+        String email = StringUtils.trimToEmpty(req.getParameter("usuario")).toLowerCase(java.util.Locale.ROOT);
         String submitted = req.getParameter("clave");
 
         if (invalidCredentialsInput(email, submitted)) {
             AuditLog.loginFailure(email, req.getRemoteAddr());
-            error(req, res, 400, "Ingresa un correo y contraseña válidos.");
+            error(req, res, 400, "Ingresa un usuario y contraseña válidos.");
             return;
         }
 
@@ -74,12 +74,17 @@ public final class LoginServlet extends HttpServlet {
                     req,
                     res,
                     401,
-                    "Correo o contraseña incorrectos, o cuenta inactiva."
+                    "Usuario o contraseña incorrectos, o cuenta inactiva."
                 );
                 return;
             }
 
-            var challenge = otpService.issue(user, email);
+            String recipient=identities.otpRecipient(user);
+            if(recipient==null) {
+                error(req,res,403,"Tu cuenta necesita un correo de seguridad registrado. Contacta al administrador.");
+                return;
+            }
+            var challenge = otpService.issue(user, recipient);
             ATTEMPTS.recordSuccess(attemptKey);
             LoginSessions.beginSecondFactor(req, challenge);
 
@@ -130,8 +135,7 @@ public final class LoginServlet extends HttpServlet {
     }
 
     private boolean invalidCredentialsInput(String email, String password) {
-        return StringUtils.isBlank(email)
-            || email.length() > 150
+        return !AccountIdentity.validUsername(email)
             || StringUtils.isEmpty(password)
             || password.length() > 1000;
     }

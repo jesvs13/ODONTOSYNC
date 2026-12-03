@@ -6,5 +6,10 @@ public record PasswordResetAccount(
     long clinicId,
     String email,
     String firstName,
-    String clinicName
-) { }
+    String clinicName,
+    long credentialVersion
+) {
+    public PasswordResetAccount(long userId,long clinicId,String email,String firstName,String clinicName) {
+        this(userId,clinicId,email,firstName,clinicName,0);
+    }
+}

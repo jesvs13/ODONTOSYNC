@@ -41,6 +41,11 @@ public final class UsuarioCrudService {
         long clinicId, String nombres, String primerApellido, String segundoApellido, String telefono,
         String roleValue, String estado, String dni
     ) throws SQLException {
+        return create(clinicId,nombres,primerApellido,segundoApellido,telefono,roleValue,estado,dni,null);
+    }
+
+    public CreatedAccount create(long clinicId, String nombres, String primerApellido, String segundoApellido, String telefono,
+        String roleValue, String estado, String dni, String contact) throws SQLException {
         Role role = parseRole(roleValue);
         if (role == Role.ODONTOLOGO) {
             throw new IllegalArgumentException("Registra al profesional desde el módulo Odontólogos.");
@@ -50,7 +55,7 @@ public final class UsuarioCrudService {
         String normalizedDni = DniPolicy.normalize(dni);
         return credentials.create(emails, nombres, primerApellido, segundoApellido,
             (email, hash) -> dao.create(clinicId, role, clean(nombres), apellidos, email,
-                nullable(telefono), hash, estado, normalizedDni));
+                nullable(telefono), hash, estado, normalizedDni, contact == null ? null : pe.odontosync.security.AccountIdentity.contact(contact)));
     }
 
     private String joinSurnames(String first, String second) {
@@ -63,9 +68,15 @@ public final class UsuarioCrudService {
         String nombres, String apellidos, String telefono,
         String roleValue, String estado, char[] newPassword, String numeroColegiatura
     ) throws SQLException {
+        update(clinicId,currentUserId,userId,nombres,apellidos,telefono,roleValue,estado,newPassword,numeroColegiatura,null);
+    }
+
+    public void update(long clinicId, long currentUserId, long userId, String nombres, String apellidos, String telefono,
+        String roleValue, String estado, char[] newPassword, String numeroColegiatura, String contact) throws SQLException {
         UsuarioDetalle existing = dao.findDetailedById(clinicId, userId)
             .orElseThrow(() -> new IllegalArgumentException("El usuario ya no existe."));
 
+        if (existing.role() == Role.SUPERADMIN) throw new IllegalArgumentException("Cuenta empresarial reservada.");
         Role role = parseRole(roleValue);
         validateCommon(nombres, apellidos, telefono, estado);
         boolean professional = isProfessional(existing);
@@ -97,7 +108,7 @@ public final class UsuarioCrudService {
 
         dao.update(
             clinicId, userId, role, clean(nombres), clean(apellidos), existing.correo(),
-            nullable(telefono), null, estado, colegiatura
+            nullable(telefono), null, estado, colegiatura, contact == null || contact.isBlank() ? null : pe.odontosync.security.AccountIdentity.contact(contact)
         );
     }
 
@@ -110,6 +121,7 @@ public final class UsuarioCrudService {
         }
         UsuarioDetalle target = dao.findDetailedById(actor.clinicId(), userId)
             .orElseThrow(() -> new IllegalArgumentException("El usuario ya no existe."));
+        if (target.role() == Role.SUPERADMIN) throw new IllegalArgumentException("Cuenta empresarial reservada.");
         return credentials.reset(userId, target.correo(), hash -> {
             if (!dao.resetTemporaryPassword(actor.clinicId(), userId, hash)) {
                 throw new IllegalArgumentException("El usuario ya no existe.");
@@ -123,6 +135,7 @@ public final class UsuarioCrudService {
         }
         UsuarioDetalle existing = dao.findDetailedById(clinicId, userId)
             .orElseThrow(() -> new IllegalArgumentException("El usuario ya no existe."));
+        if (existing.role() == Role.SUPERADMIN) throw new IllegalArgumentException("Cuenta empresarial reservada.");
         if (isProfessional(existing)) {
             throw new IllegalArgumentException("Inactiva al profesional desde Odontólogos; su cuenta no se elimina aquí.");
         }
@@ -163,7 +176,7 @@ public final class UsuarioCrudService {
 
     private Role parseRole(String value) {
         Role role = Role.fromDatabase(value);
-        if (role == null) throw new IllegalArgumentException("Rol no válido.");
+        if (role == null || role == Role.SUPERADMIN) throw new IllegalArgumentException("Rol no válido.");
         return role;
     }
 

@@ -17,6 +17,7 @@ import java.util.Objects;
 import pe.odontosync.dao.JdbcUsuarioDAO;
 import pe.odontosync.model.LoginOtpChallenge;
 import pe.odontosync.User;
+import pe.odontosync.Role;
 
 /**
  * Comprueba sesión, permite activar HTTPS en producción y aplica cabeceras de seguridad.
@@ -129,6 +130,15 @@ public final class AccessFilter implements Filter {
                 res.sendRedirect(req.getContextPath() + "/cambiar-password");
                 return;
             }
+        }
+        // A platform principal is never a clinical principal, even on routes not listed above.
+        HttpSession currentSession = req.getSession(false);
+        User current = currentSession != null && currentSession.getAttribute("user") instanceof User u ? u : null;
+        if (current != null && current.role() == Role.SUPERADMIN && !SaasAccess.platformRoute(path)) {
+            AuditLog.accessDenied(current, path); res.sendError(403); return;
+        }
+        if (SaasAccess.businessRoute(path) && (current == null || current.role() != Role.SUPERADMIN)) {
+            AuditLog.accessDenied(current, path); res.sendError(403); return;
         }
         chain.doFilter(request, response);
     }

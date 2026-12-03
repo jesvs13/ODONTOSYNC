@@ -187,6 +187,10 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
         String passwordHash, String colegiatura, LocalDate fechaIngreso, String estado,
         List<Long> especialidadIds, String dni
     ) throws SQLException {
+        return create(clinicId,nombres,apellidos,correo,telefono,passwordHash,colegiatura,fechaIngreso,estado,especialidadIds,dni,null);
+    }
+    @Override public long create(long clinicId,String nombres,String apellidos,String correo,String telefono,String passwordHash,
+        String colegiatura,LocalDate fechaIngreso,String estado,List<Long> especialidadIds,String dni,String contact) throws SQLException {
         Connection cn = DatabaseConnection.getConnection();
         try {
             JdbcEspecialidadDAO.lockCatalog(cn, clinicId);
@@ -195,8 +199,8 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
             long userId;
             try (PreparedStatement ps = cn.prepareStatement("""
                 INSERT INTO usuarios
-                    (id_clinica,id_rol,nombres,apellidos,correo,password_hash,telefono,estado,dni,debe_cambiar_password)
-                VALUES (?,?,?,?,?,?,?,?,?,1)
+                    (id_clinica,id_rol,nombres,apellidos,correo,password_hash,telefono,estado,dni,debe_cambiar_password,correo_contacto)
+                VALUES (?,?,?,?,?,?,?,?,?,1,?)
                 """, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setLong(1, clinicId);
                 ps.setLong(2, roleId);
@@ -207,6 +211,7 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
                 ps.setString(7, telefono);
                 ps.setString(8, userStatus(estado));
                 ps.setString(9, pe.odontosync.security.DniPolicy.normalize(dni));
+                ps.setString(10,contact);
                 ps.executeUpdate();
                 try (ResultSet keys = ps.getGeneratedKeys()) {
                     if (!keys.next()) throw new SQLException("MySQL no devolvió el id del usuario odontólogo.");

@@ -63,6 +63,11 @@ public final class OdontologoService {
         String dni, String colegiatura, String fechaIngreso, String estado,
         List<Long> especialidadIds
     ) throws SQLException {
+        return create(current,nombres,primerApellido,segundoApellido,telefono,dni,colegiatura,fechaIngreso,estado,especialidadIds,null);
+    }
+
+    public CreatedAccount create(User current, String nombres, String primerApellido, String segundoApellido, String telefono,
+        String dni, String colegiatura, String fechaIngreso, String estado, List<Long> especialidadIds, String contact) throws SQLException {
         requireAdmin(current);
         String first = normalizePersonName(primerApellido);
         if (first.isEmpty()) throw new IllegalArgumentException("Ingresa el primer apellido.");
@@ -75,7 +80,7 @@ public final class OdontologoService {
         validateSpecialties(current.clinicId(), null, v.especialidades());
         return credentials.create(emails, v.nombres(), first, segundoApellido,
             (email, hash) -> dao.create(current.clinicId(), v.nombres(), v.apellidos(), email, v.telefono(),
-                hash, v.colegiatura(), v.fechaIngreso(), v.estado(), v.especialidades(), normalizedDni));
+                hash, v.colegiatura(), v.fechaIngreso(), v.estado(), v.especialidades(), normalizedDni, contact == null ? null : pe.odontosync.security.AccountIdentity.contact(contact)));
     }
 
     public void update(

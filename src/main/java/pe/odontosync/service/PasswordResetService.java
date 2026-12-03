@@ -99,8 +99,7 @@ public final class PasswordResetService {
             }
 
             dao.saveToken(
-                account.userId(),
-                account.clinicId(),
+                account,
                 tokenHash(token),
                 expiresAt
             );
@@ -158,7 +157,8 @@ public final class PasswordResetService {
     }
 
     private static boolean validEmail(String value) {
-        return !value.isBlank() && value.length() <= 150 && EMAIL.matcher(value).matches();
+        try { pe.odontosync.security.AccountIdentity.contact(value); return true; }
+        catch(IllegalArgumentException ex) { return false; }
     }
 
     private static boolean validTokenFormat(String token) {

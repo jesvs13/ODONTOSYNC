@@ -56,7 +56,7 @@ public final class CorreoInstitucionalService {
                 return candidate;
             }
         }
-        throw new IllegalStateException("No se pudo generar un correo institucional disponible.");
+        throw new IllegalStateException("No se pudo generar un nombre de usuario disponible.");
     }
 
     /** Operación de alta que devuelve su resultado usando el correo propuesto. */
@@ -79,7 +79,7 @@ public final class CorreoInstitucionalService {
                 }
             }
         }
-        throw new IllegalArgumentException("El correo cambió durante el registro. Intenta nuevamente.");
+        throw new IllegalArgumentException("El usuario cambió durante el registro. Intenta nuevamente.");
     }
 
     private static String normalize(String value) {

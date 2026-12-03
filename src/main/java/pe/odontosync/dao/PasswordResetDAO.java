@@ -20,6 +20,10 @@ public interface PasswordResetDAO {
         Instant expiresAt
     ) throws SQLException;
 
+    default void saveToken(PasswordResetAccount account,String tokenHash,Instant expiresAt) throws SQLException {
+        saveToken(account.userId(),account.clinicId(),tokenHash,expiresAt);
+    }
+
     boolean isTokenUsable(String tokenHash, Instant now) throws SQLException;
 
     Optional<PasswordResetResult> consumeTokenAndUpdatePassword(

@@ -21,16 +21,24 @@ import pe.odontosync.security.AuditLog;
 import pe.odontosync.security.SecurityHeaders;
 import pe.odontosync.service.UsuarioCrudService;
 import pe.odontosync.service.CreatedAccount;
+import pe.odontosync.service.AccountInvitationService;
+import pe.odontosync.security.AccountIdentity;
 
 /** CRUD administrativo de cuentas de OdontoSync. */
 @WebServlet("/usuarios")
 public final class UsuarioServlet extends HttpServlet {
     private final UsuarioCrudService service;
+    private final AccountInvitationService.Sender invitations;
 
-    public UsuarioServlet() { this(new UsuarioCrudService(new JdbcUsuarioDAO())); }
+    public UsuarioServlet() { this(new UsuarioCrudService(new JdbcUsuarioDAO()), new AccountInvitationService()::send); }
 
     UsuarioServlet(UsuarioCrudService service) {
+        this(service,new AccountInvitationService()::send);
+    }
+
+    UsuarioServlet(UsuarioCrudService service, AccountInvitationService.Sender invitations) {
         this.service = java.util.Objects.requireNonNull(service);
+        this.invitations = java.util.Objects.requireNonNull(invitations);
     }
 
     @Override
@@ -90,6 +98,7 @@ public final class UsuarioServlet extends HttpServlet {
             suggestEmail(req, res);
             return;
         }
+        boolean modalCreate = AccountCreationView.isModalCreation(req);
         boolean modalReset = "restablecer-password".equals(action)
             && "modal".equals(value(req, "respuesta"));
         if (modalReset) {
@@ -105,10 +114,10 @@ public final class UsuarioServlet extends HttpServlet {
                     try (CreatedAccount created = service.create(
                         current.clinicId(), value(req, "nombres"), value(req, "primer_apellido"),
                         value(req, "segundo_apellido"), value(req, "telefono"), value(req, "rol"),
-                        value(req, "estado"), value(req, "dni")
+                        value(req, "estado"), value(req, "dni"), value(req,"correo_contacto")
                     )) {
                         AuditLog.businessChange(current, "CREATE", "USUARIO", created.id());
-                        AccountCreationView.show(req, res, current, "usuarios", created);
+                        AccountCreationView.show(req, res, current, "usuarios", created, invitations.send(current.clinicId(),AccountIdentity.username(created.correo()),false));
                     }
                     return;
                 }
@@ -118,7 +127,7 @@ public final class UsuarioServlet extends HttpServlet {
                         current.clinicId(), current.id(), id,
                         value(req, "nombres"), value(req, "apellidos"),
                         value(req, "telefono"), value(req, "rol"), value(req, "estado"),
-                        password, value(req, "colegiatura")
+                        password, value(req, "colegiatura"), value(req,"correo_contacto")
                     );
                     AuditLog.businessChange(current, "UPDATE", "USUARIO", id);
                     flash(req, "crudSuccess", "Usuario actualizado correctamente.");
@@ -127,16 +136,20 @@ public final class UsuarioServlet extends HttpServlet {
                     AccountCreationView.consume(req, "usuarios");
                     if (password.length != 0) throw new IllegalArgumentException("La contraseña temporal es automática.");
                     long id = parseId(value(req, "id_usuario"));
+                    UsuarioDetalle target=service.find(current.clinicId(),id).orElseThrow(()->new IllegalArgumentException("El usuario ya no existe."));
+                    if (!"ACTIVO".equals(target.estado()) || target.correoContacto()==null || target.correoContacto().isBlank())
+                        throw new IllegalArgumentException("La cuenta debe estar activa y tener un correo personal registrado.");
                     try (CreatedAccount reset = service.resetPassword(current, id)) {
+                        var delivery=invitations.send(current.clinicId(),AccountIdentity.username(reset.correo()),false);
                         AuditLog.businessChange(current, "RESET_PASSWORD", "USUARIO", id);
                         if (modalReset) {
                             AccountCreationView.prepare(req, "usuarios");
-                            writeModalReset(req, res, reset);
+                            writeModalReset(req, res, reset, delivery);
                             return;
                         }
                         req.setAttribute("credentialReset", Boolean.TRUE);
                         try {
-                            AccountCreationView.show(req, res, current, "usuarios", reset);
+                            AccountCreationView.show(req, res, current, "usuarios", reset, delivery);
                         } finally {
                             req.removeAttribute("credentialReset");
                         }
@@ -152,6 +165,10 @@ public final class UsuarioServlet extends HttpServlet {
                 default -> throw new IllegalArgumentException("Acción no válida.");
             }
         } catch (IllegalArgumentException ex) {
+            if (modalCreate) {
+                AccountCreationView.modalError(res, 400, ex.getMessage());
+                return;
+            }
             if (modalReset) {
                 writeModalError(res, 400, ex.getMessage());
                 return;
@@ -160,8 +177,12 @@ public final class UsuarioServlet extends HttpServlet {
         } catch (SQLException ex) {
             AppLog.error("Fallo guardando CRUD de usuarios", ex);
             String message = "23000".equals(ex.getSQLState())
-                ? "No se pudo guardar: el correo o la colegiatura ya están registrados."
+                ? "No se pudo guardar: el usuario, correo o documento ya están registrados."
                 : "No se pudo guardar en MySQL. Revisa los permisos del usuario odontosync_app.";
+            if (modalCreate) {
+                AccountCreationView.modalError(res, 503, message);
+                return;
+            }
             if (modalReset) {
                 writeModalError(res, 503, "No se pudo confirmar el restablecimiento. Revisa la cuenta antes de intentarlo nuevamente.");
                 return;
@@ -173,12 +194,14 @@ public final class UsuarioServlet extends HttpServlet {
         res.sendRedirect(req.getContextPath() + "/usuarios");
     }
 
-    private void writeModalReset(HttpServletRequest req, HttpServletResponse res, CreatedAccount reset)
+    private void writeModalReset(HttpServletRequest req, HttpServletResponse res, CreatedAccount reset, AccountInvitationService.Delivery delivery)
         throws IOException {
         res.setContentType("text/plain; charset=UTF-8");
         res.setHeader("X-OdontoSync-Reset", "1");
-        res.getWriter().write("correo=" + encodeField(reset.correo())
-            + "&clave=" + encodeField(new String(reset.temporaryPassword()))
+        res.getWriter().write("correo=" + encodeField(pe.odontosync.security.AccountIdentity.username(reset.correo()))
+            + "&enviado=" + (delivery.sent() ? "1" : "0")
+            + "&destinatario=" + encodeField(delivery.email())
+            + "&mensaje=" + encodeField(delivery.message())
             + "&nonce=" + encodeField((String) req.getAttribute("altaNonce")));
     }
 
@@ -196,15 +219,15 @@ public final class UsuarioServlet extends HttpServlet {
     private void suggestEmail(HttpServletRequest req, HttpServletResponse res) throws IOException {
         res.setContentType("text/plain; charset=UTF-8");
         try {
-            res.getWriter().write(service.suggestEmail(value(req, "nombres"),
-                value(req, "primer_apellido"), value(req, "segundo_apellido")));
+            res.getWriter().write(pe.odontosync.security.AccountIdentity.username(service.suggestEmail(value(req, "nombres"),
+                value(req, "primer_apellido"), value(req, "segundo_apellido"))));
         } catch (IllegalArgumentException ex) {
             res.setStatus(400);
             res.getWriter().write(ex.getMessage());
         } catch (SQLException ex) {
             AppLog.error("Fallo consultando disponibilidad de correo", ex);
             res.setStatus(503);
-            res.getWriter().write("No se pudo consultar la disponibilidad del correo.");
+            res.getWriter().write("No se pudo consultar la disponibilidad del usuario.");
         }
     }
 

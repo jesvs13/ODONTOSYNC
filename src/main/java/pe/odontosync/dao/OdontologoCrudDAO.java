@@ -23,6 +23,12 @@ public interface OdontologoCrudDAO {
         List<Long> especialidadIds, String dni
     ) throws SQLException;
 
+    default long create(long clinicId, String nombres, String apellidos, String correo, String telefono,
+        String passwordHash, String colegiatura, LocalDate fechaIngreso, String estado, List<Long> especialidadIds, String dni, String contact) throws SQLException {
+        if (contact != null) throw new SQLException("Persistencia de correo personal no disponible.");
+        return create(clinicId,nombres,apellidos,correo,telefono,passwordHash,colegiatura,fechaIngreso,estado,especialidadIds,dni);
+    }
+
     void update(
         long clinicId, long dentistId, String nombres, String apellidos, String correo,
         String telefono, String passwordHashOrNull, String colegiatura,

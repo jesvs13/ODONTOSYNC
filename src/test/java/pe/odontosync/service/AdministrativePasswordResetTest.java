@@ -17,7 +17,7 @@ class AdministrativePasswordResetTest {
     private static final long TARGET = 20L;
 
     @Test void restableceCuentasDeLosTresRolesConHashYClaveTemporal() throws Exception {
-        for (Role role : Role.values()) {
+        for (Role role : List.of(Role.ADMINISTRADOR, Role.RECEPCIONISTA, Role.ODONTOLOGO)) {
             FakeDao dao = new FakeDao(role, "ACTIVO");
             try (CreatedAccount result = new UsuarioCrudService(dao).resetPassword(admin(), TARGET)) {
                 assertEquals(TARGET, result.id());
@@ -31,6 +31,12 @@ class AdministrativePasswordResetTest {
                 assertEquals(TARGET, dao.writtenUser);
             }
         }
+    }
+
+    @Test void noRestableceCuentaEmpresarial() {
+        FakeDao dao = new FakeDao(Role.SUPERADMIN, "ACTIVO");
+        assertThrows(IllegalArgumentException.class, () -> new UsuarioCrudService(dao).resetPassword(admin(), TARGET));
+        assertEquals(0, dao.writes);
     }
 
     @Test void noRestableceCuentaDeOtraClinica() {

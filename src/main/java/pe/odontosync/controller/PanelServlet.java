@@ -19,6 +19,9 @@ public final class PanelServlet extends HttpServlet {
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res)
         throws ServletException, IOException {
         User user = (User) req.getSession(false).getAttribute("user");
+        if (user.role() == pe.odontosync.Role.SUPERADMIN) {
+            res.sendRedirect(req.getContextPath() + "/modulo/saas"); return;
+        }
         try {
             req.setAttribute("user", user);
             req.setAttribute("active", "Inicio");

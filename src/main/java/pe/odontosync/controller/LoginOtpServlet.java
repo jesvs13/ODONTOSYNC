@@ -29,6 +29,7 @@ public final class LoginOtpServlet extends HttpServlet {
     private static final Logger LOG = LoggerFactory.getLogger(LoginOtpServlet.class);
 
     private final AuthService authService = new AuthService(new JdbcUsuarioDAO());
+    private final JdbcUsuarioDAO identities = new JdbcUsuarioDAO();
     private final LoginOtpService otpService =
         new LoginOtpService(new SmtpLoginOtpMailer());
 
@@ -67,6 +68,12 @@ public final class LoginOtpServlet extends HttpServlet {
             return;
         }
 
+        if (!challengeUsable(req,res,session,challenge)) return;
+        try {
+            if(!identities.isCredentialCurrent(challenge.user()) || !java.util.Objects.equals(identities.otpRecipient(challenge.user()),challenge.email())) {
+                expire(req,res,"expirada");return;
+            }
+        } catch(SQLException ex) { res.sendError(503,"No se pudo verificar la cuenta.");return; }
         if ("reenviar".equals(req.getParameter("accion"))) {
             resend(req, res, session, challenge);
             return;
@@ -166,6 +173,8 @@ public final class LoginOtpServlet extends HttpServlet {
         LoginOtpChallenge challenge
     ) throws IOException {
         try {
+            if(!identities.isCredentialCurrent(challenge.user()) || !java.util.Objects.equals(identities.otpRecipient(challenge.user()),challenge.email())) { expire(req,res,"expirada");return; }
+            identities.confirmOtpContact(challenge.user(),challenge.email());
             authService.completeLogin(challenge.user());
         } catch (SQLException ex) {
             LOG.error("No se pudo registrar el acceso después del segundo factor", ex);

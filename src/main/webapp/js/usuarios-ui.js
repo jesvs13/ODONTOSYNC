@@ -36,7 +36,8 @@
     const error = confirmDialog.querySelector('[data-reset-error]');
     const reload = confirmDialog.querySelector('[data-reset-reload]');
     const email = resultDialog.querySelector('[data-result-email]');
-    const password = resultDialog.querySelector('[data-result-password]');
+    const destination = resultDialog.querySelector('[data-result-destination]');
+    const deliveryStatus = resultDialog.querySelector('[data-reset-delivery-status]');
     const copyStatus = resultDialog.querySelector('[data-reset-copy-status]');
     let selectedForm = null;
     let opener = null;
@@ -44,7 +45,8 @@
     let reloadRequired = false;
     const clearResult = () => {
       email.value = '';
-      password.value = '';
+      destination.value = '';
+      deliveryStatus.textContent = '';
       copyStatus.textContent = '';
     };
     const restoreFocus = () => { if (opener?.isConnected && !opener.disabled) opener.focus(); };
@@ -104,12 +106,13 @@
         }
         const nextNonce = fields.get('nonce');
         const nextEmail = fields.get('correo');
-        const nextPassword = fields.get('clave');
-        if (!nextNonce || !nextEmail || !nextPassword) throw new Error('Respuesta incompleta');
+        const sent = fields.get('enviado');
+        if (!nextNonce || !nextEmail || !['0','1'].includes(sent)) throw new Error('Respuesta incompleta');
         document.querySelectorAll('input[name="alta_nonce"]').forEach(input => { input.value = nextNonce; });
         clearResult();
         email.value = nextEmail;
-        password.value = nextPassword;
+        destination.value = fields.get('destinatario') || '';
+        deliveryStatus.textContent = (fields.get('mensaje') || '') + (sent === '0' ? ' Puedes volver a enviar desde el listado.' : '');
         confirmDialog.close();
         resultDialog.showModal();
         resultDialog.querySelector('[data-reset-done]').focus();
@@ -122,7 +125,7 @@
     });
     resultDialog.querySelectorAll('[data-copy-reset]').forEach(button => {
       button.addEventListener('click', async () => {
-        const input = button.dataset.copyReset === 'email' ? email : password;
+        const input = email;
         if (!input.value) return;
         try {
           await navigator.clipboard.writeText(input.value);
