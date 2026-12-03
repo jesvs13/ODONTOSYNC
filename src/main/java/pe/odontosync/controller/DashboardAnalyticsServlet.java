@@ -123,6 +123,12 @@ public final class DashboardAnalyticsServlet extends HttpServlet {
                 req.setAttribute("clinicalDetailsError", true);
                 if (!export.isEmpty() && !stockReady) { res.sendError(503, "No se pudo consultar el stock del reporte. Intenta nuevamente."); return; }
             }
+            if (details!=null && "resumen".equals(section) && req.getAttribute("subscriptionStatus") instanceof pe.odontosync.security.SubscriptionPolicy.Status access) {
+                boolean finance=access.canRead(pe.odontosync.security.SubscriptionPolicy.FINANCE), inventory=access.canRead(pe.odontosync.security.SubscriptionPolicy.INVENTORY);
+                java.util.Set<String> financeMetrics=java.util.Set.of("Ingresos anteriores (S/)","Variación de ingresos (%)","Pagos registrados","Importe promedio por pago (S/)","Ingreso por día del período (S/)");
+                java.util.Set<String> inventoryMetrics=java.util.Set.of("Insumos por reponer","Disponibilidad de insumos (%)");
+                details=new ClinicalDashboardDetails(details.metrics().stream().filter(m->(finance||!financeMetrics.contains(m.label()))&&(inventory||!inventoryMetrics.contains(m.label()))).toList(),details.series().stream().filter(s->finance||!"Evolución de ingresos".equals(s.title())).toList(),inventory?details.stock():List.of());
+            }
             req.setAttribute("clinicalDetails", details);
             if (!export.isEmpty()) {
                 String dentistName = dentistUserId == null ? "Todos los odontólogos" : dentists.stream()

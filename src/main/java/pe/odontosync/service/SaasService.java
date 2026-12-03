@@ -30,9 +30,10 @@ public final class SaasService {
         return new TemporaryAccountCredentials().create(generator,names,firstSurname,second,
             (alias,hash)->dao.createClinic(u,clinicName,tax,clinicEmail,clinicPhone,names,surnames,alias,contact,hash,normalizedDni,today()));
     }
-    public long plan(User u,long id,String name,String price,int limit,String description,boolean active)throws SQLException{
+    public long plan(User u,long id,String name,String price,int limit,String description,boolean active,int admins,int receptionists,int features)throws SQLException{
         if(limit<1||limit>1000)throw new IllegalArgumentException("Límite de odontólogos no válido.");
-        return dao.plan(u,id,id==0?text(name,80):"",money(price,true),limit,text(description,255),active);
+        if(admins<1||admins>1000||receptionists<0||receptionists>1000||features<0||features>31)throw new IllegalArgumentException("Cupos o prestaciones no válidos.");
+        return dao.plan(u,id,id==0?text(name,80):"",money(price,true),limit,text(description,255),active,admins,receptionists,features);
     }
     public long subscribe(User u,long clinic,long plan,boolean renewal)throws SQLException{return dao.subscribe(u,clinic,plan,renewal,today());}
     public long cancel(User u,long clinic)throws SQLException{return dao.cancel(u,clinic,today());}

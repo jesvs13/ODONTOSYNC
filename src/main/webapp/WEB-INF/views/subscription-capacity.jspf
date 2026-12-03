@@ -1,0 +1,13 @@
+<% int[][] creationCapacity=(int[][])request.getAttribute("creationCapacity");
+if(creationCapacity!=null){int capIndex="odontologos".equals(active)?2:1; %>
+<div class="subscription-form-quota span-2 <%=creationCapacity[0][capIndex]>=creationCapacity[1][capIndex]?"quota-full":""%>" data-creation-capacity
+     data-admin-used="<%=creationCapacity[0][0]%>" data-admin-limit="<%=creationCapacity[1][0]%>"
+     data-reception-used="<%=creationCapacity[0][1]%>" data-reception-limit="<%=creationCapacity[1][1]%>"
+     data-dentist-used="<%=creationCapacity[0][2]%>" data-dentist-limit="<%=creationCapacity[1][2]%>" data-dentist-form="<%=capIndex==2%>">
+  <div class="subscription-form-quota-head"><strong data-quota-title>Cupos de <%=capIndex==2?"odontólogos":"recepcionistas"%></strong><strong data-quota-count><%=creationCapacity[0][capIndex]%> de <%=creationCapacity[1][capIndex]%></strong></div>
+  <progress data-quota-progress value="<%=creationCapacity[1][capIndex]==0?1:Math.min(creationCapacity[0][capIndex],creationCapacity[1][capIndex])%>" max="<%=Math.max(1,creationCapacity[1][capIndex])%>" aria-label="Capacidad del perfil"></progress>
+  <p data-quota-message role="status" aria-live="polite"><%=creationCapacity[0][capIndex]>=creationCapacity[1][capIndex]?"Límite alcanzado para cuentas activas. Libera un cupo o solicita una ampliación.":(creationCapacity[1][capIndex]-creationCapacity[0][capIndex])+" cupos disponibles."%></p>
+  <small>Disponibilidad al cargar la página; considera renovaciones programadas. Si cambió el equipo, actualiza el listado.</small>
+  <a href="<%=Html.escape(base)%>/modulo/suscripcion">Consultar mi suscripción</a>
+</div>
+<% } %>

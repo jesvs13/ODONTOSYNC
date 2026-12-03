@@ -6,10 +6,13 @@ import java.util.stream.Collectors;
 
 public final class SaasSnapshot {
     public record Clinic(long id,String name,String ruc,String email,boolean customer,LocalDate joined,long users,long activeUsers) {}
-    public record Plan(long id,String name,BigDecimal price,int limit,String description,boolean active) {}
-    public record Term(long id,long clinic,String clinicName,long plan,String planName,BigDecimal price,LocalDate start,LocalDate end,LocalDate canceled,BigDecimal paid) {
+    public record Plan(long id,String name,BigDecimal price,int limit,String description,boolean active,int admins,int receptionists,int features) {
+        public Plan(long id,String name,BigDecimal price,int limit,String description,boolean active){this(id,name,price,limit,description,active,1,1,31);}
+    }
+    public record Term(long id,long clinic,String clinicName,long plan,String planName,BigDecimal price,LocalDate start,LocalDate end,LocalDate canceled,BigDecimal paid,int admins,int receptionists,int dentists,int features) {
+        public Term(long id,long clinic,String clinicName,long plan,String planName,BigDecimal price,LocalDate start,LocalDate end,LocalDate canceled,BigDecimal paid){this(id,clinic,clinicName,plan,planName,price,start,end,canceled,paid,1,1,1,31);}
         public boolean active(LocalDate date){return !date.isBefore(start)&&date.isBefore(end)&&(canceled==null||date.isBefore(canceled));}
-        public String status(LocalDate date){return canceled!=null&&!date.isBefore(canceled)?"Cancelada":date.isBefore(start)?"Programada":active(date)?"Activa":"Vencida";}
+        public String status(LocalDate date){return canceled!=null&&!date.isBefore(canceled)?"Cancelada":date.isBefore(start)?"Programada":pe.odontosync.security.SubscriptionPolicy.state(date,end,canceled)==pe.odontosync.security.SubscriptionPolicy.State.GRACE?"Período de gracia":active(date)?(end.isAfter(date.plusDays(7))?"Activa":"Próxima a vencer"):"Vencida";}
         public BigDecimal balance(){return price.subtract(paid);}
     }
     public record Payment(long id,long term,String clinic,LocalDate date,BigDecimal amount,String method,String reference) {}

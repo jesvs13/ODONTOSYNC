@@ -13,7 +13,7 @@ List<Card> cards = (List<Card>) request.getAttribute("cards");
   <div><h2><%= Html.escape(user.role().welcome()) %></h2><p><%= Html.escape(user.role().detail()) %></p></div>
 </section>
 <div class="metric-grid">
-  <% for (Card card : cards) { if (user.role().allows(card.link())) { %>
+  <% for (Card card : cards) { if (user.role().allows(card.link()) && (!"inventario".equals(card.link()) || subscription.canRead(1))) { %>
     <a class="metric-card" href="<%= Html.escape(base) %>/modulo/<%= Html.escape(card.link()) %>">
       <span class="metric-chip"><%= Html.escape(card.label()) %></span>
       <strong><%= Html.escape(card.value()) %></strong>

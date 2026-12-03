@@ -58,6 +58,15 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
     <input type="hidden" name="accion" value="<%= editing ? "actualizar" : "crear" %>">
     <% if (editing) { %><input type="hidden" name="id_odontologo" value="<%= edit.idOdontologo() %>"><% } %>
 
+    <label>Estado
+      <% String selectedStatus = editing ? edit.estado() : "ACTIVO"; %>
+      <select name="estado" required>
+        <option value="ACTIVO" <%= "ACTIVO".equals(selectedStatus) ? "selected" : "" %>>ACTIVO</option>
+        <option value="INACTIVO" <%= "INACTIVO".equals(selectedStatus) ? "selected" : "" %>>INACTIVO</option>
+      </select>
+      <small>Al inactivar se deshabilita el acceso activo y los horarios. Para habilitar el acceso tras reactivar, utiliza Usuarios.</small>
+    </label>
+    <% if (!editing) { %><%@ include file="subscription-capacity.jspf" %><% } %>
     <label>Nombres
       <input name="nombres" maxlength="100" required value="<%= Html.escape(editing ? edit.nombres() : "") %>">
     </label>
@@ -93,14 +102,6 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
     </label>
     <label>Fecha de ingreso
       <input type="date" name="fecha_ingreso" required max="<%= LocalDate.now() %>" value="<%= editing && edit.fechaIngreso() != null ? edit.fechaIngreso() : LocalDate.now() %>">
-    </label>
-    <label>Estado
-      <% String selectedStatus = editing ? edit.estado() : "ACTIVO"; %>
-      <select name="estado" required>
-        <option value="ACTIVO" <%= "ACTIVO".equals(selectedStatus) ? "selected" : "" %>>ACTIVO</option>
-        <option value="INACTIVO" <%= "INACTIVO".equals(selectedStatus) ? "selected" : "" %>>INACTIVO</option>
-      </select>
-      <small>Al inactivar se deshabilita el acceso activo y los horarios. Para habilitar el acceso tras reactivar, utiliza Usuarios.</small>
     </label>
     <% if (!editing) { %>
       <div class="span-2 read-only"><strong>Activación de cuenta</strong><p>El usuario recibirá un enlace para establecer su contraseña.</p></div>
@@ -224,6 +225,6 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
 </section>
 
 <script src="<%= Html.escape(base) %>/js/odontologos-dialog.js?v=20261127-issue37-84" defer></script>
-<script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261202-2" defer></script>
+<script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261203-7.1" defer></script>
 <script src="<%= Html.escape(base) %>/js/account-create-ui.js?v=20261202-43" defer></script>
 <%@ include file="layout-bottom.jspf" %>

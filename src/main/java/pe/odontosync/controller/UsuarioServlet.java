@@ -52,6 +52,8 @@ public final class UsuarioServlet extends HttpServlet {
             req.setAttribute("active", "usuarios");
             req.setAttribute("usuarios", service.list(current.clinicId()));
             AccountCreationView.prepare(req, "usuarios");
+            req.setAttribute("creationCapacity", pe.odontosync.dao.SubscriptionDAO.creationCapacity(current.clinicId(),
+                (pe.odontosync.security.SubscriptionPolicy.Status)req.getAttribute("subscriptionStatus")));
 
             String edit = req.getParameter("editar");
             if (edit != null && !edit.isBlank()) {

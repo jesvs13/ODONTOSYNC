@@ -50,7 +50,7 @@ if (dashboard != null) {
   </div>
   <div class="analytics-export-area">
     <span class="analytics-clinic-chip"><%= Html.escape(user.clinicName()) %></span>
-    <% if ((dashboard != null || request.getAttribute("satisfaction") != null) && dashboardError == null) {
+    <% if ((dashboard != null || request.getAttribute("satisfaction") != null) && dashboardError == null && (subscription.has(4)||!subscription.writable())) {
       String exportQuery = base + "/modulo/dashboard?section=" + section;
       if (!"inventario".equals(section)) exportQuery += "&period=custom&from=" + from + "&to=" + to;
       if (showDentistFilter && dentistUserId != null) exportQuery += "&odontologo=" + dentistUserId;
@@ -71,11 +71,15 @@ if (dashboard != null) {
      href="<%= Html.escape(base) %>/modulo/dashboard?section=citas">Citas y atención</a>
   <a class="<%= "pacientes".equals(section) ? "active" : "" %>"
      href="<%= Html.escape(base) %>/modulo/dashboard?section=pacientes">Pacientes</a>
+  <% if(subscription.canRead(8)){ %>
   <a class="<%= "finanzas".equals(section) ? "active" : "" %>"
      href="<%= Html.escape(base) %>/modulo/dashboard?section=finanzas">Finanzas</a>
+  <% } if(subscription.canRead(1)){ %>
   <a class="<%= "inventario".equals(section) ? "active" : "" %>"
      href="<%= Html.escape(base) %>/modulo/dashboard?section=inventario">Inventario</a>
+  <% } if(subscription.canRead(16)){ %>
   <a class="<%= "satisfaccion".equals(section) ? "active" : "" %>" href="<%= Html.escape(base) %>/modulo/dashboard?section=satisfaccion">Satisfacción</a>
+  <% } %>
 </nav>
 
 <% if (!"inventario".equals(section)) { %>
@@ -184,16 +188,19 @@ if (dashboard != null) {
     <strong>Pacientes</strong>
     <small>Evolución de nuevos registros</small>
   </a>
+  <% if(subscription.canRead(8)){ %>
   <a href="<%= Html.escape(base) %>/modulo/dashboard?section=finanzas">
     <span>Gestión económica</span>
     <strong>Finanzas</strong>
     <small>Ingresos y métodos de pago</small>
   </a>
+  <% } if(subscription.canRead(1)){ %>
   <a href="<%= Html.escape(base) %>/modulo/dashboard?section=inventario">
     <span>Abastecimiento</span>
     <strong>Inventario</strong>
     <small>Stock normal, bajo y agotado</small>
   </a>
+  <% } %>
 </section>
 <% } %>
 

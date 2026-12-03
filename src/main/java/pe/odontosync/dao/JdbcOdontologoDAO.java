@@ -195,6 +195,7 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
         try {
             JdbcEspecialidadDAO.lockCatalog(cn, clinicId);
             cn.setAutoCommit(false);
+            SubscriptionDAO.enforce(cn,clinicId,0,"ODONTOLOGO","ACTIVO".equals(estado));
             long roleId = dentistRoleId(cn);
             long userId;
             try (PreparedStatement ps = cn.prepareStatement("""
@@ -261,7 +262,9 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
         try {
             JdbcEspecialidadDAO.lockCatalog(cn, clinicId);
             cn.setAutoCommit(false);
+            SubscriptionDAO.lockForChange(cn,clinicId);
             long userId = userIdForDentist(cn, clinicId, dentistId);
+            SubscriptionDAO.enforce(cn,clinicId,userId,"ODONTOLOGO","ACTIVO".equals(estado));
             if (passwordHashOrNull != null) {
                 throw new IllegalArgumentException("Gestiona la contraseña desde Usuarios.");
             }
@@ -311,7 +314,9 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
         Connection cn = DatabaseConnection.getConnection();
         try {
             cn.setAutoCommit(false);
+            SubscriptionDAO.lockForChange(cn,clinicId);
             long userId = userIdForDentist(cn, clinicId, dentistId);
+            SubscriptionDAO.enforce(cn,clinicId,userId,"ODONTOLOGO","ACTIVO".equals(estado));
             try (PreparedStatement ps = cn.prepareStatement(
                 "UPDATE odontologos SET estado=? WHERE id_clinica=? AND id_odontologo=?")) {
                 ps.setString(1, estado);

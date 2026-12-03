@@ -171,6 +171,30 @@ if (users != null) {
     <input type="hidden" name="accion" value="<%= editing ? "actualizar" : "crear" %>">
     <% if (editing) { %><input type="hidden" name="id_usuario" value="<%= edit.id() %>"><% } %>
 
+    <label>Rol
+      <select name="rol" required data-user-role>
+        <% for (Role r : (professional ? List.of(edit.role()) : List.of(Role.ADMINISTRADOR, Role.RECEPCIONISTA))) {
+             boolean selected = editing ? edit.role() == r : r == Role.RECEPCIONISTA; %>
+          <option value="<%= r.name() %>" <%= selected ? "selected" : "" %>>
+            <%= Html.escape(r.label()) %>
+          </option>
+        <% } %>
+      </select>
+    </label>
+
+    <label>Estado
+      <select name="estado" required>
+        <% String selectedStatus = editing ? edit.estado() : "ACTIVO"; %>
+        <% for (String st : List.of("ACTIVO","INACTIVO","BLOQUEADO")) { %>
+          <option value="<%= st %>" <%= st.equals(selectedStatus) ? "selected" : "" %>><%= st %></option>
+        <% } %>
+      </select>
+      <% if (editing && edit.id() == user.id()) { %>
+        <small>Tu propia cuenta debe conservar el rol Administrador y estado ACTIVO.</small>
+      <% } %>
+    </label>
+
+    <% if (!editing) { %><%@ include file="subscription-capacity.jspf" %><% } %>
     <label>Nombres
       <input name="nombres" maxlength="100" required <%= professional ? "readonly" : "" %>
              value="<%= Html.escape(editing ? edit.nombres() : "") %>">
@@ -214,29 +238,6 @@ if (users != null) {
       <input name="telefono" maxlength="20" <%= professional ? "readonly" : "" %>
              value="<%= Html.escape(editing && edit.telefono() != null ? edit.telefono() : "") %>"
              placeholder="Opcional">
-    </label>
-
-    <label>Rol
-      <select name="rol" required data-user-role>
-        <% for (Role r : (professional ? List.of(edit.role()) : List.of(Role.ADMINISTRADOR, Role.RECEPCIONISTA))) {
-             boolean selected = editing ? edit.role() == r : r == Role.RECEPCIONISTA; %>
-          <option value="<%= r.name() %>" <%= selected ? "selected" : "" %>>
-            <%= Html.escape(r.label()) %>
-          </option>
-        <% } %>
-      </select>
-    </label>
-
-    <label>Estado
-      <select name="estado" required>
-        <% String selectedStatus = editing ? edit.estado() : "ACTIVO"; %>
-        <% for (String st : List.of("ACTIVO","INACTIVO","BLOQUEADO")) { %>
-          <option value="<%= st %>" <%= st.equals(selectedStatus) ? "selected" : "" %>><%= st %></option>
-        <% } %>
-      </select>
-      <% if (editing && edit.id() == user.id()) { %>
-        <small>Tu propia cuenta debe conservar el rol Administrador y estado ACTIVO.</small>
-      <% } %>
     </label>
 
     <% if (professional) { %>
@@ -310,6 +311,6 @@ if (users != null) {
 
 
 <script src="<%= Html.escape(base) %>/js/usuarios-ui.js?v=20261202-activation" defer></script>
-<script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261202-2" defer></script>
+<script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261203-7.1" defer></script>
 <script src="<%= Html.escape(base) %>/js/account-create-ui.js?v=20261202-43" defer></script>
 <%@ include file="layout-bottom.jspf" %>

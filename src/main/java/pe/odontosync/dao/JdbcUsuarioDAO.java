@@ -259,6 +259,7 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
         Connection cn = DatabaseConnection.getConnection();
         try {
             cn.setAutoCommit(false);
+            SubscriptionDAO.enforce(cn,clinicId,0,role.name(),"ACTIVO".equals(estado));
             long roleId = roleId(cn, role);
             long userId;
             String sql = """
@@ -305,6 +306,7 @@ public final class JdbcUsuarioDAO implements UsuarioDAO, UsuarioCrudDAO {
         Connection cn = DatabaseConnection.getConnection();
         try {
             cn.setAutoCommit(false);
+            SubscriptionDAO.enforce(cn,clinicId,userId,role.name(),"ACTIVO".equals(estado));
             if (role == Role.ODONTOLOGO) {
                 updateDentistAccess(cn, clinicId, userId, estado, passwordHashOrNull);
                 updateContact(cn,clinicId,userId,contact);

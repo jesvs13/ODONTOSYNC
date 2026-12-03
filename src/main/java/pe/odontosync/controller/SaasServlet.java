@@ -62,7 +62,7 @@ public final class SaasServlet extends HttpServlet {
                     session.setAttribute(delivery.sent()?"saasFlash":"saasError",delivery.message());
                     res.sendRedirect(req.getContextPath()+"/modulo/saas?section=clientes");return;
                 }
-                case "plan" -> {long plan=Long.parseLong(value(req,"plan"));if(plan<0)throw new IllegalArgumentException("Plan no válido.");id=service.plan(u,plan,value(req,"name"),value(req,"price"),Integer.parseInt(value(req,"limit")),value(req,"description"),"1".equals(value(req,"active")));entity="plan";section="planes";}
+                case "plan" -> {long plan=Long.parseLong(value(req,"plan"));if(plan<0)throw new IllegalArgumentException("Plan no válido.");id=service.plan(u,plan,value(req,"name"),value(req,"price"),Integer.parseInt(value(req,"limit")),value(req,"description"),"1".equals(value(req,"active")),Integer.parseInt(value(req,"admins")),Integer.parseInt(value(req,"receptionists")),features(req));entity="plan";section="planes";}
                 case "subscribe" -> {id=service.subscribe(u,id(req,"clinic"),id(req,"plan"),"renew".equals(value(req,"contractType")));entity="suscripcion";section="suscripciones";}
                 case "cancel" -> {if(!"1".equals(value(req,"confirm")))throw new IllegalArgumentException("Confirma la cancelación.");id=service.cancel(u,id(req,"clinic"));entity="cliente";section="suscripciones";}
                 case "pay" -> {id=service.pay(u,id(req,"term"),LocalDate.parse(value(req,"date")),value(req,"amount"),value(req,"method"),value(req,"reference"));entity="pago";section="pagos";}
@@ -75,4 +75,5 @@ public final class SaasServlet extends HttpServlet {
     }
     private String value(HttpServletRequest req,String name){String s=req.getParameter(name);return s==null?"":s;}
     private long id(HttpServletRequest req,String name){long id=Long.parseLong(value(req,name));if(id<=0)throw new IllegalArgumentException("Identificador no válido.");return id;}
+    private static int features(HttpServletRequest req){int mask=0;for(int f:new int[]{1,2,4,8,16})if("1".equals(req.getParameter("feature"+f)))mask|=f;return mask;}
 }

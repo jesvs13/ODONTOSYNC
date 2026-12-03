@@ -54,13 +54,13 @@ public final class JdbcSaasDAO {
                 FROM clinicas c LEFT JOIN saas_clientes s ON s.id_clinica=c.id_clinica
                 WHERE NOT EXISTS(SELECT 1 FROM saas_organizacion b WHERE b.id_clinica=c.id_clinica) ORDER BY c.nombre,c.id_clinica
                 """,rs->new Clinic(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5),date(rs,6),rs.getBoolean(5)?rs.getLong(7):0,rs.getBoolean(5)?rs.getLong(8):0));
-            List<Plan> plans=query(cn,"SELECT id,nombre,precio,limite_odontologos,descripcion,activo FROM saas_planes ORDER BY precio,id",rs->new Plan(rs.getLong(1),rs.getString(2),rs.getBigDecimal(3),rs.getInt(4),rs.getString(5),rs.getBoolean(6)));
+            List<Plan> plans=query(cn,"SELECT id,nombre,precio,limite_odontologos,descripcion,activo,limite_administradores,limite_recepcionistas,prestaciones FROM saas_planes ORDER BY precio,id",rs->new Plan(rs.getLong(1),rs.getString(2),rs.getBigDecimal(3),rs.getInt(4),rs.getString(5),rs.getBoolean(6),rs.getInt(7),rs.getInt(8),rs.getInt(9)));
             List<Term> terms=query(cn,"""
                 SELECT s.id,s.id_clinica,c.nombre,s.id_plan,p.nombre,s.precio,s.inicio,s.fin,s.cancelada,
-                COALESCE((SELECT SUM(b.monto) FROM saas_pagos b WHERE b.id_suscripcion=s.id),0)
+                COALESCE((SELECT SUM(b.monto) FROM saas_pagos b WHERE b.id_suscripcion=s.id),0),s.limite_administradores,s.limite_recepcionistas,s.limite_odontologos,s.prestaciones
                 FROM saas_suscripciones s JOIN clinicas c ON c.id_clinica=s.id_clinica JOIN saas_planes p ON p.id=s.id_plan
                 ORDER BY s.inicio DESC,s.id DESC
-                """,rs->new Term(rs.getLong(1),rs.getLong(2),rs.getString(3),rs.getLong(4),rs.getString(5),rs.getBigDecimal(6),date(rs,7),date(rs,8),date(rs,9),rs.getBigDecimal(10)));
+                """,rs->new Term(rs.getLong(1),rs.getLong(2),rs.getString(3),rs.getLong(4),rs.getString(5),rs.getBigDecimal(6),date(rs,7),date(rs,8),date(rs,9),rs.getBigDecimal(10),rs.getInt(11),rs.getInt(12),rs.getInt(13),rs.getInt(14)));
             List<Payment> payments=query(cn,"""
                 SELECT b.id,b.id_suscripcion,c.nombre,b.fecha,b.monto,b.metodo,b.referencia FROM saas_pagos b
                 JOIN saas_suscripciones s ON s.id=b.id_suscripcion JOIN clinicas c ON c.id_clinica=s.id_clinica
@@ -83,22 +83,25 @@ public final class JdbcSaasDAO {
         if(change(cn,"INSERT INTO usuarios(id_clinica,id_rol,nombres,apellidos,correo,password_hash,correo_contacto,dni,estado,debe_cambiar_password) SELECT ?,id_rol,?,?,?,?,?,?,'ACTIVO',1 FROM roles WHERE nombre='ADMINISTRADOR'",clinic,first,last,alias,hash,adminEmail,dni)!=1)throw new SQLException("No se creó la cuenta clínica.");
         change(cn,"INSERT INTO saas_clientes(id_clinica,incorporada) VALUES(?,?)",clinic,today);return clinic;
     });}
-    public long plan(User actor,long id,String name,BigDecimal price,int limit,String description,boolean active)throws SQLException{return transaction(actor,false,cn->{
-        if(id==0)return insert(cn,"INSERT INTO saas_planes(nombre,precio,limite_odontologos,descripcion,activo) VALUES(?,?,?,?,?)",name,price,limit,description,active);
-        if(change(cn,"UPDATE saas_planes SET precio=?,limite_odontologos=?,descripcion=?,activo=? WHERE id=?",price,limit,description,active,id)!=1)throw new IllegalArgumentException("Plan no encontrado.");return id;
+    public long plan(User actor,long id,String name,BigDecimal price,int limit,String description,boolean active,int admins,int receptionists,int features)throws SQLException{return transaction(actor,false,cn->{
+        if(id==0)return insert(cn,"INSERT INTO saas_planes(nombre,precio,limite_odontologos,descripcion,activo,limite_administradores,limite_recepcionistas,prestaciones) VALUES(?,?,?,?,?,?,?,?)",name,price,limit,description,active,admins,receptionists,features);
+        if(change(cn,"UPDATE saas_planes SET precio=?,limite_odontologos=?,descripcion=?,activo=?,limite_administradores=?,limite_recepcionistas=?,prestaciones=? WHERE id=?",price,limit,description,active,admins,receptionists,features,id)!=1)throw new IllegalArgumentException("Plan no encontrado.");return id;
     });}
     private void lockCustomer(Connection cn,long clinic)throws SQLException{if(query(cn,"SELECT id_clinica FROM saas_clientes WHERE id_clinica=? FOR UPDATE",rs->rs.getLong(1),clinic).isEmpty())throw new IllegalArgumentException("Vincula primero la clínica como cliente.");}
     public long subscribe(User actor,long clinic,long plan,boolean renewal,LocalDate today)throws SQLException{return transaction(actor,false,cn->{
         lockCustomer(cn,clinic);
-        List<BigDecimal> prices=query(cn,"SELECT precio FROM saas_planes WHERE id=? AND activo=1 FOR UPDATE",rs->rs.getBigDecimal(1),plan);
+        List<Plan> prices=query(cn,"SELECT precio,limite_odontologos,limite_administradores,limite_recepcionistas,prestaciones FROM saas_planes WHERE id=? AND activo=1 FOR UPDATE",rs->new Plan(plan,"",rs.getBigDecimal(1),rs.getInt(2),"",true,rs.getInt(3),rs.getInt(4),rs.getInt(5)),plan);
         if(prices.isEmpty())throw new IllegalArgumentException("El plan no está disponible.");
         // A single queued renewal is allowed; all changes serialize on the customer row.
         List<LocalDate> ends=query(cn,"SELECT fin FROM saas_suscripciones WHERE id_clinica=? AND cancelada IS NULL AND inicio>?",rs->date(rs,1),clinic,today);
         if(!ends.isEmpty())throw new IllegalArgumentException("Ya existe una renovación programada.");
         Optional<LocalDate> activeEnd=query(cn,"SELECT fin FROM saas_suscripciones WHERE id_clinica=? AND cancelada IS NULL AND inicio<=? AND fin>? ORDER BY fin DESC LIMIT 1",rs->date(rs,1),clinic,today,today).stream().findFirst();
-        if(activeEnd.isPresent()!=renewal)throw new IllegalArgumentException(renewal?"No hay contrato vigente para renovar.":"Ya existe un contrato vigente. Selecciona renovación.");
+        if(activeEnd.isPresent()&&!renewal)throw new IllegalArgumentException("Ya existe un contrato vigente. Selecciona renovación.");
+        if(renewal&&activeEnd.isEmpty()&&query(cn,"SELECT id FROM saas_suscripciones WHERE id_clinica=? AND inicio<=? LIMIT 1",rs->rs.getLong(1),clinic,today).isEmpty())throw new IllegalArgumentException("No hay contrato previo. Selecciona contratación.");
+        Plan selected=prices.get(0);
+        if(SubscriptionDAO.used(cn,clinic,"ADMINISTRADOR")>selected.admins()||SubscriptionDAO.used(cn,clinic,"RECEPCIONISTA")>selected.receptionists()||SubscriptionDAO.used(cn,clinic,"ODONTOLOGO")>selected.limit())throw new IllegalArgumentException("La clínica supera los cupos del plan. Ajusta las cuentas activas antes de contratar o renovar.");
         LocalDate start=activeEnd.orElse(today);
-        return insert(cn,"INSERT INTO saas_suscripciones(id_clinica,id_plan,precio,inicio,fin,creada_por) VALUES(?,?,?,?,?,?)",clinic,plan,prices.get(0),start,start.plusMonths(1),actor.id());
+        return insert(cn,"INSERT INTO saas_suscripciones(id_clinica,id_plan,precio,inicio,fin,creada_por,limite_administradores,limite_recepcionistas,limite_odontologos,prestaciones) VALUES(?,?,?,?,?,?,?,?,?,?)",clinic,plan,selected.price(),start,start.plusMonths(1),actor.id(),selected.admins(),selected.receptionists(),selected.limit(),selected.features());
     });}
     public long cancel(User actor,long clinic,LocalDate today)throws SQLException{return transaction(actor,false,cn->{
         lockCustomer(cn,clinic);if(change(cn,"UPDATE saas_suscripciones SET cancelada=? WHERE id_clinica=? AND cancelada IS NULL AND fin>?",today,clinic,today)==0)throw new IllegalArgumentException("No hay una suscripción vigente o programada.");return clinic;

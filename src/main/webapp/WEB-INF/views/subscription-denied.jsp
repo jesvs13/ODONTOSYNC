@@ -1,0 +1,3 @@
+<%@ include file="layout-top.jspf" %>
+<section class="subscription-page"><article class="subscription-card"><span class="subscription-chip chip-read">Acceso restringido</span><h1>Esta operación no está disponible</h1><p>La función no está incluida en el contrato actual o la suscripción está en modo consulta. Los datos existentes se conservan.</p><p><a class="subscription-action" href="<%=Html.escape(base)%>/panel">Volver al inicio</a> <% if(user.role()==pe.odontosync.Role.ADMINISTRADOR){%><a class="subscription-action" href="<%=Html.escape(base)%>/modulo/suscripcion">Ver mi suscripción</a><%}%></p></article></section>
+<%@ include file="layout-bottom.jspf" %>

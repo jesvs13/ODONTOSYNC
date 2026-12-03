@@ -31,11 +31,18 @@ public final class AccessFilter implements Filter {
     }
 
     private final CredentialCheck credentials;
+    @FunctionalInterface public interface SubscriptionCheck { SubscriptionPolicy.Status load(long clinic) throws SQLException; }
+    private final SubscriptionCheck subscriptions;
 
-    public AccessFilter() { this(new JdbcUsuarioDAO()::isCredentialCurrent); }
+    public AccessFilter() { this(new JdbcUsuarioDAO()::isCredentialCurrent, pe.odontosync.dao.SubscriptionDAO::load); }
 
     public AccessFilter(CredentialCheck credentials) {
+        this(credentials, clinic -> SubscriptionPolicy.LEGACY);
+    }
+
+    public AccessFilter(CredentialCheck credentials, SubscriptionCheck subscriptions) {
         this.credentials = Objects.requireNonNull(credentials);
+        this.subscriptions = Objects.requireNonNull(subscriptions);
     }
 
     private static final Set<String> PRIVATE_EXACT = ImmutableSet.of(
@@ -148,6 +155,26 @@ public final class AccessFilter implements Filter {
         }
         if (SaasAccess.businessRoute(path) && (current == null || current.role() != Role.SUPERADMIN)) {
             AuditLog.accessDenied(current, path); res.sendError(403); return;
+        }
+        if (privateRoute && current != null && current.role()!=Role.SUPERADMIN && !"/logout".equals(path) && !"/cambiar-password".equals(path)) {
+            try {
+                var subscription = subscriptions.load(current.clinicId());
+                req.setAttribute("subscriptionStatus", subscription);
+                String section = "/modulo/dashboard".equals(path) ? req.getParameter("section") : null;
+                String export = "/modulo/dashboard".equals(path) ? req.getParameter("export") : null;
+                if (!SubscriptionPolicy.allowed(subscription,path,req.getMethod(),section,export)) {
+                    AuditLog.accessDenied(current,path);
+                    if ("GET".equals(req.getMethod())) {
+                        req.setAttribute("user",current); req.setAttribute("active","suscripcion");
+                        req.setAttribute("subscriptionDenied",true); res.setStatus(403);
+                        req.getRequestDispatcher("/WEB-INF/views/subscription-denied.jsp").forward(req,res);
+                    } else res.sendError(403,"Esta operación no está incluida o la suscripción no permite cambios.");
+                    return;
+                }
+            } catch (SQLException ex) {
+                AppLog.error("No se pudo verificar la suscripción",ex);
+                res.sendError(503,"No se pudo verificar la suscripción."); return;
+            }
         }
         chain.doFilter(req, res);
         // Telemetry runs only after existing session checks and authorized controllers.

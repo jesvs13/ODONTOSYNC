@@ -35,6 +35,7 @@ public final class Html {
             case "usuarios" -> "Usuarios";
             case "clinica" -> "Datos clínica";
             case "cuenta" -> "Mi cuenta";
+            case "suscripcion" -> "Mi suscripción";
             default -> "Módulo";
         };
     }

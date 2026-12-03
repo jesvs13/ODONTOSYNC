@@ -10,7 +10,7 @@ class PublicPlansServletTest {
     }
     @Test void publicFieldsAndDecimal() {
         var p=new PublicPlansServlet.Plan(2,"Profesional",new BigDecimal("119.90"),5,"Clínicas");
-        assertEquals("{\"version\":1,\"currency\":\"PEN\",\"plans\":[{\"id\":2,\"name\":\"Profesional\",\"price\":119.90,\"dentistLimit\":5,\"description\":\"Clínicas\"}]}",PublicPlansServlet.json(List.of(p)));
+        assertEquals("{\"version\":1,\"currency\":\"PEN\",\"plans\":[{\"id\":2,\"name\":\"Profesional\",\"price\":119.90,\"dentistLimit\":5,\"adminLimit\":1,\"receptionistLimit\":1,\"features\":31,\"description\":\"Clínicas\"}]}",PublicPlansServlet.json(List.of(p)));
     }
     @Test void escapesUntrustedDescription() {
         assertEquals("\"\\u003cscript\\u003e\\\"\\\\\\u000a\"",PublicPlansServlet.quote("<script>\"\\\n"));

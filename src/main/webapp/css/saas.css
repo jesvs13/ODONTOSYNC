@@ -31,3 +31,10 @@
 @media(max-width:600px){.heart-workspace{padding:12px;gap:14px}.heart-tabs{gap:3px}.business-shell .heart-tabs button{padding:10px 2px}.heart-tabs button strong{font-size:20px}.heart-tabs button span{font-size:10px}.heart-panel .business-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.heart-panel .business-chart{height:230px}}
 @media(max-width:360px){.heart-panel .business-metrics{grid-template-columns:1fr}.heart-tabs button span{font-size:9px}}
 .heart-panel .business-chart canvas{height:100%!important}
+
+/* Fase 7: cuotas y prestaciones agrupadas, sin alterar el layout HEART. */
+.plan-quota-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;grid-column:1/-1;min-width:0}
+.plan-quota-grid label{min-width:0}.plan-quota-grid input{width:100%;box-sizing:border-box}
+.plan-feature-list{grid-column:1/-1;min-width:0;margin:0;padding:12px;border:1px solid #dce7eb;border-radius:10px;display:grid;gap:9px}
+.plan-feature-list legend{font-weight:650;padding:0 5px;color:#174453}.plan-feature-list .check{font-size:.88rem;align-items:center}
+.plan-hint{grid-column:1/-1;color:#536b79;line-height:1.4}

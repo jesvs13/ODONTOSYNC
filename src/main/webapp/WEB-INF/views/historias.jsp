@@ -584,7 +584,7 @@ if (historyTab == null) historyTab = "resumen";
 <section class="patient-section clinical-tab-card">
   <div class="section-title">
     <div><span>IMÁGENES CLÍNICAS</span><h3>Radiografías registradas</h3></div>
-    <button class="btn primary" type="button" data-open-clinical-dialog="radiograph">+ Registrar radiografía</button>
+    <% if(subscription.has(2)&&subscription.writable()){ %><button class="btn primary" type="button" data-open-clinical-dialog="radiograph">+ Registrar radiografía</button><% } else { %><small>Consulta de archivos registrados.</small><% } %>
   </div>
   <div class="rx-list">
     <% for (PlacaDetalle rx : patientRadiographs) {
@@ -611,7 +611,7 @@ if (historyTab == null) historyTab = "resumen";
             data-rx-mime="<%= Html.escape(rx.tipoMime()) %>"
             data-rx-url="<%= Html.escape(rxUrl) %>">Ver radiografía</button>
           <a class="btn tiny secondary" href="<%= Html.escape(rxUrl) %>">Descargar</a>
-          <% if (rx.idUsuario() == user.id()) { %>
+          <% if (rx.idUsuario() == user.id() && subscription.has(2) && subscription.writable()) { %>
           <button class="btn tiny danger-btn" type="button" data-rx-annul="<%= rx.idPlaca() %>">Anular</button>
           <% } %>
         </div>

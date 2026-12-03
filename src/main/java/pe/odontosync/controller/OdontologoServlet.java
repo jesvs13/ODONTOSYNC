@@ -93,6 +93,8 @@ public final class OdontologoServlet extends HttpServlet {
             }
             loadFlashMessages(req);
             if (service.canManage(current.role())) AccountCreationView.prepare(req, MODULE_ODONTOLOGOS);
+            if (service.canManage(current.role())) req.setAttribute("creationCapacity", pe.odontosync.dao.SubscriptionDAO.creationCapacity(current.clinicId(),
+                (pe.odontosync.security.SubscriptionPolicy.Status)req.getAttribute("subscriptionStatus")));
 
             if (res.isCommitted()) return;
             res.setHeader("Content-Security-Policy", SecurityHeaders.values().get("Content-Security-Policy")

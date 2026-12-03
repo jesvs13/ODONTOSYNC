@@ -5,6 +5,9 @@ User user = (User) request.getAttribute("user");
 String active = (String) request.getAttribute("active");
 String base = request.getContextPath();
 String csrf = (String) session.getAttribute("csrf");
+pe.odontosync.security.SubscriptionPolicy.Status subscription = (pe.odontosync.security.SubscriptionPolicy.Status) request.getAttribute("subscriptionStatus");
+if(subscription==null) subscription=pe.odontosync.security.SubscriptionPolicy.LEGACY;
+boolean subDemo=pe.odontosync.demo.DemoConfig.enabled();
 %>
 <!doctype html>
 <html lang="es">
@@ -16,9 +19,10 @@ String csrf = (String) session.getAttribute("csrf");
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100f">
+  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/subscription.css?v=7.1">
   <script src="<%= Html.escape(base) %>/js/heart-ux.js?v=5" data-endpoint="<%= Html.escape(base) %>/modulo/ux-event" defer></script>
 </head>
-<body>
+<body class="<%= !subscription.writable() ? "subscription-readonly" : "" %>">
 <div class="app-shell">
   <aside class="sidebar">
     <a class="sidebar-brand" href="<%= Html.escape(base) %>/panel" aria-label="Ir al inicio de OdontoSync">
@@ -29,7 +33,8 @@ String csrf = (String) session.getAttribute("csrf");
     <nav aria-label="Menú principal">
       <a class="nav-link <%= active.equals("Inicio") ? "active" : "" %>" href="<%= Html.escape(base) %>/panel"><span class="dot"></span>Inicio</a>
       <% for (String module : user.role().modules()) {
-           if ("dashboard".equals(module) && user.role() == pe.odontosync.Role.ADMINISTRADOR) { %>
+           if ("inventario".equals(module) && !subscription.canRead(1)) continue;
+           if ("dashboard".equals(module) && user.role() == pe.odontosync.Role.ADMINISTRADOR && subscription.canRead(16)) { %>
         <a class="nav-link <%= active.equals("encuestas-pacientes") ? "active" : "" %>" href="<%= Html.escape(base) %>/modulo/encuestas-pacientes"><span class="dot"></span>Encuestas de pacientes</a>
       <% }
 
@@ -43,8 +48,11 @@ String csrf = (String) session.getAttribute("csrf");
       %>
         <a class="nav-link <%= active.equals(module) ? "active" : "" %>" href="<%= Html.escape(moduleHref) %>"><span class="dot"></span><%= Html.escape(Html.moduleLabel(module, user.role())) %></a>
       <% } %>
-      <% if (user.role() == pe.odontosync.Role.RECEPCIONISTA) { %>
+      <% if (user.role() == pe.odontosync.Role.RECEPCIONISTA && subscription.canRead(16)) { %>
         <a class="nav-link <%= active.equals("encuestas-pacientes") ? "active" : "" %>" href="<%= Html.escape(base) %>/modulo/encuestas-pacientes"><span class="dot"></span>Encuestas de pacientes</a>
+      <% } %>
+      <% if (!subDemo && user.role()==pe.odontosync.Role.ADMINISTRADOR) { %>
+        <a class="nav-link <%= active.equals("suscripcion") ? "active" : "" %>" href="<%= Html.escape(base) %>/modulo/suscripcion"><span class="dot"></span>Mi suscripción</a>
       <% } %>
     </nav>
     <div class="account">
@@ -68,4 +76,7 @@ String csrf = (String) session.getAttribute("csrf");
     </div>
   </aside>
   <div class="workspace">
-    <main class="content">
+    <main class="content<%= "suscripcion".equals(active) ? " subscription-content" : "" %>">
+      <% if (!subDemo && subscription.state()!=pe.odontosync.security.SubscriptionPolicy.State.LEGACY && subscription.state()!=pe.odontosync.security.SubscriptionPolicy.State.ACTIVE) { %>
+        <div class="subscription-notice <%= subscription.writable()?"notice-warn":"notice-read" %>" role="status"><strong><%=Html.escape(subscription.label())%></strong><span><%=subscription.writable()?"Coordina la renovación para mantener el servicio.":"Modo consulta: no se permiten cambios. Los registros se conservan."%></span><% if(user.role()==pe.odontosync.Role.ADMINISTRADOR){%><a href="<%=Html.escape(base)%>/modulo/suscripcion">Ver suscripción</a><%}%></div>
+      <% } %>

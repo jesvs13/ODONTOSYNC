@@ -16,7 +16,9 @@ import pe.odontosync.security.AppLog;
 /** Public commercial catalog. No session, credentials, customer or clinical data. */
 @WebServlet("/api/public/planes")
 public final class PublicPlansServlet extends HttpServlet {
-    record Plan(long id, String name, BigDecimal price, int dentistLimit, String description) {}
+    record Plan(long id, String name, BigDecimal price, int dentistLimit, String description,int adminLimit,int receptionistLimit,int features) {
+        Plan(long id,String name,BigDecimal price,int dentistLimit,String description){this(id,name,price,dentistLimit,description,1,1,31);}
+    }
 
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         res.setContentType("application/json");
@@ -37,14 +39,14 @@ public final class PublicPlansServlet extends HttpServlet {
         try (var cn = DatabaseConnection.getConnection()) {
             cn.setReadOnly(true);
             try (var ps = cn.prepareStatement("""
-                    SELECT id,nombre,precio,limite_odontologos,descripcion
+                    SELECT id,nombre,precio,limite_odontologos,descripcion,limite_administradores,limite_recepcionistas,prestaciones
                     FROM saas_planes WHERE activo=1 ORDER BY precio,id
                     """)) {
                 ps.setQueryTimeout(5);
                 try (var rs = ps.executeQuery()) {
                     List<Plan> plans = new ArrayList<>();
                     while (rs.next()) plans.add(new Plan(rs.getLong(1),rs.getString(2),
-                        rs.getBigDecimal(3),rs.getInt(4),rs.getString(5)));
+                        rs.getBigDecimal(3),rs.getInt(4),rs.getString(5),rs.getInt(6),rs.getInt(7),rs.getInt(8)));
                     return plans;
                 }
             }
@@ -59,6 +61,9 @@ public final class PublicPlansServlet extends HttpServlet {
                 .append(",\"name\":").append(quote(p.name()))
                 .append(",\"price\":").append(p.price().toPlainString())
                 .append(",\"dentistLimit\":").append(p.dentistLimit())
+                .append(",\"adminLimit\":").append(p.adminLimit())
+                .append(",\"receptionistLimit\":").append(p.receptionistLimit())
+                .append(",\"features\":").append(p.features())
                 .append(",\"description\":").append(quote(p.description())).append('}');
         }
         return out.append("]}").toString();

@@ -9,6 +9,35 @@
     const email = userForm.querySelector('[data-institutional-email]');
     const status = userForm.querySelector('[data-email-status]');
     const submit = userForm.querySelector('button[type="submit"]');
+    const quota = userForm.querySelector('[data-creation-capacity]');
+    let blocked = false;
+    function syncButton() {
+      if (!userForm.inert) submit.disabled = blocked || !email.value;
+    }
+    function refreshQuota() {
+      if (!quota) return;
+      const key = quota.dataset.dentistForm === 'true' ? 'dentist' :
+        userForm.elements.rol.value === 'ADMINISTRADOR' ? 'admin' : 'reception';
+      const labels = {admin:'administradores', reception:'recepcionistas', dentist:'odontólogos'};
+      const used = Number(quota.dataset[key+'Used']);
+      const limit = Number(quota.dataset[key+'Limit']);
+      const full = used >= limit;
+      blocked = full && userForm.elements.estado.value === 'ACTIVO';
+      quota.classList.toggle('quota-full', full);
+      quota.querySelector('[data-quota-title]').textContent = 'Cupos de '+labels[key];
+      quota.querySelector('[data-quota-count]').textContent = used+' de '+limit;
+      const progress = quota.querySelector('[data-quota-progress]');
+      progress.max = Math.max(1,limit);
+      progress.value = limit===0?1:Math.min(used,limit);
+      quota.querySelector('[data-quota-message]').textContent = blocked
+        ? 'Límite alcanzado para cuentas activas. Libera un cupo o solicita una ampliación.'
+        : full ? 'Sin cupos activos. Este registro no ocupará un cupo mientras la cuenta o ficha permanezca sin activar.'
+        : (limit-used)+' cupos disponibles. La disponibilidad se confirma al guardar.';
+      syncButton();
+    }
+    userForm.elements.rol?.addEventListener('change', refreshQuota);
+    userForm.elements.estado?.addEventListener('change', refreshQuota);
+    refreshQuota();
     let timer;
     let revision = 0;
     let request;
@@ -55,7 +84,7 @@
           }
           email.value = result;
           status.textContent = 'Usuario propuesto. Se confirmará al registrar la cuenta.';
-          submit.disabled = false;
+          syncButton();
         } catch (error) {
           if (current === revision && error.name !== 'AbortError') {
             status.textContent = 'No se pudo consultar el usuario. Intenta nuevamente.';
@@ -64,8 +93,8 @@
       }, 300);
     }
     [names, firstSurname, secondSurname].forEach(field => field.addEventListener('input', refreshEmail));
-    userForm.addEventListener('submit', event => { if (!email.value) event.preventDefault(); });
-    openButtons.forEach(button => button.addEventListener('click', refreshEmail));
+    userForm.addEventListener('submit', event => { if (!email.value || blocked) event.preventDefault(); });
+    openButtons.forEach(button => button.addEventListener('click', () => { refreshQuota(); refreshEmail(); }));
     refreshEmail();
   }
 
