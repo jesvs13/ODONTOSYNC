@@ -1,0 +1,16 @@
+**
+!pom.xml
+!src/
+!src/**
+!demo/
+!demo/cloud/
+!demo/cloud/start-demo.sh
+!Dockerfile.demo
+!Dockerfile.demo.dockerignore
+**/.env
+**/.env.*
+**/*.properties.local
+**/*.log
+**/*.war
+**/*.class
+**/.git

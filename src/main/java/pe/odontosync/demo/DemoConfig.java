@@ -16,6 +16,12 @@ public final class DemoConfig {
         return new Settings(url+"?connectTimeout=5000&socketTimeout=15000&characterEncoding=UTF-8&allowPublicKeyRetrieval=false",user,password);
     }
     public static String publicUrl() { return System.getenv("ODONTOSYNC_DEMO_PUBLIC_URL"); }
+    /** Keep the local default; the cloud image sets an explicit smaller limit. */
+    public static int slots(Map<String,String> env) {
+        String raw=env.getOrDefault("ODONTOSYNC_DEMO_SLOTS", "6");
+        if (!raw.matches("[1-6]")) throw new IllegalStateException("La demo admite de 1 a 6 espacios.");
+        return Integer.parseInt(raw);
+    }
     public static boolean slotName(String name) { return name!=null && name.matches("odemo_slot0[1-6]"); }
     public static boolean staticPath(String path) { return path.startsWith("/css/") || path.startsWith("/js/") || path.startsWith("/brand/") || path.startsWith("/webjars/"); }
     public static boolean blocked(String path, String method) {

@@ -19,7 +19,7 @@ public final class DemoRuntime implements ServletContextListener {
     private static final long IDLE=20*60_000L, LIFE=45*60_000L;
     private static final ThreadLocal<Slot> BOUND=new ThreadLocal<>();
     private static final List<Slot> SLOTS=new ArrayList<>();
-    static { for(int i=1;i<=6;i++) SLOTS.add(new Slot("odemo_slot0"+i)); }
+    static { if(DemoConfig.enabled()) for(int i=1;i<=DemoConfig.slots(System.getenv());i++) SLOTS.add(new Slot("odemo_slot0"+i)); }
     private static volatile DemoConfig.Settings settings;
     private static volatile Connection guard;
     private ScheduledExecutorService cleaner;

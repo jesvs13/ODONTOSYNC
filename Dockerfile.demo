@@ -1,0 +1,36 @@
+# Independent educational demo. Do not use for clinical production.
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /build
+COPY pom.xml ./
+COPY src/ ./src/
+RUN mvn -B -ntp clean package && test -s target/odontosync.war
+
+# Ubuntu Noble supplies MySQL 8.0, matching the existing local demo.
+FROM tomcat:10.1-jdk17-temurin-noble
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mysql-server-core-8.0 mysql-client-core-8.0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 10001 odemo \
+    && useradd -u 10001 -g 10001 -M -d /var/lib/odontosync-demo -s /usr/sbin/nologin odemo \
+    && mkdir -p /var/lib/odontosync-demo/radiografias \
+    && chown -R 10001:10001 "$CATALINA_HOME" /var/lib/odontosync-demo
+RUN sed -i '/<Engine name="Catalina" defaultHost="localhost">/a\      <Valve className="org.apache.catalina.valves.RemoteIpValve" protocolHeader="X-Forwarded-Proto" protocolHeaderHttpsValue="https" remoteIpHeader="X-Envoy-External-Address" />' "$CATALINA_HOME/conf/server.xml" \
+    && grep -Fq 'className="org.apache.catalina.valves.RemoteIpValve"' "$CATALINA_HOME/conf/server.xml" \
+    && sed -i 's/<Connector port="8080" protocol="HTTP\/1.1"/<Connector port="8080" protocol="HTTP\/1.1" maxThreads="12" minSpareThreads="2" maxConnections="48" acceptCount="16"/' "$CATALINA_HOME/conf/server.xml" \
+    && grep -Fq 'maxThreads="12"' "$CATALINA_HOME/conf/server.xml"
+COPY --from=build --chown=10001:10001 /build/target/odontosync.war /usr/local/tomcat/webapps/odontosync.war
+COPY demo/cloud/start-demo.sh /usr/local/bin/odontosync-demo
+# Normalize Windows line endings without changing repository-wide attributes.
+RUN sed -i 's/\r$//' /usr/local/bin/odontosync-demo && chmod 0755 /usr/local/bin/odontosync-demo
+ENV ODONTOSYNC_DEMO_MODE=true \
+    ODONTOSYNC_DEMO_SLOTS=3 \
+    ODONTOSYNC_REAL_EMAIL=false \
+    ODONTOSYNC_LEGACY_MAILPIT=false \
+    ODONTOSYNC_HEART_ENABLED=false \
+    ODONTOSYNC_MAIL_PROVIDER=smtp \
+    ODONTOSYNC_REQUIRE_HTTPS=true \
+    ODONTOSYNC_HTTPS_PORT=443 \
+    ODONTOSYNC_RADIOGRAFIAS_DIR=/var/lib/odontosync-demo/radiografias
+USER 10001:10001
+EXPOSE 8080
+CMD ["/usr/local/bin/odontosync-demo"]
