@@ -9,6 +9,10 @@ RUN mvn -B -ntp clean package && test -s target/odontosync.war
 FROM tomcat:10.1-jdk17-temurin
 RUN mkdir -p /var/lib/odontosync/radiografias \
     && chown -R 10001:10001 "$CATALINA_HOME" /var/lib/odontosync
+# Recognise HTTPS at the reverse proxy; use the ingress client address header.
+# Tomcat retains its default internal-proxy restrictions.
+RUN sed -i '/<Engine name="Catalina" defaultHost="localhost">/a\      <Valve className="org.apache.catalina.valves.RemoteIpValve" protocolHeader="X-Forwarded-Proto" protocolHeaderHttpsValue="https" remoteIpHeader="X-Envoy-External-Address" />' "$CATALINA_HOME/conf/server.xml" \
+    && grep -Fq 'className="org.apache.catalina.valves.RemoteIpValve"' "$CATALINA_HOME/conf/server.xml"
 COPY --from=build --chown=10001:10001 /build/target/odontosync.war /usr/local/tomcat/webapps/odontosync.war
 ENV ODONTOSYNC_RADIOGRAFIAS_DIR=/var/lib/odontosync/radiografias
 USER 10001:10001
