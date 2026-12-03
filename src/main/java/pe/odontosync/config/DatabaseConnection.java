@@ -27,6 +27,7 @@ public final class DatabaseConnection {
     private DatabaseConnection() { }
 
     public static Connection getConnection() throws SQLException {
+        if (pe.odontosync.demo.DemoConfig.enabled()) return pe.odontosync.demo.DemoRuntime.connection();
         if (PASSWORD == null || PASSWORD.isBlank()) {
             throw new SQLException("Configura ODONTOSYNC_DB_PASSWORD antes de iniciar OdontoSync.");
         }

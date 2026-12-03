@@ -17,7 +17,7 @@ public final class HeartTelemetry {
     private static final AtomicLong retryAfter = new AtomicLong();
     public static final ZoneId ZONE=ZoneId.of("America/Lima");
     public static final List<String> TASKS=List.of("paciente","cita","atencion","pago","usuario");
-    public static boolean enabled(){return !"false".equalsIgnoreCase(System.getenv("ODONTOSYNC_HEART_ENABLED"));}
+    public static boolean enabled(){return !pe.odontosync.demo.DemoConfig.enabled() && !"false".equalsIgnoreCase(System.getenv("ODONTOSYNC_HEART_ENABLED"));}
     public static boolean clinical(User u){return u!=null&&u.role()!=null&&u.role()!=Role.SUPERADMIN&&!u.mustChangePassword();}
     public static boolean allowed(User u,String task){
         if(!clinical(u)||task==null)return false;

@@ -20,6 +20,10 @@ public final class SmtpLoginOtpMailer implements LoginOtpMailer {
     @Override
     public void sendCode(User userAccount, String email, String code, Duration validity)
         throws LoginOtpDeliveryException {
+        if (pe.odontosync.demo.DemoConfig.enabled()) {
+            try { pe.odontosync.demo.DemoRuntime.recordMail("Código de seguridad simulado"); return; }
+            catch (java.sql.SQLException ex) { throw new LoginOtpDeliveryException("Demo no disponible",ex); }
+        }
         String host = required("ODONTOSYNC_SMTP_HOST");
         int port = intEnv("ODONTOSYNC_SMTP_PORT", 1025);
         boolean auth = booleanEnv("ODONTOSYNC_SMTP_AUTH", false);

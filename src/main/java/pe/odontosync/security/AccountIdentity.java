@@ -27,7 +27,7 @@ public final class AccountIdentity {
     }
     /** Solo se habilita tras validar la entrega real de correo en producción. */
     public static boolean realDelivery() {
-        return "true".equalsIgnoreCase(System.getenv("ODONTOSYNC_REAL_EMAIL"))
+        return !pe.odontosync.demo.DemoConfig.enabled() && "true".equalsIgnoreCase(System.getenv("ODONTOSYNC_REAL_EMAIL"))
             && !loopbackSmtp() && !localMailpit() && !System.getenv().getOrDefault("ODONTOSYNC_SMTP_HOST", "").isBlank();
     }
     public static boolean localMailpit() { return localMailpit(System.getenv()); }

@@ -23,13 +23,13 @@ public final class AccountInvitationService {
     public Delivery send(long clinicId, String username, boolean business) {
         if (!AccountIdentity.validUsername(username) || clinicId <= 0)
             return new Delivery(false, "", "Cuenta no disponible.");
-        if (!AccountIdentity.localMailpit() && !AccountIdentity.realDelivery())
+        if (!pe.odontosync.demo.DemoConfig.enabled() && !AccountIdentity.localMailpit() && !AccountIdentity.realDelivery())
             return new Delivery(false, "", "El servicio de correo no está habilitado.");
         if (AccountIdentity.realDelivery() && !"true".equalsIgnoreCase(System.getenv("ODONTOSYNC_SMTP_STARTTLS")))
             return new Delivery(false, "", "Configura una conexión SMTP segura antes de enviar enlaces reales.");
         String email = "";
         try {
-            String base = publicBase(System.getenv("ODONTOSYNC_PUBLIC_URL"));
+            String base = publicBase(pe.odontosync.demo.DemoConfig.enabled() ? pe.odontosync.demo.DemoConfig.publicUrl() : System.getenv("ODONTOSYNC_PUBLIC_URL"));
             String token = new SecurePasswordResetTokenGenerator().generate();
             Instant now = Instant.now();
             Optional<PasswordResetAccount> issued = dao.issue(clinicId, username, business,
@@ -38,7 +38,7 @@ public final class AccountInvitationService {
             PasswordResetAccount account = issued.get();
             email = account.email();
             mailer.sendActivationLink(account, username, base + "/restablecer-password?token=" + token);
-            return new Delivery(true, email, "Enlace de acceso enviado al servicio de correo.");
+            return new Delivery(true, email, pe.odontosync.demo.DemoConfig.enabled() ? "Correo simulado en la demo; no se ha enviado a un buzón real." : "Enlace de acceso enviado al servicio de correo.");
         } catch (SQLException | PasswordResetDeliveryException | IllegalArgumentException ex) {
             // No registrar el enlace, token, contraseña ni datos SMTP.
             return new Delivery(false, email, "No se pudo enviar el enlace. Revisa la configuración del correo e inténtalo nuevamente.");

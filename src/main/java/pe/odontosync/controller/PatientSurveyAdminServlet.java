@@ -30,7 +30,7 @@ public final class PatientSurveyAdminServlet extends HttpServlet {
         req.setAttribute("user",u);req.setAttribute("active","encuestas-pacientes");req.getRequestDispatcher("/WEB-INF/views/patient-survey-admin.jsp").forward(req,res);
     }
     private String publicBase(HttpServletRequest req){
-        String value=System.getenv("ODONTOSYNC_PUBLIC_URL");
+        String value=pe.odontosync.demo.DemoConfig.enabled() ? pe.odontosync.demo.DemoConfig.publicUrl() : System.getenv("ODONTOSYNC_PUBLIC_URL");
         if(value==null||value.isBlank()){
             // Local preview only; no trust in an arbitrary Host header.
             if(!"localhost".equals(req.getServerName())&&!"127.0.0.1".equals(req.getServerName()))throw new IllegalArgumentException("URL pública no configurada.");

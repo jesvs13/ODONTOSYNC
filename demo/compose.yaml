@@ -1,0 +1,40 @@
+# Entorno LOCAL exclusivo de demostración. No utilizar una base de producción.
+name: odontosync-demo
+services:
+  db:
+    image: mysql:8.0
+    command: ["--log-bin-trust-function-creators=1"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DEMO_MYSQL_ROOT_PASSWORD:?Configura DEMO_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: odemo_control
+      MYSQL_USER: odemo_app
+      MYSQL_PASSWORD: ${DEMO_MYSQL_PASSWORD:?Configura DEMO_MYSQL_PASSWORD}
+    volumes:
+      - demo_data:/var/lib/mysql
+      - ./permisos.sql:/docker-entrypoint-initdb.d/10-permisos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  app:
+    image: tomcat:10.1-jdk17-temurin
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ODONTOSYNC_DEMO_MODE: "true"
+      ODONTOSYNC_DEMO_DB_URL: jdbc:mysql://db:3306/odemo_control
+      ODONTOSYNC_DEMO_DB_USER: odemo_app
+      ODONTOSYNC_DEMO_DB_PASSWORD: ${DEMO_MYSQL_PASSWORD:?Configura DEMO_MYSQL_PASSWORD}
+      ODONTOSYNC_DEMO_PUBLIC_URL: http://localhost:8081/odontosync
+      ODONTOSYNC_REAL_EMAIL: "false"
+      ODONTOSYNC_HEART_ENABLED: "false"
+      ODONTOSYNC_REQUIRE_HTTPS: "false"
+      ODONTOSYNC_RADIOGRAFIAS_DIR: /tmp/odontosync-demo-radiografias
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ../target/odontosync.war:/usr/local/tomcat/webapps/odontosync.war:ro
+volumes:
+  demo_data:

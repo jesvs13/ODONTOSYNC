@@ -53,6 +53,15 @@ public final class AccessFilter implements Filter {
         throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
+        if (pe.odontosync.demo.DemoConfig.enabled()) {
+            pe.odontosync.demo.DemoRuntime.wrap(req,res,()->normalFilter(req,res,chain));
+            return;
+        }
+        normalFilter(req,res,chain);
+    }
+
+    private void normalFilter(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
+        throws IOException,ServletException {
 
         if (SecurityConfig.requireHttps() && !req.isSecure()) {
             int port = SecurityConfig.httpsPort();
@@ -140,7 +149,7 @@ public final class AccessFilter implements Filter {
         if (SaasAccess.businessRoute(path) && (current == null || current.role() != Role.SUPERADMIN)) {
             AuditLog.accessDenied(current, path); res.sendError(403); return;
         }
-        chain.doFilter(request, response);
+        chain.doFilter(req, res);
         // Telemetry runs only after existing session checks and authorized controllers.
         if (pe.odontosync.service.HeartTelemetry.clinical(current)) {
             try {
