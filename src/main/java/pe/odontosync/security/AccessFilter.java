@@ -141,5 +141,14 @@ public final class AccessFilter implements Filter {
             AuditLog.accessDenied(current, path); res.sendError(403); return;
         }
         chain.doFilter(request, response);
+        // Telemetry runs only after existing session checks and authorized controllers.
+        if (pe.odontosync.service.HeartTelemetry.clinical(current)) {
+            try {
+                if ("GET".equals(req.getMethod()) && res.getStatus()==200)
+                    pe.odontosync.service.HeartTelemetry.activity(req,current,path);
+                if ("POST".equals(req.getMethod()))
+                    pe.odontosync.service.HeartTelemetry.finish(req,current,path);
+            } catch (RuntimeException ex) { AppLog.warn("No se pudo registrar actividad HEART."); }
+        }
     }
 }

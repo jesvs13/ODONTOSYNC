@@ -16,6 +16,7 @@ String csrf = (String) session.getAttribute("csrf");
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100f">
+  <script src="<%= Html.escape(base) %>/js/heart-ux.js?v=5" data-endpoint="<%= Html.escape(base) %>/modulo/ux-event" defer></script>
 </head>
 <body>
 <div class="app-shell">

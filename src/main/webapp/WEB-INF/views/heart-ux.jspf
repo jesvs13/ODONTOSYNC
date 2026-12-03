@@ -1,0 +1,56 @@
+<%@ page import="pe.odontosync.model.HeartSnapshot" %>
+<%
+HeartSnapshot heart=(HeartSnapshot)request.getAttribute("heart");
+%>
+<div class="heart-workspace" data-heart-workspace>
+<section class="business-intro"><div><span class="business-eyebrow">ANALÍTICA DEL PRODUCTO</span><h2>Experiencia de usuario · HEART</h2><p>Métricas agregadas de las clínicas clientes. No incluyen contenido clínico ni datos de pacientes.</p></div><span class="business-status">Hora de Lima</span></section>
+<nav class="heart-tabs" aria-label="Dimensiones HEART" hidden>
+  <button type="button" id="heart-tab-h" data-heart-tab="h" aria-controls="heart-panel-h"><strong>H</strong><span>Satisfacción</span></button>
+  <button type="button" id="heart-tab-e" data-heart-tab="e" aria-controls="heart-panel-e"><strong>E</strong><span>Participación</span></button>
+  <button type="button" id="heart-tab-a" data-heart-tab="a" aria-controls="heart-panel-a"><strong>A</strong><span>Adopción</span></button>
+  <button type="button" id="heart-tab-r" data-heart-tab="r" aria-controls="heart-panel-r"><strong>R</strong><span>Retención</span></button>
+  <button type="button" id="heart-tab-t" data-heart-tab="t" aria-controls="heart-panel-t"><strong>T</strong><span>Éxito de tareas</span></button>
+</nav>
+
+<div class="heart-panel" id="heart-panel-h" data-heart-panel="h">
+<section class="business-section-heading"><h2><span>H</span> Satisfacción</h2><p>Valoraciones existentes del personal, no de pacientes.</p></section>
+<section class="business-metrics"><%for(Metric m:data.metrics().subList(14,19)){%><article><span><%=esc(m.name())%></span><strong><%=esc(m.value())%></strong><small><%=esc(m.hint())%></small></article><%}%></section>
+<section class="business-card"><h2>Distribución de recomendación</h2><div class="business-chart"><canvas class="saas-chart" data-kind="bar" aria-label="Distribución de recomendación"></canvas></div><table class="chart-data"><thead><tr><th>Recomendación</th><th>Respuestas</th></tr></thead><tbody><tr><td>Promotores</td><td><%=data.ux.promoters()%></td></tr><tr><td>Neutrales</td><td><%=data.ux.responses()-data.ux.promoters()-data.ux.detractors()%></td></tr><tr><td>Detractores</td><td><%=data.ux.detractors()%></td></tr></tbody></table></section>
+</div>
+<% if(heart==null){ %><section class="business-message" role="status">Las métricas de actividad HEART no están disponibles. Comprueba la migración y los permisos de MySQL. Las valoraciones anteriores siguen disponibles.</section>
+<% for(String dimension:List.of("e","a","r","t")){ %><div class="heart-panel" id="heart-panel-<%=dimension%>" data-heart-panel="<%=dimension%>"><section class="business-card"><h2>Métricas no disponibles</h2><p class="business-muted">Comprueba la migración y los permisos de MySQL.</p></section></div><% } %>
+<% } else { HeartSnapshot.Task total=heart.total(); %>
+<div class="heart-panel" id="heart-panel-e" data-heart-panel="e">
+<section class="business-section-heading"><h2><span>E</span> Participación</h2><p>Usuarios distintos con actividad observada. DAU, WAU y MAU terminan en la fecha Hasta (1, 7 y 30 días).</p></section>
+<% if(heart.active()==0){ %><div class="business-message" role="status">Aún no hay actividad de clínicas clientes en este período. Los indicadores se alimentan de eventos reales a partir de la instalación.</div><% } %>
+
+<section class="business-metrics">
+<article><span>Usuarios activos diarios · DAU</span><strong><%=heart.dau()%></strong><small>Fecha de cierre</small></article>
+<article><span>Usuarios activos semanales · WAU</span><strong><%=heart.wau()%></strong><small>Últimos 7 días</small></article>
+<article><span>Usuarios activos mensuales · MAU</span><strong><%=heart.mau()%></strong><small>Últimos 30 días</small></article>
+<article><span>Usuarios activos del período</span><strong><%=heart.active()%></strong><small>No equivale al estado ACTIVO de la cuenta</small></article>
+<article><span>Días activos por usuario</span><strong><%=esc(heart.frequency())%></strong><small>Promedio del período</small></article>
+</section>
+<section class="business-charts">
+<article class="business-card"><h2>Actividad diaria</h2><div class="business-chart"><canvas class="saas-chart" data-kind="line" aria-label="Usuarios activos por día"></canvas></div><table class="chart-data"><thead><tr><th>Fecha</th><th>Usuarios</th></tr></thead><tbody><%for(var p:heart.days()){%><tr><td><%=esc(p.label())%></td><td><%=p.count()%></td></tr><%}%></tbody></table></article>
+<article class="business-card"><h2>Actividad por rol</h2><div class="business-chart"><canvas class="saas-chart" data-kind="bar" aria-label="Usuarios activos por rol"></canvas></div><table class="chart-data"><thead><tr><th>Rol</th><th>Usuarios</th></tr></thead><tbody><%for(var p:heart.roles()){%><tr><td><%=esc(p.label())%></td><td><%=p.count()%></td></tr><%}%></tbody></table><%if(heart.roles().isEmpty()){%><p class="business-muted">Sin actividad observada.</p><%}%></article>
+</section>
+</div>
+<div class="heart-panel" id="heart-panel-a" data-heart-panel="a">
+<section class="business-section-heading"><h2><span>A</span> Adopción</h2><p>Primera actividad observada y alcance de módulos durante el período.</p></section>
+<section class="business-metrics"><article><span>Nuevos usuarios observados</span><strong><%=heart.newUsers()%></strong><small>Primera visita registrada, no fecha de alta</small></article><article><span>Clínicas con actividad</span><strong><%=heart.activeClinics()%></strong><small>Clientes con uso observado</small></article></section>
+<section class="business-card"><h2>Uso de módulos</h2><p class="business-muted">Usuarios distintos por módulo; el porcentaje usa los usuarios activos del período, no los usuarios autorizados.</p><div class="business-table"><table><thead><tr><th>Módulo</th><th>Usuarios</th><th>Primer uso observado</th><th>Alcance sobre activos</th></tr></thead><tbody><%for(var p:heart.modules()){%><tr><td><%=esc(p.label())%></td><td><%=p.count()%></td><td><%=p.firstUse()%></td><td><div class="heart-reach"><span><%=esc(HeartSnapshot.percent(p.count(),heart.active()))%></span><%if(heart.active()>0){%><progress max="<%=heart.active()%>" value="<%=p.count()%>" aria-label="Alcance de <%=esc(p.label())%>"></progress><%}%></div></td></tr><%}if(heart.modules().isEmpty()){%><tr><td colspan="4">Sin uso observado de módulos.</td></tr><%}%></tbody></table></div></section>
+</div>
+<div class="heart-panel" id="heart-panel-r" data-heart-panel="r">
+<section class="business-section-heading"><h2><span>R</span> Retención</h2><p>Retorno exactamente 7 o 30 días después de la primera actividad observada. Solo cohortes con seguimiento completo.</p></section>
+<section class="business-metrics"><article><span>Retención a 7 días</span><strong><%=esc(heart.day7().rate())%></strong><small><%=heart.day7().returned()%> de <%=heart.day7().eligible()%> usuarios elegibles</small></article><article><span>Retención a 30 días</span><strong><%=esc(heart.day30().rate())%></strong><small><%=heart.day30().returned()%> de <%=heart.day30().eligible()%> usuarios elegibles</small></article><article><span>Usuarios recurrentes</span><strong><%=heart.recurring()%></strong><small>Activos del período con actividad previa al inicio</small></article></section>
+<section class="business-card"><h2>Retorno por cohorte</h2><div class="heart-retention"><% for(int day: new int[]{7,30}){ HeartSnapshot.Retention cohort=day==7?heart.day7():heart.day30(); %><div><div class="heart-retention-label"><strong>Día <%=day%></strong><span><%=esc(cohort.rate())%></span></div><%if(cohort.eligible()>0){%><progress max="<%=cohort.eligible()%>" value="<%=cohort.returned()%>" aria-label="Retención a <%=day%> días"></progress><%}else{%><p class="business-muted">Sin cohortes con seguimiento completo.</p><%}%></div><% } %></div></section>
+<section class="business-card"><h2>Actividad por clínica cliente</h2><div class="business-table"><table><thead><tr><th>Clínica</th><th>Usuarios activos</th><th>Nuevos observados</th></tr></thead><tbody><%for(var c:heart.clinics()){%><tr><td><%=esc(c.name())%></td><td><%=c.users()%></td><td><%=c.newUsers()%></td></tr><%}if(heart.clinics().isEmpty()){%><tr><td colspan="3">Sin actividad registrada.</td></tr><%}%></tbody></table></div></section>
+</div>
+<div class="heart-panel" id="heart-panel-t" data-heart-panel="t">
+<section class="business-section-heading"><h2><span>T</span> Éxito de tareas</h2><p>Resultados confirmados por el servidor. Duración desde la primera interacción registrada hasta el resultado; abandono estimado tras 30 minutos sin resultado.</p></section>
+<section class="business-metrics"><article><span>Finalización correcta</span><strong><%=esc(total.rate())%></strong><small><%=total.success()%> de <%=total.closed()%> intentos evaluables</small></article><article><span>Tasa de error</span><strong><%=esc(total.errorRate())%></strong><small><%=total.error()%> errores registrados</small></article><article><span>Abandono estimado</span><strong><%=esc(total.abandonmentRate())%></strong><small><%=total.abandoned()%> sin resultado tras 30 min</small></article><article><span>Duración media de éxito</span><strong><%=esc(total.duration())%></strong><small><%=total.timed()%> intentos con inicio y fin</small></article></section>
+<section class="business-card"><h2>Resultados por operación</h2><div class="business-table"><table><thead><tr><th>Tarea</th><th>Éxitos</th><th>Errores</th><th>Abandono est.</th><th>Pendientes</th><th>Éxito</th><th>Tiempo medio</th><th>Medidos</th></tr></thead><tbody><%for(var t:heart.tasks()){%><tr><td><%=esc(HeartSnapshot.taskLabel(t.name()))%></td><td><%=t.success()%></td><td><%=t.error()%></td><td><%=t.abandoned()%></td><td><%=t.pending()%></td><td><%=esc(t.rate())%></td><td><%=esc(t.duration())%></td><td><%=t.timed()%></td></tr><%}%></tbody></table></div><p class="business-muted">Los intentos recientes sin resultado se excluyen del denominador. Un resultado posterior puede actualizar un abandono estimado. Las validaciones del navegador no enviadas al servidor no se clasifican como errores del servidor.</p></section>
+</div>
+<% } %>
+</div>

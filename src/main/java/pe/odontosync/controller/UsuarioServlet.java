@@ -117,6 +117,7 @@ public final class UsuarioServlet extends HttpServlet {
                         value(req, "estado"), value(req, "dni"), value(req,"correo_contacto")
                     )) {
                         AuditLog.businessChange(current, "CREATE", "USUARIO", created.id());
+                    pe.odontosync.service.HeartTelemetry.outcome(req,true);
                         AccountCreationView.show(req, res, current, "usuarios", created, invitations.send(current.clinicId(),AccountIdentity.username(created.correo()),false));
                     }
                     return;
@@ -165,6 +166,7 @@ public final class UsuarioServlet extends HttpServlet {
                 default -> throw new IllegalArgumentException("Acción no válida.");
             }
         } catch (IllegalArgumentException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             if (modalCreate) {
                 AccountCreationView.modalError(res, 400, ex.getMessage());
                 return;
@@ -175,6 +177,7 @@ public final class UsuarioServlet extends HttpServlet {
             }
             flash(req, "crudError", ex.getMessage());
         } catch (SQLException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             AppLog.error("Fallo guardando CRUD de usuarios", ex);
             String message = "23000".equals(ex.getSQLState())
                 ? "No se pudo guardar: el usuario, correo o documento ya están registrados."

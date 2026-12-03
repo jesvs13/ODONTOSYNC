@@ -117,12 +117,15 @@ public final class AtencionServlet extends HttpServlet {
                 value(req, "tratamiento"), value(req, "observaciones"), value(req, "recomendaciones")
             );
             AuditLog.clinicalAttentionSaved(current, appointmentId, consultationId);
+                    pe.odontosync.service.HeartTelemetry.outcome(req,true);
             req.getSession().setAttribute("attentionSavedId", appointmentId);
             flash(req, "attentionSuccess", "Atención clínica guardada. La cita quedó en estado ATENDIDA y la historia del paciente fue actualizada.");
         } catch (IllegalArgumentException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             appointmentId = safeId(value(req, "id_cita"));
             flash(req, "attentionError", ex.getMessage());
         } catch (SQLException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             appointmentId = safeId(value(req, "id_cita"));
             AppLog.error("Fallo guardando atención clínica", ex);
             flash(req, "attentionError", friendlySqlError(ex));

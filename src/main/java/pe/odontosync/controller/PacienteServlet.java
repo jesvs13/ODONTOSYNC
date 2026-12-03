@@ -104,6 +104,7 @@ public final class PacienteServlet extends HttpServlet {
                         value(req, "telefono_emergencia"), value(req, "estado")
                     );
                     AuditLog.businessChange(current, "CREATE", "PACIENTE", id);
+                    pe.odontosync.service.HeartTelemetry.outcome(req,true);
                     flash(req, "patientSuccess", "Paciente registrado correctamente.");
                     res.sendRedirect(req.getContextPath() + "/pacientes?ver=" + id);
                     return;
@@ -132,8 +133,10 @@ public final class PacienteServlet extends HttpServlet {
                 default -> throw new IllegalArgumentException("Acción no válida.");
             }
         } catch (IllegalArgumentException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             flash(req, "patientError", ex.getMessage());
         } catch (SQLException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             AppLog.error("Fallo guardando CRUD de pacientes", ex);
             String message = "23000".equals(ex.getSQLState())
                 ? "No se pudo guardar: el documento ya está registrado o existe una relación inválida."

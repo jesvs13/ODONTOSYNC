@@ -83,10 +83,13 @@ public final class PagoServlet extends HttpServlet {
             );
 
             AuditLog.businessChange(current, "CREATE", "PAGO", paymentId);
+                    pe.odontosync.service.HeartTelemetry.outcome(req,true);
             flash(req, SUCCESS_KEY, "Pago registrado correctamente.");
         } catch (IllegalArgumentException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             flash(req, ERROR_KEY, ex.getMessage());
         } catch (SQLException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             AppLog.error("Fallo registrando pago", ex);
             String state = ex.getSQLState();
             String message = state != null && state.startsWith("42")

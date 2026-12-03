@@ -157,6 +157,7 @@ public final class AgendaServlet extends HttpServlet {
                         value(req, "motivo"), value(req, "observaciones")
                     );
                     AuditLog.businessChange(current, "CREATE", "CITA", id);
+                    pe.odontosync.service.HeartTelemetry.outcome(req,true);
                     flash(req, "agendaSuccess", "Cita registrada correctamente con estado PENDIENTE.");
                     res.sendRedirect(req.getContextPath() + "/agenda?desde=" + value(req,"fecha") + "&hasta=" + value(req,"fecha") + "&vista=day&dia=" + value(req,"fecha"));
                     return;
@@ -183,8 +184,10 @@ public final class AgendaServlet extends HttpServlet {
                 default -> throw new IllegalArgumentException("Acción de agenda no válida.");
             }
         } catch (IllegalArgumentException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             flash(req, "agendaError", ex.getMessage());
         } catch (SQLException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             AppLog.error("Fallo guardando agenda", ex);
             String sqlState = ex.getSQLState();
             String message;
@@ -247,10 +250,13 @@ public final class AgendaServlet extends HttpServlet {
                 value(req,"direccion"), value(req,"telefono"), value(req,"correo"), value(req,"ocupacion"),
                 value(req,"contacto_emergencia"), value(req,"telefono_emergencia"), "ACTIVO");
             AuditLog.businessChange(current,"CREATE","PACIENTE",id);
+            pe.odontosync.service.HeartTelemetry.outcome(req,true);
             res.setStatus(201); res.getWriter().print(id);
         } catch (IllegalArgumentException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             res.setStatus(400); res.getWriter().print(ex.getMessage());
         } catch (SQLException ex) {
+            pe.odontosync.service.HeartTelemetry.outcome(req,false);
             AppLog.error("Fallo creando paciente desde agenda",ex);
             res.setStatus("23000".equals(ex.getSQLState()) ? 409 : 503);
             res.getWriter().print("No se pudo registrar el paciente. Verifica si el documento ya existe.");
