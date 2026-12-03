@@ -3,6 +3,7 @@ package pe.odontosync.security;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+import pe.odontosync.mail.BrevoMailer;
 
 /** Identidad de acceso separada de la dirección de entrega de correo. */
 public final class AccountIdentity {
@@ -27,8 +28,11 @@ public final class AccountIdentity {
     }
     /** Solo se habilita tras validar la entrega real de correo en producción. */
     public static boolean realDelivery() {
-        return !pe.odontosync.demo.DemoConfig.enabled() && "true".equalsIgnoreCase(System.getenv("ODONTOSYNC_REAL_EMAIL"))
-            && !loopbackSmtp() && !localMailpit() && !System.getenv().getOrDefault("ODONTOSYNC_SMTP_HOST", "").isBlank();
+        if (pe.odontosync.demo.DemoConfig.enabled() || !"true".equalsIgnoreCase(System.getenv("ODONTOSYNC_REAL_EMAIL"))) return false;
+        try {
+            if (BrevoMailer.selected()) return BrevoMailer.configured(System.getenv());
+        } catch (IllegalArgumentException ex) { return false; }
+        return !loopbackSmtp() && !localMailpit() && !System.getenv().getOrDefault("ODONTOSYNC_SMTP_HOST", "").isBlank();
     }
     public static boolean localMailpit() { return localMailpit(System.getenv()); }
     public static boolean localMailpit(Map<String,String> env) {

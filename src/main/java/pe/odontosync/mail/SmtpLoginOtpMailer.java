@@ -24,6 +24,14 @@ public final class SmtpLoginOtpMailer implements LoginOtpMailer {
             try { pe.odontosync.demo.DemoRuntime.recordMail("Código de seguridad simulado"); return; }
             catch (java.sql.SQLException ex) { throw new LoginOtpDeliveryException("Demo no disponible",ex); }
         }
+        try {
+            if (BrevoMailer.selected()) {
+                BrevoMailer.send(email, "Código de seguridad de OdontoSync", body(userAccount, code, validity), null);
+                return;
+            }
+        } catch (java.io.IOException | IllegalArgumentException ex) {
+            throw new LoginOtpDeliveryException("No se pudo entregar el correo por Brevo.", ex);
+        }
         String host = required("ODONTOSYNC_SMTP_HOST");
         int port = intEnv("ODONTOSYNC_SMTP_PORT", 1025);
         boolean auth = booleanEnv("ODONTOSYNC_SMTP_AUTH", false);

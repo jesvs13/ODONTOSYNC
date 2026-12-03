@@ -39,6 +39,14 @@ public final class SmtpPasswordResetMailer implements PasswordResetMailer {
             try { pe.odontosync.demo.DemoRuntime.recordMail("Correo de acceso o recuperación simulado"); return; }
             catch (java.sql.SQLException ex) { throw new PasswordResetDeliveryException("Demo no disponible",ex); }
         }
+        try {
+            if (BrevoMailer.selected()) {
+                BrevoMailer.send(account.email(), subject, plain, html);
+                return;
+            }
+        } catch (java.io.IOException | IllegalArgumentException ex) {
+            throw new PasswordResetDeliveryException("No se pudo entregar el correo por Brevo.", ex);
+        }
         String host = required("ODONTOSYNC_SMTP_HOST");
         int port = intEnv("ODONTOSYNC_SMTP_PORT", 1025);
         boolean auth = booleanEnv("ODONTOSYNC_SMTP_AUTH", false);

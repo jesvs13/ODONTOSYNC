@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.Optional;
 import pe.odontosync.dao.JdbcAccountInvitationDAO;
 import pe.odontosync.mail.SmtpPasswordResetMailer;
+import pe.odontosync.mail.BrevoMailer;
 import pe.odontosync.model.PasswordResetAccount;
 import pe.odontosync.security.AccountIdentity;
 
@@ -25,7 +26,7 @@ public final class AccountInvitationService {
             return new Delivery(false, "", "Cuenta no disponible.");
         if (!pe.odontosync.demo.DemoConfig.enabled() && !AccountIdentity.localMailpit() && !AccountIdentity.realDelivery())
             return new Delivery(false, "", "El servicio de correo no está habilitado.");
-        if (AccountIdentity.realDelivery() && !"true".equalsIgnoreCase(System.getenv("ODONTOSYNC_SMTP_STARTTLS")))
+        if (AccountIdentity.realDelivery() && !BrevoMailer.selected() && !"true".equalsIgnoreCase(System.getenv("ODONTOSYNC_SMTP_STARTTLS")))
             return new Delivery(false, "", "Configura una conexión SMTP segura antes de enviar enlaces reales.");
         String email = "";
         try {
