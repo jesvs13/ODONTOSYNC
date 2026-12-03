@@ -1,0 +1,15 @@
+# Only source and Maven descriptor are needed to build the WAR.
+**
+!pom.xml
+!src/
+!src/**
+!Dockerfile
+!.dockerignore
+# Never send local credentials, generated files or editor files.
+**/.env
+**/.env.*
+**/*.properties.local
+**/*.log
+**/*.war
+**/*.class
+**/.git
