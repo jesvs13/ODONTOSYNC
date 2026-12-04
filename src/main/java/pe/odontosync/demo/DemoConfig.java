@@ -1,6 +1,9 @@
 package pe.odontosync.demo;
 
 import java.util.Map;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 /** Separate runtime configuration; never falls back to the clinical JDBC settings. */
 public final class DemoConfig {
@@ -21,6 +24,17 @@ public final class DemoConfig {
         String raw=env.getOrDefault("ODONTOSYNC_DEMO_SLOTS", "6");
         if (!raw.matches("[1-6]")) throw new IllegalStateException("La demo admite de 1 a 6 espacios.");
         return Integer.parseInt(raw);
+    }
+    // Opt-in for the cloud container; existing local demo keeps lazy preparation.
+    public static boolean prewarm(Map<String,String> env) {
+        return "true".equalsIgnoreCase(env.get("ODONTOSYNC_DEMO_PREWARM"));
+    }
+    private static final ZoneId LIMA = ZoneId.of("America/Lima");
+    static boolean preparedToday(long preparedAt, long now) {
+        if (preparedAt <= 0 || preparedAt > now) return false;
+        Instant a = Instant.ofEpochMilli(preparedAt), b = Instant.ofEpochMilli(now);
+        return a.atZone(ZoneOffset.UTC).toLocalDate().equals(b.atZone(ZoneOffset.UTC).toLocalDate())
+            && a.atZone(LIMA).toLocalDate().equals(b.atZone(LIMA).toLocalDate());
     }
     public static boolean slotName(String name) { return name!=null && name.matches("odemo_slot0[1-6]"); }
     public static boolean staticPath(String path) { return path.startsWith("/css/") || path.startsWith("/js/") || path.startsWith("/brand/") || path.startsWith("/webjars/"); }

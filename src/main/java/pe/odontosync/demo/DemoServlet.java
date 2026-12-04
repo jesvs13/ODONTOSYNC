@@ -32,7 +32,7 @@ public final class DemoServlet extends HttpServlet {
             boolean entered;
             try { entered=DemoRuntime.enter(req,role); }
             finally { PerformanceLog.end(DEMO_ENTER,stage); }
-            if(!entered){res.setStatus(503);req.setAttribute("demoError","Todas las sesiones están ocupadas. Intenta ingresar más tarde.");doGet(req,res);return;}
+            if(!entered){res.setStatus(503);req.setAttribute("demoError","Todas las sesiones están ocupadas o preparándose. Intenta ingresar más tarde.");doGet(req,res);return;}
             res.sendRedirect(req.getContextPath()+"/panel");
         }catch(SQLException|RuntimeException ex){getServletContext().log("Error al preparar perfil demo",ex);res.setStatus(503);req.setAttribute("demoError","No se pudo preparar el perfil. Si ya tenías una sesión, reiníciala.");doGet(req,res);}
     }

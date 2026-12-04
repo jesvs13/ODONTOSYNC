@@ -11,12 +11,16 @@ import java.util.concurrent.*;
 import pe.odontosync.User;
 import pe.odontosync.Role;
 import pe.odontosync.security.CsrfTokens;
+import pe.odontosync.config.PerformanceLog;
+import static pe.odontosync.config.PerformanceLog.Stage.DEMO_PREPARE;
 
 /** Single-replica, bounded pool; a visitor owns one private schema for the whole session. */
 @WebListener
 public final class DemoRuntime implements ServletContextListener {
     private static final String KEY=DemoRuntime.class.getName()+".lease";
     private static final long IDLE=20*60_000L, LIFE=45*60_000L;
+    private static final boolean PREWARM=DemoConfig.prewarm(System.getenv());
+    private static volatile boolean stopping;
     private static final ThreadLocal<Slot> BOUND=new ThreadLocal<>();
     private static final List<Slot> SLOTS=new ArrayList<>();
     static { if(DemoConfig.enabled()) for(int i=1;i<=DemoConfig.slots(System.getenv());i++) SLOTS.add(new Slot("odemo_slot0"+i)); }
@@ -24,7 +28,7 @@ public final class DemoRuntime implements ServletContextListener {
     private static volatile Connection guard;
     private ScheduledExecutorService cleaner;
     private static class Slot {
-        final String name; volatile String owner; long created,touched;
+        final String name; volatile String owner; volatile long created,touched,preparedAt;
         final ArrayDeque<String> mail=new ArrayDeque<>();
         Slot(String name){this.name=name;}
     }
@@ -63,41 +67,77 @@ public final class DemoRuntime implements ServletContextListener {
             }
         }catch(IOException e){throw new SQLException("Esquema demo no disponible",e);}
     }
+    /** Called only during startup or while holding the free slot's monitor. */
+    private static void prepare(Slot s) throws SQLException {
+        s.preparedAt=0;
+        long date=System.currentTimeMillis();
+        long stage=PerformanceLog.start();
+        try {
+            build(s);
+            s.preparedAt=date; // Published only after every schema statement succeeded.
+        } finally { PerformanceLog.end(DEMO_PREPARE,stage); }
+    }
+    private static boolean prepared(Slot s,long now){return DemoConfig.preparedToday(s.preparedAt,now);}
     @Override public void contextInitialized(ServletContextEvent e){
         if(!DemoConfig.enabled())return;
+        stopping=false;
         try{
             settings=DemoConfig.settings(System.getenv());Class.forName("com.mysql.cj.jdbc.Driver");
             guard=raw();try(Statement st=guard.createStatement();ResultSet r=st.executeQuery("SELECT GET_LOCK('odontosync-demo-v1',0)")){
                 if(!r.next()||r.getInt(1)!=1)throw new SQLException("Solo una instancia demo por servidor");
             }
             // Fixed names only; cleans remnants of an interrupted prior demo process.
-            for(Slot s:SLOTS)drop(s);
+            for(Slot s:SLOTS){if(PREWARM)prepare(s);else drop(s);}
             cleaner=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"odontosync-demo-cleaner");t.setDaemon(true);return t;});
-            cleaner.scheduleWithFixedDelay(DemoRuntime::sweep,1,1,TimeUnit.MINUTES);
+            if(PREWARM)cleaner.scheduleWithFixedDelay(()->sweepPrepared(e.getServletContext()),1,3,TimeUnit.SECONDS);
+            else cleaner.scheduleWithFixedDelay(DemoRuntime::sweep,1,1,TimeUnit.MINUTES);
         }catch(Exception ex){closeGuard();throw new IllegalStateException("No se pudo iniciar la demo aislada",ex);}
     }
     @Override public void contextDestroyed(ServletContextEvent e){
+        stopping=true;
         if(cleaner!=null)cleaner.shutdownNow();
         if(DemoConfig.enabled()&&ready())for(Slot s:SLOTS)synchronized(s){release(s);}
         closeGuard();
     }
     private static void closeGuard(){try{if(guard!=null)guard.close();}catch(SQLException ignored){}finally{guard=null;settings=null;}}
     private static boolean expired(Slot s,long now){return now-s.created>=LIFE||now-s.touched>=IDLE;}
-    private static void release(Slot s){s.owner=null;s.mail.clear();try{drop(s);}catch(SQLException ignored){/* rebuild always drops before reuse */}}
+    private static void release(Slot s){s.preparedAt=0;s.owner=null;s.mail.clear();try{drop(s);}catch(SQLException ignored){/* rebuild always drops before reuse */}}
     private static void sweep(){for(Slot s:SLOTS)synchronized(s){if(s.owner!=null&&expired(s,System.currentTimeMillis()))release(s);}}
+    private static void sweepPrepared(ServletContext context){
+        for(Slot s:SLOTS){
+            if(stopping)return;
+            long now=System.currentTimeMillis();
+            // Avoid blocking on slots with ongoing, unexpired visitors or a ready schema.
+            if(s.owner!=null ? !expired(s,now) : prepared(s,now))continue;
+            synchronized(s){
+                if(stopping)return;
+                now=System.currentTimeMillis();
+                if(s.owner!=null&&expired(s,now))release(s);
+                if(s.owner==null&&!prepared(s,now)){
+                    try{prepare(s);}
+                    catch(SQLException|RuntimeException ex){
+                        s.preparedAt=0;
+                        try{drop(s);}catch(SQLException ignored){}
+                        context.log("No se pudo preparar un espacio demo; se reintentará.",ex);
+                    }
+                }
+            }
+        }
+    }
     private static Slot find(HttpSession session){
         if(session==null)return null;Object key=session.getAttribute(KEY);if(!(key instanceof String))return null;
         for(Slot s:SLOTS)if(key.equals(s.owner))return s;return null;
     }
     public static boolean active(HttpSession session){return find(session)!=null;}
     public static boolean enter(HttpServletRequest req, Role role) throws SQLException {
-        if(!DemoConfig.enabled()||role==null||role==Role.SUPERADMIN||!ready())throw new SQLException("Demo no disponible");
+        if(stopping||!DemoConfig.enabled()||role==null||role==Role.SUPERADMIN||!ready())throw new SQLException("Demo no disponible");
         HttpSession session=req.getSession(); Slot current=find(session);
         if(current!=null){synchronized(current){if(!Objects.equals(session.getAttribute(KEY),current.owner))return false;setRole(req,current,role);return true;}}
         synchronized(session){
         if(find(session)!=null)return false;
-        for(Slot s:SLOTS){if(s.owner!=null)continue;synchronized(s){if(s.owner!=null)continue;
-            try{build(s);s.owner=UUID.randomUUID().toString();s.created=s.touched=System.currentTimeMillis();session.setAttribute(KEY,s.owner);session.setMaxInactiveInterval(20*60);setRole(req,s,role);return true;}
+        for(Slot s:SLOTS){if(s.owner!=null||(PREWARM&&!prepared(s,System.currentTimeMillis())))continue;synchronized(s){
+            if(stopping||s.owner!=null||(PREWARM&&!prepared(s,System.currentTimeMillis())))continue;
+            try{if(!PREWARM)prepare(s);s.preparedAt=0;s.owner=UUID.randomUUID().toString();s.created=s.touched=System.currentTimeMillis();session.setAttribute(KEY,s.owner);session.setMaxInactiveInterval(20*60);setRole(req,s,role);return true;}
             catch(SQLException|RuntimeException e){session.removeAttribute(KEY);release(s);throw e;}
         }}return false;
         }
