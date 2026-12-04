@@ -38,6 +38,11 @@ public final class BrevoMailer {
             .followRedirects(HttpClient.Redirect.NEVER).build();
     }
 
+    /** Initialize the shared HTTP/TLS client locally. Does not contact Brevo or send email. */
+    public static void warmUpClient() {
+        ClientHolder.CLIENT.sslContext();
+    }
+
     public static void send(String recipient, String subject, String plain, String html) throws IOException {
         Map<String, String> env = System.getenv();
         if (!selected(env) || !configured(env)

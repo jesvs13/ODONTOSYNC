@@ -3,6 +3,7 @@ package pe.odontosync.config;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 /**
  * Centraliza la configuración y apertura de conexiones JDBC.
@@ -25,6 +26,22 @@ public final class DatabaseConnection {
     }
 
     private DatabaseConnection() { }
+
+    /** One disposable production connection for startup diagnostics; never a demo connection. */
+    static Connection openWarmupConnection() throws SQLException {
+        if (pe.odontosync.demo.DemoConfig.enabled()) {
+            throw new SQLException("El calentamiento principal no está disponible en demo.");
+        }
+        if (PASSWORD == null || PASSWORD.isBlank()) {
+            throw new SQLException("Configura ODONTOSYNC_DB_PASSWORD antes de iniciar OdontoSync.");
+        }
+        Properties properties = new Properties();
+        properties.setProperty("user", USER);
+        properties.setProperty("password", PASSWORD);
+        properties.setProperty("connectTimeout", "5000");
+        properties.setProperty("socketTimeout", "5000");
+        return DriverManager.getConnection(URL, properties);
+    }
 
     public static Connection getConnection() throws SQLException {
         if (pe.odontosync.demo.DemoConfig.enabled()) return pe.odontosync.demo.DemoRuntime.connection();

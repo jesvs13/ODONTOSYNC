@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 public final class PerformanceLog {
     private static final Logger LOG = LoggerFactory.getLogger(PerformanceLog.class);
     private static final boolean ENABLED = "true".equalsIgnoreCase(System.getenv("ODONTOSYNC_PERF_LOG"));
-    public enum Stage { LOGIN_FIRST_FACTOR, LOGIN_RECIPIENT, LOGIN_MAIL, LOGIN_OTP_CHECK, LOGIN_OTP_COMPLETE, SAAS_DATA, SAAS_VIEW, DEMO_ENTER, DEMO_PREPARE }
+    public enum Stage { LOGIN_FIRST_FACTOR, LOGIN_RECIPIENT, LOGIN_MAIL, LOGIN_OTP_CHECK, LOGIN_OTP_COMPLETE, SAAS_DATA, SAAS_VIEW, DEMO_ENTER, DEMO_PREPARE, WARMUP_DB, WARMUP_CRYPTO, WARMUP_BREVO_CLIENT }
     private PerformanceLog() { }
     public static long start() { return System.nanoTime(); }
     public static void end(Stage stage, long start) {
