@@ -15,7 +15,7 @@ import pe.odontosync.model.PagoResumen;
 /** Acceso JDBC a pagos. Conserva la consulta existente y añade registro controlado. */
 public final class JdbcPagoDAO implements PagoCrudDAO {
     private static final String FIND_BY_CLINIC = """
-        SELECT p.fecha_pago AS fecha, CONCAT(pa.nombres,' ',pa.apellidos) AS paciente,
+        SELECT UNIX_TIMESTAMP(p.fecha_pago) AS fecha_epoch, CONCAT(pa.nombres,' ',pa.apellidos) AS paciente,
                p.monto, p.metodo_pago AS metodo
         FROM pagos p
         JOIN citas c ON c.id_cita=p.id_cita
@@ -75,7 +75,7 @@ public final class JdbcPagoDAO implements PagoCrudDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     items.add(new PagoResumen(
-                        rs.getString("fecha"),
+                        pe.odontosync.config.ClinicTime.paymentDate(rs.getLong("fecha_epoch")),
                         rs.getString("paciente"),
                         rs.getString("monto"),
                         rs.getString("metodo")

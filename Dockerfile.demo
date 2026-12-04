@@ -1,12 +1,19 @@
 # Independent educational demo. Do not use for clinical production.
+FROM tomcat:10.1-jdk17-temurin-noble AS tomcat-base
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 COPY pom.xml ./
 COPY src/ ./src/
 RUN mvn -B -ntp clean package && test -s target/odontosync.war
+# Precompile only entry views with the exact Jasper version of the runtime.
+COPY --from=tomcat-base /usr/local/tomcat/lib/ /opt/odontosync-jasper/lib/
+COPY --from=tomcat-base /usr/local/tomcat/bin/tomcat-juli.jar /opt/odontosync-jasper/bin/tomcat-juli.jar
+COPY --from=tomcat-base /usr/local/tomcat/conf/ /opt/odontosync-jasper/conf/
+COPY scripts/precompile-jsp.sh /build/precompile-jsp.sh
+RUN sed -i 's/\r$//' /build/precompile-jsp.sh && sh /build/precompile-jsp.sh
 
 # Ubuntu Noble supplies MySQL 8.0, matching the existing local demo.
-FROM tomcat:10.1-jdk17-temurin-noble
+FROM tomcat-base
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mysql-server-core-8.0 mysql-client-core-8.0 \
     && rm -rf /var/lib/apt/lists/* \

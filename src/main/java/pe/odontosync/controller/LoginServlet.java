@@ -12,6 +12,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pe.odontosync.User;
+import pe.odontosync.config.PerformanceLog;
+import static pe.odontosync.config.PerformanceLog.Stage.*;
 import pe.odontosync.security.AccountIdentity;
 import pe.odontosync.dao.JdbcUsuarioDAO;
 import pe.odontosync.mail.SmtpLoginOtpMailer;
@@ -66,7 +68,10 @@ public final class LoginServlet extends HttpServlet {
 
         char[] password = submitted.toCharArray();
         try {
-            User user = authService.verifyFirstFactor(email, password);
+            long stage = PerformanceLog.start();
+            User user;
+            try { user = authService.verifyFirstFactor(email, password); }
+            finally { PerformanceLog.end(LOGIN_FIRST_FACTOR, stage); }
             if (user == null) {
                 ATTEMPTS.recordFailure(attemptKey);
                 AuditLog.loginFailure(email, req.getRemoteAddr());
@@ -79,12 +84,18 @@ public final class LoginServlet extends HttpServlet {
                 return;
             }
 
-            String recipient=identities.otpRecipient(user);
+            stage = PerformanceLog.start();
+            String recipient;
+            try { recipient = identities.otpRecipient(user); }
+            finally { PerformanceLog.end(LOGIN_RECIPIENT, stage); }
             if(recipient==null) {
                 error(req,res,403,"Tu cuenta necesita un correo de seguridad registrado. Contacta al administrador.");
                 return;
             }
-            var challenge = otpService.issue(user, recipient);
+            stage = PerformanceLog.start();
+            pe.odontosync.model.LoginOtpChallenge challenge;
+            try { challenge = otpService.issue(user, recipient); }
+            finally { PerformanceLog.end(LOGIN_MAIL, stage); }
             ATTEMPTS.recordSuccess(attemptKey);
             LoginSessions.beginSecondFactor(req, challenge);
 

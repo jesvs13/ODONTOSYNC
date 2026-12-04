@@ -2,6 +2,8 @@
 !pom.xml
 !src/
 !src/**
+!scripts/
+!scripts/precompile-jsp.sh
 !demo/
 !demo/cloud/
 !demo/cloud/start-demo.sh

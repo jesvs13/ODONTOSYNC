@@ -1,12 +1,19 @@
 # Stage 1: compile and run Maven tests on the build server.
+FROM tomcat:10.1-jdk17-temurin AS tomcat-base
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 COPY pom.xml ./
 COPY src/ ./src/
 RUN mvn -B -ntp clean package && test -s target/odontosync.war
+# Precompile only entry views with the exact Jasper version of the runtime.
+COPY --from=tomcat-base /usr/local/tomcat/lib/ /opt/odontosync-jasper/lib/
+COPY --from=tomcat-base /usr/local/tomcat/bin/tomcat-juli.jar /opt/odontosync-jasper/bin/tomcat-juli.jar
+COPY --from=tomcat-base /usr/local/tomcat/conf/ /opt/odontosync-jasper/conf/
+COPY scripts/precompile-jsp.sh /build/precompile-jsp.sh
+RUN sed -i 's/\r$//' /build/precompile-jsp.sh && sh /build/precompile-jsp.sh
 
 # Stage 2: Tomcat runtime. No database or email credentials in the image.
-FROM tomcat:10.1-jdk17-temurin
+FROM tomcat-base
 RUN mkdir -p /var/lib/odontosync/radiografias \
     && chown -R 10001:10001 "$CATALINA_HOME" /var/lib/odontosync
 # Recognise HTTPS at the reverse proxy; use the ingress client address header.

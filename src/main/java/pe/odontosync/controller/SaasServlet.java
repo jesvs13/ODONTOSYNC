@@ -7,6 +7,8 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 import pe.odontosync.User;
+import pe.odontosync.config.PerformanceLog;
+import static pe.odontosync.config.PerformanceLog.Stage.*;
 import pe.odontosync.dao.JdbcReporteDAO;
 import pe.odontosync.security.*;
 import pe.odontosync.service.*;
@@ -23,7 +25,11 @@ public final class SaasServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");res.setHeader("Cache-Control","no-store");
         try{
             LocalDate today=SaasService.today();LocalDate from=req.getParameter("from")==null?today.minusMonths(5).withDayOfMonth(1):LocalDate.parse(req.getParameter("from"));LocalDate to=req.getParameter("to")==null?today:LocalDate.parse(req.getParameter("to"));
-            var snapshot=service.load(u,from,to);String export=req.getParameter("export");
+            long stage=PerformanceLog.start();
+            pe.odontosync.model.SaasSnapshot snapshot;
+            try { snapshot=service.load(u,from,to); }
+            finally { PerformanceLog.end(SAAS_DATA,stage); }
+            String export=req.getParameter("export");
             if(export!=null){if(!Set.of("pdf","xlsx").contains(export)){res.sendError(400);return;}var report="ux".equals(section(req))?HeartReports.report(snapshot,new pe.odontosync.dao.JdbcHeartDAO().load(u,from,to)):service.report(snapshot);byte[] bytes="pdf".equals(export)?new DashboardPdfService().generate(report):new ReporteExcelService(new JdbcReporteDAO()).exportDashboard(report);res.setContentType("pdf".equals(export)?"application/pdf":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition","attachment; filename=odontosync_saas_"+today+"."+export);res.setContentLength(bytes.length);res.getOutputStream().write(bytes);AuditLog.reportExported(u,"saas."+export);return;}
             HttpSession session=req.getSession(false);req.setAttribute("flash",session.getAttribute("saasFlash"));req.setAttribute("error",session.getAttribute("saasError"));session.removeAttribute("saasFlash");session.removeAttribute("saasError");
             if("clientes".equals(section(req)))AccountCreationView.prepare(req,"saas");
@@ -31,7 +37,9 @@ public final class SaasServlet extends HttpServlet {
                 try { req.setAttribute("heart",new pe.odontosync.dao.JdbcHeartDAO().load(u,from,to)); }
                 catch(SQLException ex) { AppLog.warn("No se pudo consultar HEART UX."); req.setAttribute("heartUnavailable",true); }
             }
-            req.setAttribute("user",u);req.setAttribute("snapshot",snapshot);req.setAttribute("section",section(req));req.setAttribute("csrf",CsrfTokens.ensure(session));req.getRequestDispatcher("/WEB-INF/views/saas.jsp").forward(req,res);
+            req.setAttribute("user",u);req.setAttribute("snapshot",snapshot);req.setAttribute("section",section(req));req.setAttribute("csrf",CsrfTokens.ensure(session));stage=PerformanceLog.start();
+            try { req.getRequestDispatcher("/WEB-INF/views/saas.jsp").forward(req,res); }
+            finally { PerformanceLog.end(SAAS_VIEW,stage); }
         }catch(SecurityException ex){res.sendError(403);}catch(IllegalArgumentException|java.time.DateTimeException ex){res.sendError(400,"Período no válido.");}catch(SQLException ex){AppLog.error("No se pudo consultar el panel empresarial",ex);res.sendError(503,"No se pudo consultar el panel empresarial.");}
     }
     @Override protected void doPost(HttpServletRequest req,HttpServletResponse res)throws IOException,ServletException{

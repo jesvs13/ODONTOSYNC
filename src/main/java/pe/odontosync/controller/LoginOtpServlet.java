@@ -11,6 +11,8 @@ import java.sql.SQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pe.odontosync.User;
+import pe.odontosync.config.PerformanceLog;
+import static pe.odontosync.config.PerformanceLog.Stage.*;
 import pe.odontosync.dao.JdbcUsuarioDAO;
 import pe.odontosync.mail.SmtpLoginOtpMailer;
 import pe.odontosync.model.LoginOtpChallenge;
@@ -69,11 +71,13 @@ public final class LoginOtpServlet extends HttpServlet {
         }
 
         if (!challengeUsable(req,res,session,challenge)) return;
+        long stage = PerformanceLog.start();
         try {
             if(!identities.isCredentialCurrent(challenge.user()) || !java.util.Objects.equals(identities.otpRecipient(challenge.user()),challenge.email())) {
                 expire(req,res,"expirada");return;
             }
         } catch(SQLException ex) { res.sendError(503,"No se pudo verificar la cuenta.");return; }
+        finally { PerformanceLog.end(LOGIN_OTP_CHECK, stage); }
         if ("reenviar".equals(req.getParameter("accion"))) {
             resend(req, res, session, challenge);
             return;
@@ -93,7 +97,9 @@ public final class LoginOtpServlet extends HttpServlet {
         LoginOtpChallenge challenge = verification.challenge();
 
         if (verification.status() == LoginOtpStatus.VERIFIED) {
-            complete(req, res, challenge);
+            long stage = PerformanceLog.start();
+            try { complete(req, res, challenge); }
+            finally { PerformanceLog.end(LOGIN_OTP_COMPLETE, stage); }
             return;
         }
         if (verification.status() == LoginOtpStatus.EXPIRED) {

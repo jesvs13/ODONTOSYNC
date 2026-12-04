@@ -1,5 +1,8 @@
 package pe.odontosync.demo;
 
+import pe.odontosync.config.PerformanceLog;
+import static pe.odontosync.config.PerformanceLog.Stage.DEMO_ENTER;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -25,7 +28,11 @@ public final class DemoServlet extends HttpServlet {
         try{role=Role.valueOf(req.getParameter("role"));}catch(IllegalArgumentException|NullPointerException ex){res.sendError(400);return;}
         if(role==Role.SUPERADMIN){res.sendError(403);return;}
         try{
-            if(!DemoRuntime.enter(req,role)){res.setStatus(503);req.setAttribute("demoError","Todas las sesiones están ocupadas. Intenta ingresar más tarde.");doGet(req,res);return;}
+            long stage=PerformanceLog.start();
+            boolean entered;
+            try { entered=DemoRuntime.enter(req,role); }
+            finally { PerformanceLog.end(DEMO_ENTER,stage); }
+            if(!entered){res.setStatus(503);req.setAttribute("demoError","Todas las sesiones están ocupadas. Intenta ingresar más tarde.");doGet(req,res);return;}
             res.sendRedirect(req.getContextPath()+"/panel");
         }catch(SQLException|RuntimeException ex){getServletContext().log("Error al preparar perfil demo",ex);res.setStatus(503);req.setAttribute("demoError","No se pudo preparar el perfil. Si ya tenías una sesión, reiníciala.");doGet(req,res);}
     }

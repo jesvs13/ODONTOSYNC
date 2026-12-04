@@ -3,6 +3,8 @@
 !pom.xml
 !src/
 !src/**
+!scripts/
+!scripts/precompile-jsp.sh
 !Dockerfile
 !.dockerignore
 # Never send local credentials, generated files or editor files.
