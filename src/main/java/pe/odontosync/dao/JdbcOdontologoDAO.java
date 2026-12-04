@@ -191,7 +191,7 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
     }
     @Override public long create(long clinicId,String nombres,String apellidos,String correo,String telefono,String passwordHash,
         String colegiatura,LocalDate fechaIngreso,String estado,List<Long> especialidadIds,String dni,String contact) throws SQLException {
-        Connection cn = DatabaseConnection.getConnection();
+        Connection cn = DatabaseConnection.openDedicatedConnection();
         try {
             JdbcEspecialidadDAO.lockCatalog(cn, clinicId);
             cn.setAutoCommit(false);
@@ -258,7 +258,7 @@ public final class JdbcOdontologoDAO implements OdontologoDAO, OdontologoCrudDAO
         String telefono, String passwordHashOrNull, String colegiatura,
         LocalDate fechaIngreso, String estado, List<Long> especialidadIds
     ) throws SQLException {
-        Connection cn = DatabaseConnection.getConnection();
+        Connection cn = DatabaseConnection.openDedicatedConnection();
         try {
             JdbcEspecialidadDAO.lockCatalog(cn, clinicId);
             cn.setAutoCommit(false);

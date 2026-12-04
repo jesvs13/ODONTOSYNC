@@ -37,6 +37,13 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!-- Optional JDBC pooling; Java 17 / SLF4J 2 compatible. -->
+    <dependency>
+      <groupId>com.zaxxer</groupId>
+      <artifactId>HikariCP</artifactId>
+      <version>5.1.0</version>
+    </dependency>
+
     <!-- Semana 10: librerías Java aplicadas a casos reales de OdontoSync. -->
     <dependency>
       <groupId>com.google.guava</groupId>

@@ -17,6 +17,8 @@ import java.util.Objects;
 import pe.odontosync.dao.JdbcUsuarioDAO;
 import pe.odontosync.model.LoginOtpChallenge;
 import pe.odontosync.User;
+import pe.odontosync.config.PerformanceLog;
+import static pe.odontosync.config.PerformanceLog.Stage.*;
 import pe.odontosync.Role;
 
 /**
@@ -120,6 +122,7 @@ public final class AccessFilter implements Filter {
                 if (challenge != null) principal = challenge.user();
             }
             if (principal != null) {
+                long credentialStarted = PerformanceLog.start();
                 try {
                     if (!credentials.isCurrent(principal)) {
                         session.invalidate();
@@ -130,7 +133,7 @@ public final class AccessFilter implements Filter {
                     AppLog.error("No se pudo comprobar la vigencia de la credencial", ex);
                     res.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE, "No se pudo verificar la sesión.");
                     return;
-                }
+                } finally { PerformanceLog.end(ACCESS_CREDENTIAL, credentialStarted); }
             }
         }
 
@@ -157,6 +160,7 @@ public final class AccessFilter implements Filter {
             AuditLog.accessDenied(current, path); res.sendError(403); return;
         }
         if (privateRoute && current != null && current.role()!=Role.SUPERADMIN && !"/logout".equals(path) && !"/cambiar-password".equals(path)) {
+            long subscriptionStarted = PerformanceLog.start();
             try {
                 var subscription = subscriptions.load(current.clinicId());
                 req.setAttribute("subscriptionStatus", subscription);
@@ -174,17 +178,23 @@ public final class AccessFilter implements Filter {
             } catch (SQLException ex) {
                 AppLog.error("No se pudo verificar la suscripción",ex);
                 res.sendError(503,"No se pudo verificar la suscripción."); return;
-            }
+            } finally { PerformanceLog.end(ACCESS_SUBSCRIPTION, subscriptionStarted); }
         }
-        chain.doFilter(req, res);
+        if (privateRoute) {
+            long controllerStarted = PerformanceLog.start();
+            try { chain.doFilter(req, res); }
+            finally { PerformanceLog.end(PROTECTED_CONTROLLER, controllerStarted); }
+        } else { chain.doFilter(req, res); }
         // Telemetry runs only after existing session checks and authorized controllers.
         if (pe.odontosync.service.HeartTelemetry.clinical(current)) {
+            long telemetryStarted = PerformanceLog.start();
             try {
                 if ("GET".equals(req.getMethod()) && res.getStatus()==200)
                     pe.odontosync.service.HeartTelemetry.activity(req,current,path);
                 if ("POST".equals(req.getMethod()))
                     pe.odontosync.service.HeartTelemetry.finish(req,current,path);
             } catch (RuntimeException ex) { AppLog.warn("No se pudo registrar actividad HEART."); }
+            finally { if (privateRoute) PerformanceLog.end(HEART_TELEMETRY, telemetryStarted); }
         }
     }
 }

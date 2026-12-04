@@ -153,8 +153,8 @@ public final class JdbcEspecialidadDAO implements EspecialidadCrudDAO {
         requireClinic(clinicId);
         // GET_LOCK serializa altas y cambios de nombre de una misma clínica incluso
         // cuando su catálogo propio todavía está vacío. DatabaseConnection abre una
-        // conexión física (sin pool); al cerrarla MySQL libera el bloqueo de sesión.
-        try (Connection c = DatabaseConnection.getConnection()) {
+        // conexión física dedicada; al cerrarla MySQL libera el bloqueo de sesión.
+        try (Connection c = DatabaseConnection.openDedicatedConnection()) {
             lockCatalog(c, clinicId);
             c.setAutoCommit(false);
             try {

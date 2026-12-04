@@ -39,6 +39,11 @@ public final class StartupWarmup implements ServletContextListener {
         if (warmBrevo(env)) runStep(WARMUP_BREVO_CLIENT, BrevoMailer::warmUpClient);
     }
 
+    @Override
+    public void contextDestroyed(ServletContextEvent event) {
+        DatabaseConnection.closePool();
+    }
+
     private static void warmDatabase() throws Exception {
         try (Connection connection = DatabaseConnection.openWarmupConnection();
              Statement statement = connection.createStatement()) {
