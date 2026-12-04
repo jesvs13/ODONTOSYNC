@@ -38,8 +38,8 @@ if (users != null) {
   </div>
 </div>
 
-<% if (success != null) { %><div class="alert success"><%= Html.escape(success) %></div><% } %>
-<% if (error != null) { %><div class="alert danger"><%= Html.escape(error) %></div><% } %>
+<% if (success != null) { %><div class="alert success" data-operation-alert="success"><%= Html.escape(success) %></div><% } %>
+<% if (error != null) { %><div class="alert danger" data-operation-alert="error"><%= Html.escape(error) %></div><% } %>
 
 <section class="users-kpis" aria-label="Resumen de usuarios">
   <article>
@@ -310,7 +310,7 @@ if (users != null) {
 </dialog>
 
 
-<script src="<%= Html.escape(base) %>/js/usuarios-ui.js?v=20261202-activation" defer></script>
+<script src="<%= Html.escape(base) %>/js/usuarios-ui.js?v=20261204-alertas1" defer></script>
 <script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261203-7.1" defer></script>
-<script src="<%= Html.escape(base) %>/js/account-create-ui.js?v=20261202-43" defer></script>
+<script src="<%= Html.escape(base) %>/js/account-create-ui.js?v=20261204-alertas1" defer></script>
 <%@ include file="layout-bottom.jspf" %>

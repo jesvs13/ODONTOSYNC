@@ -46,5 +46,5 @@ document.addEventListener('DOMContentLoaded',()=>{
         const update=()=>dialog.querySelectorAll('[data-block-time]').forEach(label=>{const hide=type.value==='dia';label.hidden=hide;const input=label.querySelector('input');input.disabled=hide;input.required=!hide;});
         type.addEventListener('change',update);update();
     }
-    document.querySelectorAll('[data-cancel-block]').forEach(form=>form.addEventListener('submit',e=>{if(!window.confirm('¿Cancelar este bloqueo y volver a habilitar su intervalo según el horario activo?'))e.preventDefault();}));
+    document.querySelectorAll('[data-cancel-block]').forEach(form=>form.addEventListener('submit',e=>{const message='¿Cancelar este bloqueo y volver a habilitar su intervalo según el horario activo?';if(window.OdontoAlerts)window.OdontoAlerts.confirmSubmit(form,e,message);else if(!window.confirm(message))e.preventDefault();}));
 });

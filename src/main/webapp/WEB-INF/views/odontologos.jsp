@@ -28,8 +28,8 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
   </div>
 </div>
 
-<% if (!openCatalog && success != null) { %><div class="alert success"><%= Html.escape(success) %></div><% } %>
-<% if (!openCatalog && error != null) { %><div class="alert danger"><%= Html.escape(error) %></div><% } %>
+<% if (!openCatalog && success != null) { %><div class="alert success" data-operation-alert="success"><%= Html.escape(success) %></div><% } %>
+<% if (!openCatalog && error != null) { %><div class="alert danger" data-operation-alert="error"><%= Html.escape(error) %></div><% } %>
 
 <section class="patient-toolbar dentist-toolbar">
   <form class="patient-search" action="<%= Html.escape(base) %>/odontologos" method="get">
@@ -137,8 +137,8 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
     <div><p class="specialty-eyebrow">CATÁLOGO CLÍNICO</p><h2 id="specialty-title">Gestionar especialidades</h2><p>Administra las especialidades disponibles en tu clínica.</p></div>
     <button class="btn secondary" type="button" data-close-specialty-dialog>Cerrar</button>
   </div>
-  <% if (openCatalog && success != null) { %><div class="alert success" role="status"><%= Html.escape(success) %></div><% } %>
-  <% if (openCatalog && error != null) { %><div class="alert danger" role="alert"><%= Html.escape(error) %></div><% } %>
+  <% if (openCatalog && success != null) { %><div class="alert success" data-operation-alert="success" role="status"><%= Html.escape(success) %></div><% } %>
+  <% if (openCatalog && error != null) { %><div class="alert danger" data-operation-alert="error" role="alert"><%= Html.escape(error) %></div><% } %>
   <div class="specialty-metrics">
     <div><span>Total</span><strong><%= catalog.size() %></strong></div>
     <div><span>Activas</span><strong><%= activeCatalogCount %></strong></div>
@@ -226,5 +226,5 @@ Set<Long> selectedSpecialties = editing ? new HashSet<>(edit.especialidadIds()) 
 
 <script src="<%= Html.escape(base) %>/js/odontologos-dialog.js?v=20261127-issue37-84" defer></script>
 <script src="<%= Html.escape(base) %>/js/correo-institucional-ui.js?v=20261203-7.1" defer></script>
-<script src="<%= Html.escape(base) %>/js/account-create-ui.js?v=20261202-43" defer></script>
+<script src="<%= Html.escape(base) %>/js/account-create-ui.js?v=20261204-alertas1" defer></script>
 <%@ include file="layout-bottom.jspf" %>

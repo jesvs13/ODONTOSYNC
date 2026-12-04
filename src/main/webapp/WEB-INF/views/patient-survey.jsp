@@ -1,9 +1,10 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="pe.odontosync.Html" %>
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu opinión | OdontoSync</title><link rel="stylesheet" href="<%= Html.escape(request.getContextPath()) %>/css/patient-survey.css?v=1"></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu opinión | OdontoSync</title><link rel="stylesheet" href="<%= Html.escape(request.getContextPath()) %>/css/patient-survey.css?v=1"><%@ include file="operation-alerts.jspf" %>
+</head><body>
 <main class="public-survey"><header><img src="<%= Html.escape(request.getContextPath()) %>/brand/logo-sidebar.svg" alt="OdontoSync"><h1>Tu opinión nos importa</h1><p>Ayúdanos a mejorar la calidad de la atención.</p></header>
-<% if(Boolean.TRUE.equals(request.getAttribute("surveyDone"))){ %><section class="survey-panel" role="status"><h2>¡Gracias por tu opinión!</h2><p>Tu respuesta se registró correctamente. Ya puedes cerrar esta página.</p></section><% }else{ %>
-<% if(request.getAttribute("surveyError")!=null){ %><p class="survey-error" role="alert"><%= Html.escape((String)request.getAttribute("surveyError")) %></p><% } %>
+<% if(Boolean.TRUE.equals(request.getAttribute("surveyDone"))){ %><section class="survey-panel" role="status" data-operation-alert="success" data-operation-keep="true"><h2>¡Gracias por tu opinión!</h2><p>Tu respuesta se registró correctamente. Ya puedes cerrar esta página.</p></section><% }else{ %>
+<% if(request.getAttribute("surveyError")!=null){ %><p class="survey-error" data-operation-alert="error" role="alert"><%= Html.escape((String)request.getAttribute("surveyError")) %></p><% } %>
 <form class="survey-panel" method="post" action="<%= Html.escape(request.getContextPath()) %>/encuesta" id="patientSurveyForm">
 <input type="hidden" name="csrf" value="<%= Html.escape((String)session.getAttribute("csrf")) %>"><input type="hidden" name="token" id="patientSurveyToken" value="<%= Html.escape("POST".equals(request.getMethod()) ? request.getParameter("token") : "") %>">
 <p>Participar es voluntario. No se solicitan nombres, diagnósticos ni datos de contacto. La invitación está asociada a tu cita y la clínica consulta resultados agregados.</p>

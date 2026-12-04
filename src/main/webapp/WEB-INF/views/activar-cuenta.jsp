@@ -13,6 +13,7 @@ String error = (String) request.getAttribute("error");
   <title>Activar cuenta | OdontoSync</title>
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
+<%@ include file="operation-alerts.jspf" %>
 </head>
 <body>
   <main class="login-screen">
@@ -22,7 +23,7 @@ String error = (String) request.getAttribute("error");
       <div class="divider"></div>
       <h1>Establece tu contraseña</h1>
       <p class="muted">Por seguridad, debes cambiar tu contraseña temporal antes de ingresar al sistema.</p>
-      <% if (error != null) { %><p class="alert danger" role="alert"><%= Html.escape(error) %></p><% } %>
+      <% if (error != null) { %><p class="alert danger" data-operation-alert="error" role="alert"><%= Html.escape(error) %></p><% } %>
       <form action="<%= Html.escape(base) %>/cambiar-password" method="post">
         <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">
         <label for="clave_actual">Contraseña temporal actual</label>

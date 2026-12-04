@@ -42,8 +42,8 @@ boolean editing = edit != null;
   </div>
 </div>
 
-<% if (success != null) { %><div class="alert success"><%= Html.escape(success) %></div><% } %>
-<% if (error != null) { %><div class="alert danger"><%= Html.escape(error) %></div><% } %>
+<% if (success != null) { %><div class="alert success" data-operation-alert="success"><%= Html.escape(success) %></div><% } %>
+<% if (error != null) { %><div class="alert danger" data-operation-alert="error"><%= Html.escape(error) %></div><% } %>
 
 <% if (file == null) { %>
 <section class="patient-toolbar">

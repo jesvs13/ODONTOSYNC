@@ -52,8 +52,8 @@ if (appointments != null) for (CitaDetalle x : appointments) {
   <% } %>
 </div>
 
-<% if (success != null) { %><div class="alert success"><%= Html.escape(success) %></div><% } %>
-<% if (error != null) { %><div class="alert danger"><%= Html.escape(error) %></div><% } %>
+<% if (success != null) { %><div class="alert success" data-operation-alert="success"><%= Html.escape(success) %></div><% } %>
+<% if (error != null) { %><div class="alert danger" data-operation-alert="error"><%= Html.escape(error) %></div><% } %>
 
 <section class="agenda-summary agenda-summary-compact">
   <div><span>Resultados</span><strong><%= appointments == null ? 0 : appointments.size() %></strong></div>
@@ -406,6 +406,6 @@ if (appointments != null) for (CitaDetalle x : appointments) {
 <% } %>
 
 
-<script src="<%= Html.escape(base) %>/js/agenda.js?v=20261130-p97" defer></script>
+<script src="<%= Html.escape(base) %>/js/agenda.js?v=20261204-alertas1" defer></script>
 <script src="<%= Html.escape(base) %>/js/agenda-calendar.js?v=20261130-p97" defer></script>
 <%@ include file="layout-bottom.jspf" %>

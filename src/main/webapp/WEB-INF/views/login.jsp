@@ -16,6 +16,7 @@ String verification = request.getParameter("verificacion");
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
+<%@ include file="operation-alerts.jspf" %>
 </head>
 <body>
   <main class="login-screen">
@@ -24,10 +25,10 @@ String verification = request.getParameter("verificacion");
       <p class="muted login-subtitle">Sistema de gestión para clínicas odontológicas</p>
       <div class="divider"></div>
       <h1>Iniciar sesión</h1>
-      <% if (error != null) { %><p class="alert danger" role="alert"><%= Html.escape(error) %></p><% } %>
-      <% if (passwordResetDone) { %><p class="alert success" role="status">Contraseña restablecida correctamente. Ya puedes iniciar sesión.</p><% } %>
-      <% if ("expirada".equals(verification)) { %><p class="alert danger" role="alert">El código de seguridad venció. Inicia sesión nuevamente.</p><% } %>
-      <% if ("bloqueada".equals(verification)) { %><p class="alert danger" role="alert">La verificación fue bloqueada por demasiados códigos incorrectos. Inicia sesión nuevamente.</p><% } %>
+      <% if (error != null) { %><p class="alert danger" data-operation-alert="error" role="alert"><%= Html.escape(error) %></p><% } %>
+      <% if (passwordResetDone) { %><p class="alert success" data-operation-alert="success" role="status">Contraseña restablecida correctamente. Ya puedes iniciar sesión.</p><% } %>
+      <% if ("expirada".equals(verification)) { %><p class="alert danger" data-operation-alert="error" role="alert">El código de seguridad venció. Inicia sesión nuevamente.</p><% } %>
+      <% if ("bloqueada".equals(verification)) { %><p class="alert danger" data-operation-alert="error" role="alert">La verificación fue bloqueada por demasiados códigos incorrectos. Inicia sesión nuevamente.</p><% } %>
       <form action="<%= Html.escape(base) %>/login" method="post">
         <label for="usuario">Nombre de usuario</label>
         <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="150" placeholder="Ingresa tu usuario">

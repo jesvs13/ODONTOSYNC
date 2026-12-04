@@ -14,7 +14,7 @@
   </div>
 
   <% if (recipeFixedCita == 0 && recipeAppointments.isEmpty() && request.getAttribute("recipeDraftError") != null) { %>
-    <div class="alert danger" role="alert"><%= Html.escape((String) request.getAttribute("recipeDraftError")) %></div>
+    <div class="alert danger" data-operation-alert="error" role="alert"><%= Html.escape((String) request.getAttribute("recipeDraftError")) %></div>
   <% } %>
   <div class="consultation-timeline clinical-timeline-scroll">
     <% { List<RecetaResumen> recipeList = patientRecipes; %>
@@ -82,7 +82,7 @@
       String draftError = (String) request.getAttribute("recipeDraftError");
     %>
     <% if (draftError != null) { %>
-      <div class="alert danger span-2" role="alert"><%= Html.escape(draftError) %></div>
+      <div class="alert danger span-2" data-operation-alert="error" role="alert"><%= Html.escape(draftError) %></div>
     <% } %>
     <div class="recipe-items-heading span-2">
       <div><strong>Medicamentos prescritos</strong><small>Completa la prescripción de cada medicamento.</small></div>

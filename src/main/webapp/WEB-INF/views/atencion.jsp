@@ -32,8 +32,8 @@ if (patientWhatsappNumber.length() == 9 && patientWhatsappNumber.startsWith("9")
   </div>
 </div>
 
-<% if (success != null) { %><div class="alert success"><%= Html.escape(success) %></div><% } %>
-<% if (error != null) { %><div class="alert danger"><%= Html.escape(error) %></div><% } %>
+<% if (success != null) { %><div class="alert success" data-operation-alert="success" data-operation-skip-if-attention="true"><%= Html.escape(success) %></div><% } %>
+<% if (error != null) { %><div class="alert danger" data-operation-alert="error"><%= Html.escape(error) %></div><% } %>
 
 <section class="clinical-context-card">
   <div class="clinical-patient-head">

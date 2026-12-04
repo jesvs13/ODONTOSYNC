@@ -15,6 +15,7 @@ boolean usableForm = error == null || (token != null && token.length() == 43);
   <title>Establecer contraseña | OdontoSync</title>
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
+<%@ include file="operation-alerts.jspf" %>
 </head>
 <body>
   <main class="login-screen">
@@ -24,7 +25,7 @@ boolean usableForm = error == null || (token != null && token.length() == 43);
       <div class="divider"></div>
       <h1>Establecer contraseña</h1>
 
-      <% if (error != null) { %><p class="alert danger" role="alert"><%= Html.escape(error) %></p><% } %>
+      <% if (error != null) { %><p class="alert danger" data-operation-alert="error" role="alert"><%= Html.escape(error) %></p><% } %>
 
       <% if (usableForm) { %>
       <form action="<%= Html.escape(base) %>/restablecer-password" method="post">

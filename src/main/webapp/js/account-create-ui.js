@@ -31,6 +31,7 @@
     reload.addEventListener('click', refresh);
     form.before(error, reload);
     reload.focus();
+    window.OdontoAlerts?.show(error.textContent, 'error');
   }
 
   form.addEventListener('submit', async event => {

@@ -65,6 +65,7 @@
       submit.disabled = true;
       document.querySelectorAll('[data-user-reset-form] button').forEach(button => { button.disabled = true; });
       reload.focus();
+      window.OdontoAlerts?.show(error.textContent, 'error');
     };
     document.querySelectorAll('[data-user-reset-form]').forEach(form => {
       form.addEventListener('submit', event => {
@@ -146,10 +147,9 @@
 
   document.querySelectorAll('[data-user-delete-form]').forEach((form) => {
     form.addEventListener('submit', (event) => {
-      const confirmed = window.confirm(
-        '¿Eliminar esta cuenta? Si tiene movimientos o pagos asociados, OdontoSync impedirá la eliminación y deberás cambiarla a INACTIVO.'
-      );
-      if (!confirmed) event.preventDefault();
+      const message = '¿Eliminar esta cuenta? Si tiene movimientos o pagos asociados, OdontoSync impedirá la eliminación y deberás cambiarla a INACTIVO.';
+      if (window.OdontoAlerts) window.OdontoAlerts.confirmSubmit(form, event, message);
+      else if (!window.confirm(message)) event.preventDefault();
     });
   });
 })();

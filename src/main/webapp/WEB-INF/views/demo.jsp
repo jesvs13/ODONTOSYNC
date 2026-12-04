@@ -1,11 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="pe.odontosync.Html,java.util.List" %>
 <% String base=request.getContextPath(); String csrf=(String)request.getAttribute("csrf"); boolean active=Boolean.TRUE.equals(request.getAttribute("demoActive")); %>
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demostración | OdontoSync</title><link rel="stylesheet" href="<%=Html.escape(base)%>/css/demo.css"></head>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demostración | OdontoSync</title><link rel="stylesheet" href="<%=Html.escape(base)%>/css/demo.css"><%@ include file="operation-alerts.jspf" %>
+</head>
 <body class="demo-page"><main class="demo-main"><header><img src="<%=Html.escape(base)%>/brand/logo-login.svg" alt="OdontoSync"><span class="demo-tag">ENTORNO DE DEMOSTRACIÓN</span></header>
 <h1>Conoce OdontoSync desde dentro</h1><p>Prueba el sistema original con datos ficticios. Elige un perfil; puedes cambiarlo conservando tu propia sesión.</p>
 <div class="demo-notice"><strong>Usa únicamente datos ficticios.</strong> Tus datos de prueba se eliminan al reiniciar o cerrar sesión, tras 20 minutos de inactividad o al alcanzar 45 minutos. Los correos se simulan; las cargas de archivos y la administración empresarial están deshabilitadas.</div>
-<% if(request.getAttribute("demoError")!=null){ %><p role="alert" class="demo-error"><%=Html.escape(String.valueOf(request.getAttribute("demoError")))%></p><% } %>
+<% if(request.getAttribute("demoError")!=null){ %><p role="alert" class="demo-error" data-operation-alert="error"><%=Html.escape(String.valueOf(request.getAttribute("demoError")))%></p><% } %>
 <section class="demo-grid" aria-label="Perfiles de demostración">
 <% String[][] roles={{"ADMINISTRADOR","Administrador","Gestiona pacientes, personal, inventario, finanzas y dashboard."},{"RECEPCIONISTA","Recepción","Coordina la agenda, pacientes y pagos."},{"ODONTOLOGO","Odontólogo","Consulta tu agenda, historias clínicas y atenciones."}};for(String[] role:roles){ %>
 <article><h2><%=Html.escape(role[1])%></h2><p><%=Html.escape(role[2])%></p><form action="<%=Html.escape(base)%>/demo" method="post"><input type="hidden" name="csrf" value="<%=Html.escape(csrf)%>"><input type="hidden" name="role" value="<%=Html.escape(role[0])%>"><button type="submit">Entrar como <%=Html.escape(role[1])%></button></form></article><% } %></section>

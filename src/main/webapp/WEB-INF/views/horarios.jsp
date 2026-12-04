@@ -34,8 +34,8 @@ DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", new Local
   </div>
 </div>
 
-<% if (success != null) { %><div class="alert success"><%= Html.escape(success) %></div><% } %>
-<% if (error != null) { %><div class="alert danger"><%= Html.escape(error) %></div><% } %>
+<% if (success != null) { %><div class="alert success" data-operation-alert="success"><%= Html.escape(success) %></div><% } %>
+<% if (error != null) { %><div class="alert danger" data-operation-alert="error"><%= Html.escape(error) %></div><% } %>
 
 <% if (canManage) { %>
 <dialog class="crud-card crud-dialog schedule-dialog"
@@ -200,5 +200,5 @@ DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", new Local
   </div>
 </section>
 
-<script src="<%= Html.escape(base) %>/js/horarios-dialog.js?v=20261130-p97" defer></script>
+<script src="<%= Html.escape(base) %>/js/horarios-dialog.js?v=20261204-alertas1" defer></script>
 <%@ include file="layout-bottom.jspf" %>

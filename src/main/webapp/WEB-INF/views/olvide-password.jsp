@@ -14,6 +14,7 @@ String base = request.getContextPath();
   <title>Recuperar contraseña | OdontoSync</title>
   <link rel="icon" type="image/svg+xml" href="<%= Html.escape(base) %>/brand/favicon.svg">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
+<%@ include file="operation-alerts.jspf" %>
 </head>
 <body>
   <main class="login-screen">
@@ -24,8 +25,8 @@ String base = request.getContextPath();
       <h1>¿Olvidaste tu contraseña?</h1>
       <p class="reset-help">Ingresa el correo registrado. Por seguridad, mostraremos el mismo resultado exista o no una cuenta.</p>
 
-      <% if (error != null) { %><p class="alert danger" role="alert"><%= Html.escape(error) %></p><% } %>
-      <% if (success != null) { %><p class="alert success" role="status"><%= Html.escape(success) %></p><% } %>
+      <% if (error != null) { %><p class="alert danger" data-operation-alert="error" role="alert"><%= Html.escape(error) %></p><% } %>
+      <% if (success != null) { %><p class="alert success" data-operation-alert="success" role="status"><%= Html.escape(success) %></p><% } %>
 
       <form action="<%= Html.escape(base) %>/olvide-password" method="post">
         <input type="hidden" name="csrf" value="<%= Html.escape(csrf) %>">

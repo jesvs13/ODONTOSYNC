@@ -17,6 +17,7 @@ String base = request.getContextPath();
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
+<%@ include file="operation-alerts.jspf" %>
 </head>
 <body>
   <main class="login-screen">
@@ -37,10 +38,10 @@ String base = request.getContextPath();
       </p>
 
       <% if (error != null) { %>
-        <p class="alert danger" role="alert"><%= Html.escape(error) %></p>
+        <p class="alert danger" data-operation-alert="error" role="alert"><%= Html.escape(error) %></p>
       <% } %>
       <% if (success != null) { %>
-        <p class="alert success" role="status"><%= Html.escape(success) %></p>
+        <p class="alert success" data-operation-alert="success" role="status"><%= Html.escape(success) %></p>
       <% } %>
 
       <form action="<%= Html.escape(base) %>/verificar-login" method="post">

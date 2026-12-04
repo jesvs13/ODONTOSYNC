@@ -157,8 +157,8 @@
   pd.addEventListener('cancel',e=>{if(pf.querySelector('[type=submit]').disabled)e.preventDefault();});
   pf.addEventListener('submit',async e=>{e.preventDefault();const submit=pf.querySelector('[type=submit]');if(submit.disabled)return;submit.disabled=true;msg.textContent='Registrando paciente…';
     try {const data=new URLSearchParams(new FormData(pf));const r=await fetch(pf.action,{method:'POST',body:data});const body=await r.text();
-      if(r.status!==201||!/^\d+$/.test(body.trim())){msg.textContent=r.headers.get('content-type')?.startsWith('text/plain')&&!r.redirected?body:'No se pudo confirmar el registro. Verifica la sesión o consulta Pacientes antes de repetir.';return;}
-      const option=new Option(`${data.get('nombres')} ${data.get('apellidos')} · ${data.get('numero_documento')}`,body.trim(),true,true);patient.add(option);search.value='';search.dispatchEvent(new Event('input'));patient.dispatchEvent(new Event('change'));feedback.textContent='Paciente registrado y seleccionado. Su ficha se conserva aunque canceles la cita.';pf.reset();pd.close();
-    }catch(e){msg.textContent='No se pudo confirmar el registro. Consulta Pacientes antes de repetir.';}finally{submit.disabled=false;}
+      if(r.status!==201||!/^\d+$/.test(body.trim())){msg.textContent=r.headers.get('content-type')?.startsWith('text/plain')&&!r.redirected?body:'No se pudo confirmar el registro. Verifica la sesión o consulta Pacientes antes de repetir.';window.OdontoAlerts?.show(msg.textContent,'error');return;}
+      const option=new Option(`${data.get('nombres')} ${data.get('apellidos')} · ${data.get('numero_documento')}`,body.trim(),true,true);patient.add(option);search.value='';search.dispatchEvent(new Event('input'));patient.dispatchEvent(new Event('change'));feedback.textContent='Paciente registrado y seleccionado. Su ficha se conserva aunque canceles la cita.';pf.reset();pd.close();window.OdontoAlerts?.show(feedback.textContent,'success');
+    }catch(e){msg.textContent='No se pudo confirmar el registro. Consulta Pacientes antes de repetir.';window.OdontoAlerts?.show(msg.textContent,'error');}finally{submit.disabled=false;}
   });
 })();

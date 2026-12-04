@@ -3,7 +3,7 @@
 <%@ include file="layout-top.jspf" %>
 <link rel="stylesheet" href="<%= Html.escape(base) %>/css/dashboard-analytics.css?v=20261202-f3">
 <section class="analytics-heading"><div><h1>Encuestas de pacientes</h1><p>Genera una invitación para cada cita atendida.</p></div></section>
-<% if(request.getAttribute("surveyError")!=null){ %><div class="analytics-alert" role="alert"><%= Html.escape((String)request.getAttribute("surveyError")) %></div><% } %>
+<% if(request.getAttribute("surveyError")!=null){ %><div class="analytics-alert" data-operation-alert="error" role="alert"><%= Html.escape((String)request.getAttribute("surveyError")) %></div><% } %>
 <% if(request.getAttribute("surveyLink")!=null){ %>
 <section class="survey-panel"><h2>Enlace de encuesta</h2><p>Comparte este enlace solo con el paciente. Válido por siete días y una respuesta.</p><label for="surveyLink">Enlace individual</label><input id="surveyLink" class="survey-link" readonly value="<%= Html.escape((String)request.getAttribute("surveyLink")) %>"><button class="analytics-filter-button" type="button" id="copySurvey">Copiar enlace</button><p id="copySurveyStatus" role="status"></p></section>
 <% } %>

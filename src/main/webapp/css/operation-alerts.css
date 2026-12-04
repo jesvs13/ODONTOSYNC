@@ -1,0 +1,18 @@
+/* Shared, accessible, responsive dialogs for operation results. */
+.oa-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:28px 26px 24px;border:0;border-radius:20px;background:#fff;color:#14344a;box-shadow:0 24px 80px #0d29494d;text-align:center;font:400 15px/1.55 system-ui,sans-serif;isolation:isolate}
+.oa-dialog::backdrop{background:rgba(11,35,53,.56)}
+.oa-dialog[open]{animation:oa-appear .16s ease-out}
+.oa-dialog .oa-icon{display:grid;place-items:center;width:68px;height:68px;border:3px solid #a8e4cb;border-radius:50%;margin:0 auto 14px;color:#16855b;background:#effaf5;font-size:38px;font-weight:600;line-height:1}
+.oa-dialog[data-kind="error"] .oa-icon{color:#bd3c46;border-color:#f1b9be;background:#fff2f3}
+.oa-dialog[data-kind="warning"] .oa-icon{color:#a9690e;border-color:#f0d69d;background:#fff8e8}
+.oa-dialog[data-kind="info"] .oa-icon{color:#087f87;border-color:#a7dfe2;background:#eaf8f9}
+.oa-dialog .oa-title{margin:0 0 9px;font-size:23px;line-height:1.25;font-weight:750;color:#14344a}
+.oa-dialog .oa-message{margin:0;white-space:pre-line;overflow-wrap:anywhere;color:#43596b;line-height:1.55}
+.oa-dialog .oa-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.oa-dialog .oa-button{appearance:none;border:1px solid #087f87;border-radius:9px;background:#087f87;color:#fff;font:650 14px/1.3 system-ui,sans-serif;padding:12px 22px;min-height:44px;min-width:110px;cursor:pointer}
+.oa-dialog .oa-button.oa-secondary{background:#fff;color:#14344a;border-color:#d4dee5}
+.oa-dialog .oa-button:focus-visible{outline:3px solid #67cbd2;outline-offset:3px}
+.oa-dialog .oa-button:hover{filter:brightness(.95)}
+[data-operation-alert][data-operation-presented="true"]:not([data-operation-keep="true"]){display:none!important}
+@keyframes oa-appear{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.oa-dialog[open]{animation:none}}
