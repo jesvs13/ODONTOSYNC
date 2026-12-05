@@ -5,12 +5,12 @@ WORKDIR /build
 COPY pom.xml ./
 COPY src/ ./src/
 RUN mvn -B -ntp clean package && test -s target/odontosync.war
-# Precompile only entry views with the exact Jasper version of the runtime.
+# Precompile entry and clinical navigation views with the runtime Jasper version.
 COPY --from=tomcat-base /usr/local/tomcat/lib/ /opt/odontosync-jasper/lib/
 COPY --from=tomcat-base /usr/local/tomcat/bin/tomcat-juli.jar /opt/odontosync-jasper/bin/tomcat-juli.jar
 COPY --from=tomcat-base /usr/local/tomcat/conf/ /opt/odontosync-jasper/conf/
 COPY scripts/precompile-jsp.sh /build/precompile-jsp.sh
-RUN sed -i 's/\r$//' /build/precompile-jsp.sh && sh /build/precompile-jsp.sh
+RUN sed -i 's/\r$//' /build/precompile-jsp.sh && sh /build/precompile-jsp.sh clinical
 
 # Stage 2: Tomcat runtime. No database or email credentials in the image.
 FROM tomcat-base
