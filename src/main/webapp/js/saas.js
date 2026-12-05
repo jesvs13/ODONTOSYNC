@@ -1,5 +1,30 @@
 'use strict';
 document.addEventListener('DOMContentLoaded',()=>{
+  // Progressive enhancement: filter only the already rendered commercial records.
+  document.querySelectorAll('.business-admin-ui [data-business-search]').forEach(panel=>{
+    const input=panel.querySelector('[data-business-query]');
+    const field=input.closest('label');
+    const rows=[...panel.querySelectorAll('[data-business-row]')];
+    const empty=panel.querySelector('[data-business-empty]');
+    const count=panel.querySelector('[data-business-count]');
+    const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
+    const indexed=rows.map(row=>({row,text:normalize([...row.cells].map(cell=>cell.textContent).join(' '))}));
+    if(!rows.length)return;
+    const update=()=>{
+      const tokens=normalize(input.value).split(/\s+/).filter(Boolean);
+      let visible=0;
+      indexed.forEach(({row,text})=>{
+        const match=tokens.every(token=>text.includes(token));
+        row.hidden=!match;
+        if(match)visible++;
+      });
+      empty.hidden=visible!==0;
+      count.textContent=visible+' de '+rows.length+' registros';
+    };
+    field.hidden=false;count.hidden=false;
+    input.addEventListener('input',update);
+    update();
+  });
   const charts=new WeakMap();
   function renderCharts(root){
     root.querySelectorAll('.saas-chart').forEach(canvas=>{
