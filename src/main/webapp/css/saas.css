@@ -137,3 +137,120 @@
 @media(max-width:850px){.business-admin-ui .business-main{padding:18px 16px 26px}.business-admin-ui .business-sidebar nav a{padding:9px 10px}.business-admin-ui .business-account{background:transparent}.business-admin-ui .business-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.business-admin-ui .business-main{padding:14px 12px 24px;gap:14px}.business-admin-ui .business-heading{flex-wrap:wrap;gap:9px}.business-admin-ui .business-form,.business-admin-ui .business-inline-form,.business-admin-ui .business-plans,.business-group-fields{grid-template-columns:1fr}.business-admin-ui .business-form-actions button,.business-admin-ui .business-inline-form .business-form-actions button{width:100%}.business-table-tools{width:100%}.business-search-field{min-width:0;flex-basis:100%}.business-admin-ui .business-filter label{flex:1 1 130px;min-width:0}.business-page-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.business-page-metrics article{padding:12px 10px}.business-page-metrics strong{font-size:22px}}
 @media(max-width:350px){.business-page-metrics{grid-template-columns:1fr}}
+
+/* Business premium — visual refinement for the four commercial workspaces. */
+.business-admin-ui{--business-accent:#007d83;--business-line:#dce6ee;--business-ink:#102c43;background:linear-gradient(145deg,#f2f7fc,#eaf3fa);color:var(--business-ink);grid-template-columns:250px minmax(0,1fr)}
+.business-admin-ui .business-sidebar{background:linear-gradient(155deg,#073348,#062b3b);padding:24px 16px;gap:20px}
+.business-admin-ui .business-sidebar>a{display:block;padding:0 10px 17px;border-bottom:1px solid #ffffff28}
+.business-admin-ui .business-sidebar img{width:205px}
+.business-admin-ui .business-sidebar nav{gap:5px}
+.business-admin-ui .business-sidebar nav a{font-size:14px;padding:10px 12px;min-height:43px;color:#e4edf4}
+.business-admin-ui .business-sidebar nav a.selected{background:linear-gradient(100deg,#137c87,#175968);border-color:#31717d;box-shadow:inset 3px 0 #65e2e5,0 3px 12px #001a2833;color:#fff}
+.business-admin-ui .business-account{background:transparent;border-radius:0;padding:16px 10px 6px}
+.business-admin-ui .business-main{width:100%;max-width:1740px;gap:17px;padding:24px clamp(20px,2.5vw,38px) 32px;margin:0;min-width:0}
+.business-admin-ui .business-heading{margin:0;gap:16px}
+.business-admin-ui .business-heading h1{color:#092e42;font-size:clamp(27px,2.4vw,34px);margin:3px 0 2px;letter-spacing:-.04em}
+.business-admin-ui .business-eyebrow{color:#39576b;font-size:13px}
+.business-admin-ui .business-subtitle{max-width:none;color:#405b70;margin:3px 0 0;font-size:14px}
+.business-ui-icon{width:21px;height:21px;flex:none;vertical-align:middle}
+.business-admin-ui .business-date{display:inline-flex;align-items:center;gap:8px;background:#dff1f2;border:0;font-weight:600;padding:9px 12px;color:#135365}
+.business-admin-ui .business-date .business-ui-icon{width:17px;height:17px}
+.business-admin-ui .business-page-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.business-admin-ui .business-page-metrics article{display:flex;align-items:flex-start;gap:12px;border:1px solid #e0e9f0;border-radius:13px;min-height:100px;padding:15px 14px;box-shadow:0 4px 10px #0e3d5710,0 2px 3px #0e3d5708;background:#fff}
+.business-metric-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:10px;background:#e1f5f3;color:#008482}
+.business-metric-icon .business-ui-icon{width:25px;height:25px}
+.business-page-metrics article:nth-child(2) .business-metric-icon{background:#e5f0fd;color:#235eae}
+.business-page-metrics article:nth-child(3) .business-metric-icon{background:#fff2df;color:#9c5a00}
+.business-page-metrics article:nth-child(4) .business-metric-icon{background:#e9edff;color:#425bb9}
+.business-metric-text{display:grid;gap:3px;min-width:0;flex:1}
+.business-metric-text>span{font-size:13px;color:#183448;font-weight:700;line-height:1.3}
+.business-admin-ui .business-metric-text strong{font-size:clamp(20px,1.65vw,27px);line-height:1.18;letter-spacing:-.035em;color:#102c43}
+.business-metric-text small{font-size:11.5px;line-height:1.35;color:#526b7c}
+.business-admin-ui .business-card,.business-admin-ui .business-filter{background:#fff;border:1px solid #dfe8ef;border-radius:15px;box-shadow:0 4px 12px #1644600d,0 2px 3px #16446006;padding:18px 20px}
+.business-admin-ui .business-icon-heading{display:flex;gap:10px;align-items:center;color:#102c43;font-size:18px;letter-spacing:-.025em;line-height:1.3}
+.business-icon-heading .business-ui-icon,.business-filter-title .business-ui-icon{color:#007e82;width:23px;height:23px}
+.business-admin-ui .business-card-heading{margin-bottom:12px}
+.business-admin-ui .business-muted{font-size:12px;color:#526b7c}
+.business-admin-ui .business-section-note{margin:-5px 0 13px}
+.business-admin-ui .business-form{gap:11px 18px;align-items:start}
+.business-admin-ui .business-form label,.business-admin-ui .business-filter label{font-size:13px;color:#173448;gap:5px;font-weight:600}
+.business-required{color:#b92533;font-weight:700}
+.business-admin-ui .business-form input:not([type=hidden]):not([type=checkbox]),.business-admin-ui .business-form select,.business-admin-ui .business-filter input,.business-admin-ui .business-search-field input{min-height:39px;border:1px solid #c6d5df;border-radius:7px;padding:8px 11px;background:#fcfdfe;font-size:13px;font-weight:450;box-shadow:0 1px 2px #102c4305}
+.business-admin-ui .business-form input::placeholder,.business-admin-ui .business-search-field input::placeholder{color:#677d8c;opacity:1}
+.business-admin-ui .business-form input:focus,.business-admin-ui .business-form select:focus,.business-admin-ui .business-search-field input:focus{box-shadow:0 0 0 3px #0b8a8d18;background:#fff}
+.business-admin-ui button,.business-admin-ui .business-button{gap:8px;min-height:40px;background:linear-gradient(100deg,#008188,#006e76);border-radius:8px;font-weight:700}
+.business-admin-ui button .business-ui-icon,.business-admin-ui .business-button .business-ui-icon{width:18px;height:18px}
+.business-admin-ui .business-form-actions{border-top:0;margin:3px 0 0;padding:0}
+.business-admin-ui .business-form-actions button{width:100%;min-width:0}
+.business-admin-ui .business-clinic-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 25px;align-items:start}
+.business-admin-ui .business-form-group{display:grid;min-width:0;border:0;padding:0;background:none;border-radius:0;margin:0}
+.business-admin-ui .business-form-group legend{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin-bottom:11px;background:#e4f3f3;border-radius:8px;color:#113c4c}
+.business-admin-ui .business-form-group legend .business-ui-icon{color:#008180;width:19px;height:19px}
+.business-admin-ui .business-group-fields{gap:10px 12px}
+.business-admin-ui .business-callout{display:flex;align-items:flex-start;gap:8px;border:0;background:#e7f2fd;color:#285780;font-size:12px;margin:10px 0 0;padding:9px 10px}
+.business-callout .business-ui-icon{width:17px;height:17px;color:#2566b7}
+.business-admin-ui .business-inline-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(160px,.75fr);align-items:end;gap:12px 16px}
+.business-admin-ui .business-inline-form .business-form-actions{grid-column:auto;margin:0}
+.business-admin-ui .business-payment-form{align-items:end}
+.business-admin-ui .business-payment-form .business-form-actions{grid-column:auto;margin:0}
+.business-admin-ui .business-filter{display:flex;align-items:end;gap:12px}
+.business-filter-title{display:flex;align-items:center;gap:10px;color:#102c43;font-size:16px;flex:1 1 170px;align-self:center}
+.business-admin-ui .business-filter label{flex:1 1 135px;min-width:130px;max-width:220px}
+.business-admin-ui .business-filter .business-button{background:white;color:#17646c;border:1px solid #c9d8e1}
+.business-admin-ui .business-filter .business-button:hover{background:#e7f3f4}
+.business-admin-ui .business-search-field{position:relative;gap:3px;width:280px;flex-basis:280px;font-size:11px;color:#526b7c}
+.business-admin-ui .business-search-field input{padding-left:12px}
+.business-admin-ui .business-records .business-table{border:0;border-radius:8px}
+.business-admin-ui .business-records th{background:#e9f2f5;font-size:11px;font-weight:750;letter-spacing:.015em;color:#28485d}
+.business-admin-ui .business-records th,.business-admin-ui .business-records td{padding:11px 10px}
+.business-admin-ui .business-records .business-money{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.business-admin-ui .business-records .business-empty-state{background:#f7fafc;padding:26px 12px}
+.business-admin-ui .business-state{border-radius:6px;padding:4px 8px;font-weight:650}
+.business-admin-ui .business-plans{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.business-admin-ui .business-plan-card{padding:13px;border-top:1px solid #dfe8ef;gap:0}
+.business-admin-ui .business-plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 11px;border-radius:9px;background:#e4f4f3}
+.business-plan-title{display:flex;align-items:flex-start;gap:9px;min-width:0;flex:1 1 120px}
+.business-plan-title .business-ui-icon{width:26px;height:26px;color:#008782;margin-top:2px}
+.business-plan-title>div{min-width:0}
+.business-plan-title p{margin:3px 0 0;color:#36596d;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.business-admin-ui .business-plan-head h2{color:#102c43;font-size:17px;line-height:1.2}
+.business-admin-ui .business-plan-head .business-state{font-size:10px;white-space:nowrap;padding:4px 6px}
+.business-admin-ui .business-plan-card:nth-child(3n) .business-plan-head{background:#e8f0fc}
+.business-admin-ui .business-price{margin:12px 5px 10px;color:#087079;font-size:clamp(24px,2.25vw,32px)}
+.business-admin-ui .business-plan-card .business-form{gap:10px;grid-template-rows:auto auto auto auto auto auto 1fr}
+.business-admin-ui .business-plan-card .plan-quota-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;background:none;border:0}
+.business-admin-ui .business-plan-card .plan-quota-grid label{background:#f3f7fa;border:1px solid #e0e8ee;border-radius:8px;padding:7px 5px;font-size:10.5px;line-height:1.25;gap:5px}
+.business-admin-ui .business-plan-card .plan-quota-grid input{padding:5px;min-height:31px!important;font-weight:700!important;text-align:center}
+.business-admin-ui .plan-feature-list{background:transparent;border:0;padding:5px 0 0;gap:7px}
+.business-admin-ui .plan-feature-list legend{padding:0;color:#102c43;font-size:14px}
+.business-admin-ui .plan-feature-list .check{font-size:12px;gap:7px}
+.business-admin-ui .plan-hint{background:#f0f6f9;color:#3c5d71;font-size:11px;padding:7px 9px}
+.business-admin-ui .business-plan-card .business-form>button{align-self:end}
+.business-admin-ui .business-new-plan{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.business-admin-ui .business-new-plan .plan-quota-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;background:transparent;border:0}
+.business-admin-ui .business-new-plan .plan-feature-list{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;border:1px solid #e0e8ef;border-radius:9px}
+.business-admin-ui .business-danger-zone{background:linear-gradient(120deg,#fff5f5,#fffafa);border:1px solid #edc6c7}
+.business-admin-ui .business-danger-zone .business-icon-heading,.business-admin-ui .business-danger-zone .business-ui-icon{color:#ad3038}
+.business-admin-ui .business-danger-zone button .business-ui-icon{color:#fff}
+.business-admin-ui .business-danger-zone .danger{background:linear-gradient(100deg,#be3038,#a5262d)}
+.business-admin-ui .business-danger-zone .danger:hover{background:#96252b}
+@media(max-width:1250px){.business-admin-ui{grid-template-columns:220px minmax(0,1fr)}.business-admin-ui .business-page-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.business-admin-ui .business-plans{grid-template-columns:repeat(2,minmax(0,1fr))}.business-admin-ui .business-inline-form{grid-template-columns:repeat(2,minmax(0,1fr))}.business-admin-ui .business-inline-form .business-form-actions{grid-column:1/-1}}
+@media(max-width:1050px){.business-admin-ui .business-clinic-form{grid-template-columns:1fr}.business-admin-ui .business-filter-title{flex-basis:100%}}
+@media(max-width:850px){.business-admin-ui{grid-template-columns:minmax(0,1fr)}.business-admin-ui .business-sidebar{padding:14px;gap:10px}.business-admin-ui .business-sidebar>a{padding:0 8px 8px}.business-admin-ui .business-sidebar img{width:180px}.business-admin-ui .business-main{padding:18px 16px 24px;gap:14px}}
+@media(max-width:620px){.business-admin-ui .business-main{padding:12px;gap:12px}.business-admin-ui .business-card,.business-admin-ui .business-filter{padding:14px}.business-admin-ui .business-plans,.business-admin-ui .business-form,.business-admin-ui .business-inline-form,.business-admin-ui .business-new-plan,.business-admin-ui .business-group-fields{grid-template-columns:minmax(0,1fr)}.business-admin-ui .business-new-plan .plan-feature-list{grid-template-columns:minmax(0,1fr)}.business-admin-ui .business-page-metrics{gap:8px}.business-admin-ui .business-page-metrics article{flex-direction:column;gap:7px;padding:11px;min-height:0}.business-metric-icon{flex-basis:auto;width:34px;height:34px}.business-metric-icon .business-ui-icon{width:21px;height:21px}.business-admin-ui .business-metric-text strong{font-size:22px}.business-admin-ui .business-filter label{max-width:none}.business-admin-ui .business-inline-form .business-form-actions{grid-column:1/-1}.business-admin-ui .business-payment-form .business-form-actions{grid-column:1/-1}.business-admin-ui .business-heading h1{font-size:26px}.business-admin-ui .business-plan-card .plan-quota-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){.business-admin-ui .business-page-metrics{grid-template-columns:1fr}.business-admin-ui .business-new-plan .plan-quota-grid{grid-template-columns:1fr}}
+.business-quota-label{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+.business-quota-label .business-ui-icon{width:14px;height:14px;color:#087b83}
+.business-admin-ui .business-plan-card .business-quota-label{min-height:29px;align-content:center}
+.business-admin-ui .business-plan-card .business-quota-label .business-required{display:none}
+@media(min-width:1251px){
+ .business-admin-ui .business-new-plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px 18px}
+ .business-admin-ui .business-new-plan>label:nth-of-type(1){grid-area:1/1/2/2}
+ .business-admin-ui .business-new-plan>label:nth-of-type(2){grid-area:1/2/2/3}
+ .business-admin-ui .business-new-plan>.plan-quota-grid{grid-area:2/1/3/3}
+ .business-admin-ui .business-new-plan>.plan-feature-list{grid-area:1/3/4/4;grid-template-columns:1fr;align-self:stretch;border-width:0 0 0 1px;border-radius:0;padding:8px 0 0 17px;align-content:start}
+ .business-admin-ui .business-new-plan>label:nth-of-type(3){grid-area:3/1/4/3}
+ .business-admin-ui .business-new-plan>label.check{grid-area:4/3/5/4;align-self:center}
+ .business-admin-ui .business-new-plan>.plan-hint{grid-area:4/1/5/3;align-self:center}
+ .business-admin-ui .business-new-plan>.business-form-actions{grid-area:5/1/6/4}
+}
