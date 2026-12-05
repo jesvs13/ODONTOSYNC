@@ -1,0 +1,86 @@
+/* OdontoSync: visual refresh scoped exclusively to the first-factor login. */
+.login-screen.login-premium {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(18px, 4vw, 64px);
+  background: radial-gradient(ellipse at 12% 8%, #d9f1f1 0, transparent 48%),
+              radial-gradient(ellipse at 98% 100%, #dbe8f7 0, transparent 48%), #edf5f8;
+  color: #16344b;
+}
+.login-premium .lp-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  width: min(100%, 1080px);
+  min-height: 620px;
+  background: #fff;
+  border: 1px solid #d4e4ec;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 26px 70px rgba(9, 57, 95, .14), 0 4px 12px rgba(9, 57, 95, .06);
+}
+.login-premium .lp-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 30px;
+  padding: clamp(30px, 4vw, 55px);
+  background: radial-gradient(ellipse at 95% 100%, #087b86 0%, transparent 60%), linear-gradient(145deg, #092f52 0%, #104a69 65%, #126f7b 100%);
+  color: #fff;
+}
+.login-premium .lp-intro::before, .login-premium .lp-intro::after {
+  content: ""; position: absolute; pointer-events: none; z-index: -1;
+  width: 390px; height: 390px; border: 1px solid rgba(160, 232, 225, .18); border-radius: 50%; right: -180px; top: -170px;
+  box-shadow: 0 0 0 34px rgba(160,232,225,.045), 0 0 0 68px rgba(160,232,225,.035);
+}
+.login-premium .lp-intro::after { top: auto; bottom: -230px; right: -75px; width: 430px; height: 430px; }
+.login-premium .lp-kicker { display: inline-flex; align-items: center; gap: 9px; color: #bdeee9; font-size: 11px; font-weight: 700; letter-spacing: 1.7px; }
+.login-premium .lp-kicker span, .login-premium .lp-brand-dot { width: 8px; height: 8px; flex: none; background: #77e6d5; border-radius: 50%; box-shadow: 0 0 0 4px rgba(119,230,213,.12); }
+.login-premium .lp-intro h2 { margin: 29px 0 17px; font-size: clamp(34px, 3.6vw, 49px); letter-spacing: -1.9px; line-height: 1.12; color: #fff; font-weight: 750; }
+.login-premium .lp-intro h2 em { color: #8ae7dc; font-style: normal; }
+.login-premium .lp-description { color: #d0e9ef; font-size: 16px; line-height: 1.65; max-width: 350px; margin: 0 0 30px; }
+.login-premium .lp-feature-grid { display: grid; gap: 11px; }
+.login-premium .lp-feature { display: flex; align-items: center; gap: 13px; background: rgba(255,255,255,.075); border: 1px solid rgba(208,239,242,.19); border-radius: 14px; padding: 12px 14px; }
+.login-premium .lp-feature svg, .login-premium .lp-card button svg, .login-premium .lp-security svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.login-premium .lp-feature svg { box-sizing: content-box; padding: 8px; background: rgba(124,230,218,.14); color: #a2eee3; border-radius: 10px; }
+.login-premium .lp-feature strong, .login-premium .lp-feature span { display: block; }
+.login-premium .lp-feature strong { font-size: 14px; line-height: 1.4; color: #fff; }
+.login-premium .lp-feature span { font-size: 12px; color: #c2e3e8; margin-top: 3px; }
+.login-premium .lp-intro-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 10px; color: #d2e9ed; letter-spacing: .6px; }
+.login-premium .lp-footer-rule { width: 1px; height: 14px; background: rgba(255,255,255,.35); }
+.login-premium .lp-card { display: flex; flex-direction: column; justify-content: center; align-self: stretch; width: 100%; max-width: none; min-width: 0; border: 0; border-radius: 0; padding: clamp(32px, 4vw, 56px); text-align: left; background: #fff; }
+.login-premium .lp-card .brand-login { width: min(100%, 310px); max-width: 100%; height: auto; aspect-ratio: 4 / 1; margin: 0 0 34px; object-fit: contain; }
+.login-premium .lp-eyebrow { margin: 0 0 11px; font-weight: 750; letter-spacing: 1.65px; color: #087781; font-size: 11px; }
+.login-premium .lp-card h1 { font-size: clamp(24px, 2.3vw, 31px); line-height: 1.2; letter-spacing: -.8px; margin: 0 0 9px; color: #102f4b; }
+.login-premium .lp-card .login-subtitle { font-size: 14px; line-height: 1.6; margin: 0 0 27px; color: #526b7e; }
+.login-premium .lp-card form { gap: 8px; }
+.login-premium .lp-card label { font-weight: 650; font-size: 13px; color: #254358; }
+.login-premium .lp-card input:not([type=hidden]) { height: 50px; font-size: 16px; border: 1px solid #b8cbd7; border-radius: 11px; background: #f8fbfd; padding: 0 14px; margin: 0 0 13px; }
+.login-premium .lp-card input::placeholder { color: #647b8b; opacity: 1; }
+.login-premium .lp-card input:focus { border-color: #087781; box-shadow: 0 0 0 3px rgba(8,119,129,.17); background: #fff; }
+.login-premium .lp-card form .primary { display: flex; justify-content: center; align-items: center; gap: 11px; min-height: 51px; margin-top: 3px; font-size: 15px; font-weight: 700; border-radius: 11px; background: linear-gradient(105deg,#145c9a,#087781); box-shadow: 0 8px 17px rgba(12,98,132,.18); }
+.login-premium .lp-card form .primary:hover { background: linear-gradient(105deg,#104d80,#076571); }
+.login-premium .lp-card button svg { width: 18px; height: 18px; }
+.login-premium .lp-card .forgot-password-link { text-align: center; margin: 18px 0 23px; font-size: 13px; }
+.login-premium .forgot-password-link a { color: #105d82; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.login-premium .lp-card a:focus-visible, .login-premium .lp-card button:focus-visible { outline: 3px solid #087781; outline-offset: 3px; }
+.login-premium .lp-security { display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid #dfe9ee; padding-top: 20px; color: #526b7e; font-size: 12px; line-height: 1.5; }
+.login-premium .lp-security svg { width: 17px; height: 17px; color: #087781; }
+@media (max-width: 760px) {
+  .login-screen.login-premium { padding: 18px; }
+  .login-premium .lp-shell { grid-template-columns: minmax(0,1fr); min-height: 0; max-width: 520px; border-radius: 22px; }
+  .login-premium .lp-intro { padding: 24px 25px; gap: 0; }
+  .login-premium .lp-intro h2 { font-size: 28px; letter-spacing: -.8px; margin: 12px 0 8px; }
+  .login-premium .lp-intro h2 br { display: none; }
+  .login-premium .lp-description { font-size: 13px; margin: 0; max-width: none; }
+  .login-premium .lp-feature-grid, .login-premium .lp-intro-footer { display: none; }
+  .login-premium .lp-card { padding: 28px 25px; }
+  .login-premium .lp-card .brand-login { width: 250px; margin-bottom: 23px; }
+  .login-premium .lp-card .login-subtitle { margin-bottom: 20px; }
+}
+@media (max-width: 370px) {
+  .login-screen.login-premium { padding: 10px; }
+  .login-premium .lp-card, .login-premium .lp-intro { padding: 22px 18px; }
+}
