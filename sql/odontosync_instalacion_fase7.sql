@@ -1,4 +1,5 @@
 -- ODONTOSYNC | Fase 8.3 | Instalación inicial consolidada hasta fase 7
+-- Incluye actualización Business V3: historial de cambios de clínicas.
 -- Objetivo: MySQL 8.4, base nueva y vacía, importación Northflank.
 -- La base destino debe estar seleccionada por la herramienta de importación.
 -- No incluye CREATE DATABASE, USE, GTID, DEFINER, usuarios SQL ni GRANT.
@@ -999,4 +1000,22 @@ BEGIN
 END$$
 
 DELIMITER ;
+--  Actualización Business V3: auditoría de cambios de clínicas
+CREATE TABLE IF NOT EXISTS saas_clinica_cambios (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_clinica INT UNSIGNED NOT NULL,
+  nombre_anterior VARCHAR(150) NOT NULL,
+  nombre_nuevo VARCHAR(150) NOT NULL,
+  ruc_anterior VARCHAR(11) NULL,
+  ruc_nuevo VARCHAR(11) NULL,
+  correo_anterior VARCHAR(150) NULL,
+  correo_nuevo VARCHAR(150) NULL,
+  actor_id INT UNSIGNED NOT NULL,
+  actor_nombre VARCHAR(255) NOT NULL,
+  motivo VARCHAR(250) NOT NULL,
+  cambiado_utc DATETIME(6) NOT NULL,
+  CONSTRAINT fk_saas_historial_cliente FOREIGN KEY (id_clinica) REFERENCES saas_clientes(id_clinica),
+  INDEX ix_saas_historial_clinica (id_clinica,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- FIN: validar estructura y configurar permisos antes de desplegar.

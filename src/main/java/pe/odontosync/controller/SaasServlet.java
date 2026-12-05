@@ -32,7 +32,22 @@ public final class SaasServlet extends HttpServlet {
             String export=req.getParameter("export");
             if(export!=null){if(!Set.of("pdf","xlsx").contains(export)){res.sendError(400);return;}var report="ux".equals(section(req))?HeartReports.report(snapshot,new pe.odontosync.dao.JdbcHeartDAO().load(u,from,to)):service.report(snapshot);byte[] bytes="pdf".equals(export)?new DashboardPdfService().generate(report):new ReporteExcelService(new JdbcReporteDAO()).exportDashboard(report);res.setContentType("pdf".equals(export)?"application/pdf":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition","attachment; filename=odontosync_saas_"+today+"."+export);res.setContentLength(bytes.length);res.getOutputStream().write(bytes);AuditLog.reportExported(u,"saas."+export);return;}
             HttpSession session=req.getSession(false);req.setAttribute("flash",session.getAttribute("saasFlash"));req.setAttribute("error",session.getAttribute("saasError"));session.removeAttribute("saasFlash");session.removeAttribute("saasError");
-            if("clientes".equals(section(req)))AccountCreationView.prepare(req,"saas");
+            if("clientes".equals(section(req))){
+                AccountCreationView.prepare(req,"saas");
+                String clinicView=req.getParameter("clinicView");
+                if(clinicView!=null){
+                    if(!Set.of("edit","history").contains(clinicView)){res.sendError(400);return;}
+                    long clinic=id(req,"clinic");
+                    var selected=snapshot.clinics.stream().filter(c->c.customer()&&c.id()==clinic).findFirst().orElse(null);
+                    if(selected==null){res.sendError(404);return;}
+                    req.setAttribute("selectedClinic",selected);req.setAttribute("clinicView",clinicView);
+                    if("history".equals(clinicView)){
+                        long before=req.getParameter("before")==null?0:id(req,"before");
+                        try{req.setAttribute("clinicHistory",service.clinicHistory(u,clinic,before));}
+                        catch(SQLException ex){AppLog.warn("No se pudo consultar historial de clínica.");req.setAttribute("clinicHistoryUnavailable",true);}
+                    }
+                }
+            }
             if("ux".equals(section(req))) {
                 try { req.setAttribute("heart",new pe.odontosync.dao.JdbcHeartDAO().load(u,from,to)); }
                 catch(SQLException ex) { AppLog.warn("No se pudo consultar HEART UX."); req.setAttribute("heartUnavailable",true); }
@@ -62,6 +77,7 @@ public final class SaasServlet extends HttpServlet {
                     }
                     return;
                 }
+                case "updateClinic" -> {section="clientes";id=service.updateClinic(u,id(req,"clinic"),value(req,"name"),value(req,"ruc"),value(req,"email"),value(req,"expectedName"),value(req,"expectedRuc"),value(req,"expectedEmail"),value(req,"reason"));entity="cliente";}
                 case "resendActivation" -> {
                     service.verifyOwner(u);
                     long clinic=id(req,"clinic");

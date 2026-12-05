@@ -83,6 +83,42 @@ public final class JdbcSaasDAO {
         if(change(cn,"INSERT INTO usuarios(id_clinica,id_rol,nombres,apellidos,correo,password_hash,correo_contacto,dni,estado,debe_cambiar_password) SELECT ?,id_rol,?,?,?,?,?,?,'ACTIVO',1 FROM roles WHERE nombre='ADMINISTRADOR'",clinic,first,last,alias,hash,adminEmail,dni)!=1)throw new SQLException("No se creó la cuenta clínica.");
         change(cn,"INSERT INTO saas_clientes(id_clinica,incorporada) VALUES(?,?)",clinic,today);return clinic;
     });}
+    private record ClinicIdentity(String name,String ruc,String email) {}
+    private ClinicIdentity customerIdentity(Connection cn,long clinic,boolean lock)throws SQLException{
+        if(lock)lockCustomer(cn,clinic);
+        List<ClinicIdentity> rows=query(cn,"""
+            SELECT c.nombre,c.ruc,c.correo FROM clinicas c JOIN saas_clientes sc ON sc.id_clinica=c.id_clinica
+            WHERE c.id_clinica=? AND NOT EXISTS(SELECT 1 FROM saas_organizacion o WHERE o.id_clinica=c.id_clinica)
+            """+(lock?" FOR UPDATE":""),rs->new ClinicIdentity(rs.getString(1),rs.getString(2),rs.getString(3)),clinic);
+        if(rows.isEmpty())throw new IllegalArgumentException("Clínica cliente no disponible.");
+        return rows.get(0);
+    }
+    public long updateClinic(User actor,long clinic,String name,String ruc,String email,String expectedName,String expectedRuc,String expectedEmail,String reason)throws SQLException{
+        return transaction(actor,false,cn->{
+            ClinicIdentity old=customerIdentity(cn,clinic,true);
+            if(!Objects.equals(Objects.toString(old.name(),""),expectedName)||!Objects.equals(Objects.toString(old.ruc(),""),expectedRuc)||!Objects.equals(Objects.toString(old.email(),""),expectedEmail))
+                throw new IllegalArgumentException("Los datos cambiaron desde que abriste el formulario. Vuelve a abrir la edición.");
+            if(old.equals(new ClinicIdentity(name,ruc,email)))throw new IllegalArgumentException("No hay cambios para guardar.");
+            // No DDL here: both writes must commit or roll back together.
+            if(change(cn,"UPDATE clinicas SET nombre=?,ruc=?,correo=? WHERE id_clinica=?",name,ruc,email,clinic)!=1)throw new SQLException("No se pudo actualizar la clínica.");
+            if(change(cn,"""
+                INSERT INTO saas_clinica_cambios(id_clinica,nombre_anterior,nombre_nuevo,ruc_anterior,ruc_nuevo,correo_anterior,correo_nuevo,actor_id,actor_nombre,motivo,cambiado_utc)
+                VALUES(?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))
+                """,clinic,old.name(),name,old.ruc(),ruc,old.email(),email,actor.id(),actor.name(),reason)!=1)throw new SQLException("No se pudo registrar el historial.");
+            return clinic;
+        });
+    }
+    public List<ClinicChange> clinicHistory(User actor,long clinic,long before)throws SQLException{
+        return transaction(actor,true,cn->{
+            customerIdentity(cn,clinic,false);
+            String sql="""
+                SELECT id,nombre_anterior,nombre_nuevo,ruc_anterior,ruc_nuevo,correo_anterior,correo_nuevo,actor_id,actor_nombre,motivo,cambiado_utc
+                FROM saas_clinica_cambios WHERE id_clinica=?
+                """+(before>0?" AND id<?":"")+" ORDER BY id DESC LIMIT 51";
+            Mapper<ClinicChange> mapper=rs->new ClinicChange(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6),rs.getString(7),rs.getLong(8),rs.getString(9),rs.getString(10),rs.getObject(11,java.time.LocalDateTime.class).atZone(java.time.ZoneOffset.UTC).withZoneSameInstant(java.time.ZoneId.of("America/Lima")).toLocalDateTime());
+            return before>0?query(cn,sql,mapper,clinic,before):query(cn,sql,mapper,clinic);
+        });
+    }
     public long plan(User actor,long id,String name,BigDecimal price,int limit,String description,boolean active,int admins,int receptionists,int features)throws SQLException{return transaction(actor,false,cn->{
         if(id==0)return insert(cn,"INSERT INTO saas_planes(nombre,precio,limite_odontologos,descripcion,activo,limite_administradores,limite_recepcionistas,prestaciones) VALUES(?,?,?,?,?,?,?,?)",name,price,limit,description,active,admins,receptionists,features);
         if(change(cn,"UPDATE saas_planes SET precio=?,limite_odontologos=?,descripcion=?,activo=?,limite_administradores=?,limite_recepcionistas=?,prestaciones=? WHERE id=?",price,limit,description,active,admins,receptionists,features,id)!=1)throw new IllegalArgumentException("Plan no encontrado.");return id;

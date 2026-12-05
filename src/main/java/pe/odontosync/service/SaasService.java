@@ -30,6 +30,12 @@ public final class SaasService {
         return new TemporaryAccountCredentials().create(generator,names,firstSurname,second,
             (alias,hash)->dao.createClinic(u,clinicName,tax,clinicEmail,clinicPhone,names,surnames,alias,contact,hash,normalizedDni,today()));
     }
+    public long updateClinic(User u,long clinic,String name,String ruc,String email,String expectedName,String expectedRuc,String expectedEmail,String reason)throws SQLException{
+        String tax=optional(ruc,11);
+        if(tax!=null&&!tax.matches("[0-9]{11}"))throw new IllegalArgumentException("El RUC debe tener 11 dígitos.");
+        return dao.updateClinic(u,clinic,text(name,150),tax,email(email,false),expectedName,expectedRuc,expectedEmail,text(reason,250));
+    }
+    public List<SaasSnapshot.ClinicChange> clinicHistory(User u,long clinic,long before)throws SQLException{return dao.clinicHistory(u,clinic,before);}
     public long plan(User u,long id,String name,String price,int limit,String description,boolean active,int admins,int receptionists,int features)throws SQLException{
         if(limit<1||limit>1000)throw new IllegalArgumentException("Límite de odontólogos no válido.");
         if(admins<1||admins>1000||receptionists<0||receptionists>1000||features<0||features>31)throw new IllegalArgumentException("Cupos o prestaciones no válidos.");

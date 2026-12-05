@@ -1,0 +1,6 @@
+-- PLANTILLA: no ejecutar los GRANT sin completar los nombres reales.
+-- Como administrador MySQL, verificar la base y la cuenta técnica (incluido host).
+-- No hace falta modificar permisos si ya existen los privilegios necesarios.
+-- GRANT SELECT, INSERT ON `BASE_REAL`.`saas_clinica_cambios` TO 'USUARIO_REAL'@'HOST_REAL';
+-- GRANT UPDATE (nombre,ruc,correo) ON `BASE_REAL`.`clinicas` TO 'USUARIO_REAL'@'HOST_REAL';
+-- No otorgar UPDATE ni DELETE sobre el historial.

@@ -254,3 +254,42 @@
  .business-admin-ui .business-new-plan>.plan-hint{grid-area:4/1/5/3;align-self:center}
  .business-admin-ui .business-new-plan>.business-form-actions{grid-area:5/1/6/4}
 }
+
+/* V3: same Business shell on all six sections, including Dashboard and HEART. */
+.business-admin-ui .business-main{max-width:none;justify-self:stretch}
+.business-admin-ui .business-intro{background:#e6f3f4;border-color:#cfe5e7;padding:17px 20px;box-shadow:none}
+.business-admin-ui .business-intro .secondary{background:#fff;color:#17646c;border-color:#c9d8e1}
+.business-admin-ui .business-section-heading h2{font-size:17px;color:#102c43}
+.business-admin-ui .dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.business-admin-ui .business-charts .business-card{min-width:0}
+.business-admin-ui .business-charts .business-chart{height:clamp(220px,20vw,310px)}
+.business-admin-ui .business-chart-details summary{padding:3px 0}
+.business-admin-ui .heart-workspace{border-color:#dfe8ef;box-shadow:0 4px 15px #18364e0b;gap:20px;padding:clamp(16px,2vw,28px)}
+.business-admin-ui .heart-workspace .business-intro{background:transparent;border:0;padding:0 0 6px}
+.business-admin-ui .heart-tabs{gap:10px;padding-bottom:18px}
+.business-admin-ui .heart-tabs button{background:#f2f7fa;border:1px solid #dbe8ed;color:#244b5c;min-height:76px;border-radius:11px;box-shadow:none}
+.business-admin-ui .heart-tabs button strong{font-size:28px;color:#007d83}
+.business-admin-ui .heart-tabs button[aria-selected=true]{background:linear-gradient(120deg,#008188,#006e76);border-color:#006e76;color:white;box-shadow:0 3px 10px #007d8326}
+.business-admin-ui .heart-tabs button[aria-selected=true] strong{color:white}
+.business-admin-ui .heart-panel .business-metrics article{background:#f8fbfd;border:1px solid #dfe8ef;border-radius:11px;padding:15px;gap:7px}
+.business-admin-ui .heart-panel .business-metrics strong{color:#087079;font-size:clamp(20px,2vw,29px)}
+.business-admin-ui .heart-panel .business-card{box-shadow:none}
+.business-admin-ui .heart-panel .business-section-heading h2 span{display:inline-grid}
+.business-admin-ui .heart-empty-chart{min-height:150px}
+.business-admin-ui .business-clinic-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.business-admin-ui .business-clinic-actions .business-button{background:white;color:#17646c;border:1px solid #c9d8e1;min-height:34px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.business-admin-ui .business-clinic-actions .business-button:hover{background:#e5f3f3}
+.business-admin-ui .business-clinic-actions .business-ui-icon{width:16px;height:16px}
+.business-admin-ui .business-clinic-detail{scroll-margin-top:20px;border-color:#bbdce0;border-top:3px solid #008188}
+.business-clinic-edit-form{margin-top:16px}
+.business-admin-ui .business-history-table{margin-top:14px}
+.business-history-table td{overflow-wrap:anywhere;max-width:320px}
+.business-history-new{font-weight:650;color:#17633e}
+.business-history-old{color:#526b7c}
+.business-history-pagination{margin-top:12px;justify-content:flex-end}
+@media(max-width:1250px){.business-admin-ui .dashboard-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.business-admin-ui .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.business-admin-ui .heart-tabs{gap:4px}.business-admin-ui .heart-tabs button{padding:10px 2px;min-height:60px}.business-admin-ui .heart-tabs button strong{font-size:21px}.business-admin-ui .heart-tabs button span{font-size:10px}.business-admin-ui .heart-panel .business-metrics article{padding:10px}}
+@media(max-width:350px){.business-admin-ui .dashboard-metrics{grid-template-columns:1fr}}
+/* Chart data remain accessible even if Chart.js fails or has not loaded. */
+.business-admin-ui .chart-data{min-width:0;width:100%;table-layout:fixed;overflow-wrap:anywhere}
