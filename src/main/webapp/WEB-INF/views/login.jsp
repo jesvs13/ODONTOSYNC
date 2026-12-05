@@ -16,8 +16,9 @@ String verification = request.getParameter("verificacion");
   <link rel="icon" type="image/png" sizes="32x32" href="<%= Html.escape(base) %>/brand/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100d">
-<link rel="stylesheet" href="<%= Html.escape(base) %>/css/login-premium.css?v=20261205-1">
+<link rel="stylesheet" href="<%= Html.escape(base) %>/css/login-premium.css?v=20261205-2">
 <%@ include file="operation-alerts.jspf" %>
+  <script src="<%= Html.escape(base) %>/js/auth-progress.js?v=20261205-1" defer></script>
 </head>
 <body>
   <main class="login-screen login-premium">
@@ -46,13 +47,14 @@ String verification = request.getParameter("verificacion");
       <% if (passwordResetDone) { %><p class="alert success" data-operation-alert="success" role="status">Contraseña restablecida correctamente. Ya puedes iniciar sesión.</p><% } %>
       <% if ("expirada".equals(verification)) { %><p class="alert danger" data-operation-alert="error" role="alert">El código de seguridad venció. Inicia sesión nuevamente.</p><% } %>
       <% if ("bloqueada".equals(verification)) { %><p class="alert danger" data-operation-alert="error" role="alert">La verificación fue bloqueada por demasiados códigos incorrectos. Inicia sesión nuevamente.</p><% } %>
-      <form action="<%= Html.escape(base) %>/login" method="post">
+      <form action="<%= Html.escape(base) %>/login" method="post" data-auth-loading="Validando credenciales..." data-auth-message="Estamos procesando tu acceso. Si corresponde, enviaremos un código de seguridad a tu correo.">
         <label for="usuario">Nombre de usuario</label>
         <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="150" placeholder="Ingresa tu usuario">
         <label for="clave">Contraseña</label>
         <input id="clave" name="clave" type="password" autocomplete="current-password" required placeholder="Ingresa tu contraseña">
         <button class="primary" type="submit">Ingresar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </form>
+      <p class="lp-progress" data-auth-status role="status" aria-live="polite" aria-atomic="true"></p>
       <p class="forgot-password-link"><a href="<%= Html.escape(base) %>/olvide-password">¿Olvidaste tu contraseña?</a></p>
       <div class="lp-security"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg> Acceso con verificación de seguridad</div>
       </section>
