@@ -1,0 +1,109 @@
+/* ODONTOSYNC Clinical Premium — capa visual aislada. Sin cambios de comportamiento. */
+.clinic-premium {
+  --navy: #123b55;
+  --navy-light: #125b73;
+  --teal: #159ba0;
+  --blue: #116b8a;
+  --ink: #19384c;
+  --muted: #526c7d;
+  --border: #dbe6ed;
+  --card-shadow: 0 4px 16px rgba(15, 49, 73, .045);
+  background: #f1f5f8;
+}
+.clinic-premium .sidebar {
+  width: 252px; padding: 24px 17px 18px; gap: 10px;
+  background: linear-gradient(165deg,#10354f 0%,#0d2d45 65%,#104653 100%);
+  border-right: 1px solid #285268; scrollbar-width: thin; scrollbar-color: #47758a transparent;
+}
+.clinic-premium .sidebar-brand { height: 62px; min-height: 62px; padding: 0 9px 10px; }
+.clinic-premium .brand-sidebar { width: 195px; height: 48px; }
+.clinic-premium .side-divider { flex: none; background: #ffffff20; margin: 0 6px 5px; }
+.clinic-premium .nav-caption { color: #a7c7d5; font-size: 10px; letter-spacing: .11em; padding: 0 10px; }
+.clinic-premium .sidebar nav { gap: 3px; }
+.clinic-premium .nav-link { position: relative; min-height: 43px; padding: 10px 12px; gap: 11px; font-size: 13px; line-height: 1.35; color: #d2e4ed; border: 1px solid transparent; }
+.clinic-premium .nav-link:hover { background: #ffffff12; }
+.clinic-premium .nav-link.active { background: linear-gradient(105deg,#17657e,#15536b); border-color: #65d3dc33; color: #fff; box-shadow: inset 3px 0 #53d9d2; }
+.clinic-premium .nav-link .dot { width: 20px; height: 20px; background: transparent url('clinical-icons/home.svg') center / contain no-repeat; border-radius: 0; }
+.clinic-premium .nav-link[href$="/panel"] .dot { background-image: url("clinical-icons/home.svg"); }
+.clinic-premium .nav-link[href$="/pacientes"] .dot { background-image: url("clinical-icons/patients.svg"); }
+.clinic-premium .nav-link[href$="/odontologos"] .dot { background-image: url("clinical-icons/dentists.svg"); }
+.clinic-premium .nav-link[href$="/horarios"] .dot { background-image: url("clinical-icons/clock.svg"); }
+.clinic-premium .nav-link[href$="/agenda"] .dot { background-image: url("clinical-icons/calendar.svg"); }
+.clinic-premium .nav-link[href$="/pagos"] .dot { background-image: url("clinical-icons/payments.svg"); }
+.clinic-premium .nav-link[href$="/inventario"] .dot { background-image: url("clinical-icons/box.svg"); }
+.clinic-premium .nav-link[href$="/usuarios"] .dot { background-image: url("clinical-icons/users.svg"); }
+.clinic-premium .nav-link[href$="/clinica"] .dot { background-image: url("clinical-icons/clinic.svg"); }
+.clinic-premium .nav-link[href$="/encuestas-pacientes"] .dot { background-image: url("clinical-icons/survey.svg"); }
+.clinic-premium .nav-link[href$="/dashboard"] .dot { background-image: url("clinical-icons/chart.svg"); }
+.clinic-premium .nav-link[href$="/suscripcion"] .dot { background-image: url("clinical-icons/subscription.svg"); }
+.clinic-premium .nav-link[href$="/historias"] .dot { background-image: url("clinical-icons/history.svg"); }
+.clinic-premium .nav-link[href$="/recetas"] .dot { background-image: url("clinical-icons/history.svg"); }
+.clinic-premium .nav-link[href$="/placas"] .dot { background-image: url("clinical-icons/history.svg"); }
+
+.clinic-premium .account { padding: 14px; margin-top: auto; border: 1px solid #ffffff20; border-radius: 14px; background: #ffffff0b; gap: 5px; overflow-wrap: anywhere; }
+.clinic-premium .account > strong:first-child { color: #9aebe4; font-size: 11px; letter-spacing: .055em; text-transform: uppercase; }
+.clinic-premium .account > span:first-of-type { color: #fff; font-weight: 650; }
+.clinic-premium .account-security { font-size: 12px; border-color: #ffffff20; padding-top: 9px; margin-top: 4px; }
+.clinic-premium .account-logout { min-height: 36px; font-size: 11px; background: #ffffff09; }
+.clinic-premium .workspace { background: #f1f5f8; min-width: 0; }
+.clinic-topbar { min-height: 68px; background: #fff; border-bottom: 1px solid #dde7ec; padding: 13px clamp(20px,3vw,48px); display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 13px; }
+.clinic-location,.clinic-context { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.clinic-location { color: #526c7d; }
+.clinic-location strong { color: #123b55; }
+.clinic-separator { color: #8ba2b1; }
+.clinic-context { justify-content: flex-end; }
+.clinic-context-name { color: #38576a; font-weight: 650; }
+.clinic-role { border: 1px solid #cde9e8; background: #edf9f8; border-radius: 7px; color: #11636a; font-weight: 700; padding: 6px 9px; font-size: 11px; }
+/* Usar el espacio disponible sin estirar indefinidamente los formularios. */
+.clinic-premium .content { width: 100%; max-width: 1640px; padding: 32px clamp(20px,3vw,48px) 64px; }
+.clinic-premium .page-heading { min-height: 64px; margin-bottom: 26px; animation: none; }
+.clinic-premium .page-heading h1,.clinic-premium .analytics-heading h1 { font-size: clamp(26px,2.6vw,34px); font-weight: 750; letter-spacing: -.035em; }
+.clinic-premium .page-heading p,.clinic-premium .analytics-heading p { font-size: 14px; line-height: 1.5; }
+.clinic-premium .welcome { min-height: 140px; padding: 26px 28px; border: 1px solid #174e64; border-radius: 16px; background: linear-gradient(110deg,#123c58,#176274 72%,#157a80); box-shadow: 0 8px 22px #163b551a; animation: none; }
+.clinic-premium .welcome h2 { color: #fff; font-size: clamp(20px,2vw,27px); letter-spacing: -.025em; }
+.clinic-premium .welcome p { color: #e0f1f5; }
+.clinic-premium .welcome-icon { width: 52px; height: 52px; flex-basis: 52px; border-radius: 13px; }
+.clinic-premium .metric-grid { gap: 18px; }
+.clinic-premium .metric-card { min-height: 166px; padding: 22px; gap: 14px; border-radius: 14px; border-top: 3px solid #238c98; animation: none; box-shadow: var(--card-shadow); }
+.clinic-premium .metric-card::before { background: radial-gradient(circle at top right,#159ba016,transparent 75%); }
+.clinic-premium .metric-chip { background: #edf6f8; color: #325f73; font-size: 12px; }
+.clinic-premium .metric-card strong { font-size: clamp(27px,2.4vw,37px); }
+.clinic-premium .card-link { color: #116b8a; font-size: 13px; }
+.clinic-premium .table-card,.clinic-premium .patient-toolbar,.clinic-premium .crud-card:not(dialog),.clinic-premium .analytics-chart-card,.clinic-premium .analytics-filters,.clinic-premium .survey-panel,.clinic-premium .analytics-kpi,.clinic-premium .users-kpis > article,.clinic-premium .payments-kpis > article,.clinic-premium .inventory-kpis > article { box-shadow: var(--card-shadow); border-color: var(--border); }
+.clinic-premium .table-card,.clinic-premium .patient-toolbar { border-radius: 14px; }
+.clinic-premium .table-top { padding: 20px 24px; gap: 12px; }
+.clinic-premium .table-top h2 { font-size: 17px; }
+.clinic-premium .table-card th { background: #eef4f7; color: #486578; }
+.clinic-premium .table-card .table-scroll td { font-size: 13px; }
+.clinic-premium .table-card td.empty { padding: 38px 20px; white-space: normal; color: #526c7d; text-align: center; }
+.clinic-premium .table-card td.empty::before { content: ''; display: block; width: 44px; height: 44px; margin: 0 auto 12px; border: 1px solid #dbe7ed; border-radius: 12px; background: #edf4f7 url('clinical-icons/empty.svg') center / 24px no-repeat; }
+.clinic-premium .patient-toolbar { padding: 20px 24px; }
+.clinic-premium .patient-toolbar .patient-search { max-width: 880px; min-width: 0; }
+.clinic-premium .patient-toolbar-note strong { font-size: 28px; }
+.clinic-premium .patient-toolbar-note { padding-left: 18px; border-left: 1px solid var(--border); }
+.clinic-premium .btn.primary:not(:disabled) { background: #116b8a; }
+.clinic-premium .btn.primary:hover:not(:disabled) { background: #0c536b; }
+.clinic-premium .page-heading .btn,.clinic-premium .search-row .btn { min-height: 42px; }
+.clinic-premium .search-row input { min-height: 42px; }
+/* No se modifican display de controles, estados readonly, capas de modal o reglas de permisos. */
+@media (min-width: 1320px) { .clinic-premium .metric-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: 850px) {
+  .clinic-premium .sidebar { width: 100%; padding: 12px 16px; gap: 8px; }
+  .clinic-premium .sidebar-brand { height: 52px; min-height: 52px; padding: 0 4px; }
+  .clinic-premium .sidebar nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; }
+  .clinic-premium .nav-link { font-size: 12px; padding: 7px 9px; min-height: 38px; }
+  .clinic-premium .account { margin-top: 4px; }
+  .clinic-topbar { min-height: 60px; padding: 12px 20px; }
+  .clinic-premium .content { padding: 24px 20px 48px; }
+}
+@media (max-width: 600px) {
+  .clinic-premium .metric-grid { grid-template-columns: 1fr; }
+  .clinic-premium .metric-card { min-height: 145px; padding: 18px; }
+  .clinic-premium .welcome { padding: 19px; min-height: 112px; }
+  .clinic-topbar { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .clinic-context { justify-content: flex-start; }
+  .clinic-premium .page-heading { min-height: 0; gap: 12px; margin-bottom: 20px; }
+  .clinic-premium .table-top,.clinic-premium .patient-toolbar { padding: 16px; }
+  .clinic-premium .patient-toolbar-note { border-left: 0; padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .clinic-premium .metric-card,.clinic-premium .btn { transition: none; } }

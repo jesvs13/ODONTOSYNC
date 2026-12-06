@@ -20,11 +20,12 @@ boolean subDemo=pe.odontosync.demo.DemoConfig.enabled();
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100f">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/subscription.css?v=7.1">
+  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/clinical-premium.css?v=1">
   <script src="<%= Html.escape(base) %>/js/heart-ux.js?v=5" data-endpoint="<%= Html.escape(base) %>/modulo/ux-event" defer></script>
 <%@ include file="operation-alerts.jspf" %>
 </head>
 <body class="<%= !subscription.writable() ? "subscription-readonly" : "" %>">
-<div class="app-shell">
+<div class="app-shell clinic-premium">
   <aside class="sidebar">
     <a class="sidebar-brand" href="<%= Html.escape(base) %>/panel" aria-label="Ir al inicio de OdontoSync">
       <img class="brand-sidebar" src="<%= Html.escape(base) %>/brand/logo-sidebar.svg" alt="OdontoSync" width="184" height="46">
@@ -77,6 +78,10 @@ boolean subDemo=pe.odontosync.demo.DemoConfig.enabled();
     </div>
   </aside>
   <div class="workspace">
+    <header class="clinic-topbar">
+      <div class="clinic-location"><span>Gestión clínica</span><span class="clinic-separator" aria-hidden="true">/</span><strong><%= Html.escape(active.equals("Inicio") ? "Inicio" : Html.moduleLabel(active, user.role())) %></strong></div>
+      <div class="clinic-context"><span class="clinic-context-name"><%= Html.escape(user.clinicName()) %></span><span class="clinic-role"><%= Html.escape(user.role().label()) %></span></div>
+    </header>
     <main class="content<%= "suscripcion".equals(active) ? " subscription-content" : "" %>">
       <% if (!subDemo && subscription.state()!=pe.odontosync.security.SubscriptionPolicy.State.LEGACY && subscription.state()!=pe.odontosync.security.SubscriptionPolicy.State.ACTIVE) { %>
         <div class="subscription-notice <%= subscription.writable()?"notice-warn":"notice-read" %>" role="status"><strong><%=Html.escape(subscription.label())%></strong><span><%=subscription.writable()?"Coordina la renovación para mantener el servicio.":"Modo consulta: no se permiten cambios. Los registros se conservan."%></span><% if(user.role()==pe.odontosync.Role.ADMINISTRADOR){%><a href="<%=Html.escape(base)%>/modulo/suscripcion">Ver suscripción</a><%}%></div>
