@@ -8,6 +8,8 @@ import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeBodyPart;
+import jakarta.mail.internet.MimeMultipart;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Properties;
@@ -24,9 +26,10 @@ public final class SmtpLoginOtpMailer implements LoginOtpMailer {
             try { pe.odontosync.demo.DemoRuntime.recordMail("Código de seguridad simulado"); return; }
             catch (java.sql.SQLException ex) { throw new LoginOtpDeliveryException("Demo no disponible",ex); }
         }
+        EmailPremium.Content content = EmailPremium.otp(userAccount.name(), userAccount.clinicName(), code, validity);
         try {
             if (BrevoMailer.selected()) {
-                BrevoMailer.send(email, "Código de seguridad de OdontoSync", body(userAccount, code, validity), null);
+                BrevoMailer.send(email, content.subject(), content.plain(), content.html());
                 return;
             }
         } catch (java.io.IOException | IllegalArgumentException ex) {
@@ -72,31 +75,19 @@ public final class SmtpLoginOtpMailer implements LoginOtpMailer {
             );
             message.setRecipient(Message.RecipientType.TO, new InternetAddress(email));
             message.setSubject(
-                "Código de seguridad de OdontoSync",
+                content.subject(),
                 StandardCharsets.UTF_8.name()
             );
-            message.setText(body(userAccount, code, validity), StandardCharsets.UTF_8.name());
+            MimeMultipart alternative = new MimeMultipart("alternative");
+            MimeBodyPart text = new MimeBodyPart(); text.setText(content.plain(), "UTF-8"); alternative.addBodyPart(text);
+            MimeBodyPart rich = new MimeBodyPart(); rich.setContent(content.html(), "text/html; charset=UTF-8"); alternative.addBodyPart(rich);
+            message.setContent(alternative);
             Transport.send(message);
         } catch (MessagingException | java.io.UnsupportedEncodingException ex) {
             throw new LoginOtpDeliveryException(
                 "No se pudo entregar el código de seguridad.", ex
             );
         }
-    }
-
-    private String body(User user, String code, Duration validity) {
-        long minutes = Math.max(1L, validity.toMinutes());
-        return "Hola " + safe(user.name()) + ",\n\n"
-            + "Se está iniciando sesión en tu cuenta de OdontoSync"
-            + " para " + safe(user.clinicName()) + ".\n\n"
-            + "Tu código de seguridad es:\n\n"
-            + code + "\n\n"
-            + "El código vence en " + minutes + " minutos y solo debe ser usado por ti.\n"
-            + "Si no intentaste iniciar sesión, ignora este mensaje y no compartas el código.\n";
-    }
-
-    private String safe(String value) {
-        return value == null || value.isBlank() ? "usuario" : value.trim();
     }
 
     private String required(String name) throws LoginOtpDeliveryException {

@@ -21,7 +21,8 @@ public final class BrandAssetServlet extends HttpServlet {
         "favicon.svg", "image/svg+xml;charset=UTF-8",
         "icon-16.png", "image/png",
         "icon-32.png", "image/png",
-        "icon-48.png", "image/png"
+        "icon-48.png", "image/png",
+        "logo-email.png", "image/png"
     );
 
     @Override

@@ -30,10 +30,10 @@ public final class UsuarioServlet extends HttpServlet {
     private final UsuarioCrudService service;
     private final AccountInvitationService.Sender invitations;
 
-    public UsuarioServlet() { this(new UsuarioCrudService(new JdbcUsuarioDAO()), new AccountInvitationService()::send); }
+    public UsuarioServlet() { this(new UsuarioCrudService(new JdbcUsuarioDAO()), new AccountInvitationService().sender()); }
 
     UsuarioServlet(UsuarioCrudService service) {
-        this(service,new AccountInvitationService()::send);
+        this(service,new AccountInvitationService().sender());
     }
 
     UsuarioServlet(UsuarioCrudService service, AccountInvitationService.Sender invitations) {
@@ -143,7 +143,7 @@ public final class UsuarioServlet extends HttpServlet {
                     if (!"ACTIVO".equals(target.estado()) || target.correoContacto()==null || target.correoContacto().isBlank())
                         throw new IllegalArgumentException("La cuenta debe estar activa y tener un correo personal registrado.");
                     try (CreatedAccount reset = service.resetPassword(current, id)) {
-                        var delivery=invitations.send(current.clinicId(),AccountIdentity.username(reset.correo()),false);
+                        var delivery=invitations.sendAdministrativeReset(current.clinicId(),AccountIdentity.username(reset.correo()));
                         AuditLog.businessChange(current, "RESET_PASSWORD", "USUARIO", id);
                         if (modalReset) {
                             AccountCreationView.prepare(req, "usuarios");

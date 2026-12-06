@@ -11,7 +11,7 @@ public final class JdbcAccountInvitationDAO {
     public Optional<PasswordResetAccount> issue(long clinicId, String username, boolean business,
         String hash, Instant now, Instant expires, boolean testOnly) throws SQLException {
         String select = """
-            SELECT u.id_usuario,u.id_clinica,u.correo_contacto,u.nombres,c.nombre AS clinica_nombre,u.version_credencial
+            SELECT u.id_usuario,u.id_clinica,u.correo_contacto,u.nombres,c.nombre AS clinica_nombre,u.version_credencial,r.nombre AS rol
             FROM usuarios u JOIN clinicas c ON c.id_clinica=u.id_clinica JOIN roles r ON r.id_rol=u.id_rol
             WHERE u.id_clinica=? AND u.usuario_acceso=? AND u.estado='ACTIVO' AND c.estado='ACTIVA'
               AND u.debe_cambiar_password=1 AND u.correo_contacto IS NOT NULL AND r.nombre<>'SUPERADMIN'
@@ -26,7 +26,7 @@ public final class JdbcAccountInvitationDAO {
                     ps.setQueryTimeout(8); ps.setLong(1, clinicId); ps.setString(2, username);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) { cn.rollback(); return Optional.empty(); }
-                        account = new PasswordResetAccount(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getLong(6));
+                        account = new PasswordResetAccount(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getLong(6), rs.getString(7));
                     }
                 }
                 try (PreparedStatement ps = cn.prepareStatement("UPDATE password_reset_tokens SET usado_en=? WHERE id_usuario=? AND id_clinica=? AND usado_en IS NULL")) {

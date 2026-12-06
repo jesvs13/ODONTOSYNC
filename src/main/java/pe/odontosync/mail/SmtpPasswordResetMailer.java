@@ -10,7 +10,6 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMultipart;
-import pe.odontosync.Html;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import pe.odontosync.model.PasswordResetAccount;
@@ -22,16 +21,18 @@ public final class SmtpPasswordResetMailer implements PasswordResetMailer {
     @Override
     public void sendResetLink(PasswordResetAccount account, String resetLink)
         throws PasswordResetDeliveryException {
-        send(account, "Restablece tu contraseña de OdontoSync", body(account, resetLink), null);
+        EmailPremium.Content content = EmailPremium.recovery(account, resetLink);
+        send(account, content.subject(), content.plain(), content.html());
     }
 
     public void sendActivationLink(PasswordResetAccount account, String username, String link) throws PasswordResetDeliveryException {
-        String clinic = safeName(account.clinicName());
-        String first = safeName(account.firstName());
-        String subject = "Acceso a " + clinic + " — OdontoSync";
-        String plain = "Hola " + first + ",\n\nBienvenido/a a " + clinic + ".\nTu usuario: " + username + "\nEstablece tu contraseña: " + link + "\n\nEl enlace vence en 24 horas y es de un solo uso. Luego inicia sesión y valida el código OTP. No compartas este enlace.\nOdontoSync";
-        String html = "<div style=\"font-family:Arial,sans-serif;color:#123b4c;max-width:560px;margin:auto\"><div style=\"background:#123b4c;color:white;padding:24px\"><strong>OdontoSync</strong><h2>" + Html.escape(clinic) + "</h2></div><div style=\"padding:24px\"><h2>¡Te damos la bienvenida, " + Html.escape(first) + "!</h2><p>Tu cuenta ya está registrada.</p><p><strong>Nombre de usuario:</strong> " + Html.escape(username) + "</p><p>Establece tu contraseña personal para comenzar.</p><p><a style=\"background:#087f87;color:white;padding:12px 20px;text-decoration:none;border-radius:6px\" href=\"" + Html.escape(link) + "\">Establecer contraseña</a></p><p>El enlace es de un solo uso y vence en 24 horas. Después, inicia sesión y verifica el código OTP enviado a este correo.</p><p>No compartas el enlace. Si no esperabas este mensaje, contacta con tu clínica.</p></div></div>";
-        send(account,subject,plain,html);
+        sendActivationLink(account, username, link, EmailPremium.AccessPurpose.USER_CREATED);
+    }
+
+    public void sendActivationLink(PasswordResetAccount account, String username, String link,
+        EmailPremium.AccessPurpose purpose) throws PasswordResetDeliveryException {
+        EmailPremium.Content content = EmailPremium.access(account, username, link, purpose);
+        send(account, content.subject(), content.plain(), content.html());
     }
 
     private void send(PasswordResetAccount account, String subject, String plain, String html) throws PasswordResetDeliveryException {
@@ -98,22 +99,6 @@ public final class SmtpPasswordResetMailer implements PasswordResetMailer {
                 "No se pudo entregar el correo de recuperacion.", ex
             );
         }
-    }
-
-    private String body(PasswordResetAccount account, String resetLink) {
-        return "Hola " + safeName(account.firstName()) + ",\n\n"
-            + "Se solicito restablecer la contrasena de tu cuenta de OdontoSync"
-            + " en " + safeName(account.clinicName()) + ".\n\n"
-            + "Abre este enlace dentro de los proximos 15 minutos:\n"
-            + resetLink + "\n\n"
-            + "El enlace solo puede utilizarse una vez.\n"
-            + "Si no solicitaste este cambio, ignora este mensaje.\n\n"
-            + "OdontoSync";
-    }
-
-    private String safeName(String value) {
-        if (value == null || value.isBlank()) return "usuario";
-        return value.replaceAll("[\\r\\n\\t]", " ").trim();
     }
 
     private String required(String name) throws PasswordResetDeliveryException {

@@ -8,6 +8,7 @@ import java.util.Optional;
 import pe.odontosync.dao.JdbcAccountInvitationDAO;
 import pe.odontosync.mail.SmtpPasswordResetMailer;
 import pe.odontosync.mail.BrevoMailer;
+import pe.odontosync.mail.EmailPremium.AccessPurpose;
 import pe.odontosync.model.PasswordResetAccount;
 import pe.odontosync.security.AccountIdentity;
 
@@ -17,11 +18,30 @@ public final class AccountInvitationService {
     public record Delivery(boolean sent, String email, String message) { }
     @FunctionalInterface public interface Sender {
         Delivery send(long clinicId, String username, boolean business);
+        // Mantiene compatibles los dobles de prueba existentes de tres argumentos.
+        default Delivery sendAdministrativeReset(long clinicId, String username) {
+            return send(clinicId, username, false);
+        }
     }
     private final JdbcAccountInvitationDAO dao = new JdbcAccountInvitationDAO();
     private final SmtpPasswordResetMailer mailer = new SmtpPasswordResetMailer();
 
+    public Sender sender() {
+        return new Sender() {
+            @Override public Delivery send(long clinicId, String username, boolean business) {
+                return AccountInvitationService.this.send(clinicId, username, business);
+            }
+            @Override public Delivery sendAdministrativeReset(long clinicId, String username) {
+                return AccountInvitationService.this.send(clinicId, username, false, AccessPurpose.ADMIN_RESET);
+            }
+        };
+    }
+
     public Delivery send(long clinicId, String username, boolean business) {
+        return send(clinicId, username, business, business ? AccessPurpose.CLINIC_WELCOME : AccessPurpose.USER_CREATED);
+    }
+
+    private Delivery send(long clinicId, String username, boolean business, AccessPurpose purpose) {
         if (!AccountIdentity.validUsername(username) || clinicId <= 0)
             return new Delivery(false, "", "Cuenta no disponible.");
         if (!pe.odontosync.demo.DemoConfig.enabled() && !AccountIdentity.localMailpit() && !AccountIdentity.realDelivery())
@@ -38,7 +58,7 @@ public final class AccountInvitationService {
             if (issued.isEmpty()) return new Delivery(false, "", "La cuenta debe estar activa, pendiente de establecer su contraseña y tener un correo personal registrado.");
             PasswordResetAccount account = issued.get();
             email = account.email();
-            mailer.sendActivationLink(account, username, base + "/restablecer-password?token=" + token);
+            mailer.sendActivationLink(account, username, base + "/restablecer-password?token=" + token, purpose);
             return new Delivery(true, email, pe.odontosync.demo.DemoConfig.enabled() ? "Correo simulado en la demo; no se ha enviado a un buzón real." : "Enlace de acceso enviado al servicio de correo.");
         } catch (SQLException | PasswordResetDeliveryException | IllegalArgumentException ex) {
             // No registrar el enlace, token, contraseña ni datos SMTP.
