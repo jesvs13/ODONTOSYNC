@@ -75,6 +75,20 @@ class AccessFilterActivationTest {
         assertTrue(filter(user(Role.ADMINISTRADOR,false),"/modulo/dashboard","/modulo/dashboard","GET").proceeded());
     }
 
+    @Test
+    void permiteRecuperacionPublicaConSesionSuperadminSinAbrirRutasClinicas() throws Exception {
+        User platform = user(Role.SUPERADMIN, false);
+        for (String verb : new String[]{"GET", "POST"}) {
+            for (String path : new String[]{"/restablecer-password", "/olvide-password"}) {
+                assertTrue(filter(platform, path, path, verb).proceeded(), verb + " " + path);
+                assertTrue(filter(null, path, path, verb).proceeded(), "Anónimo: " + verb + " " + path);
+            }
+            for (String path : new String[]{"/restablecer-password/extra", "/olvide-password/extra", "/pacientes", "/usuarios", "/historias"}) {
+                assertFalse(filter(platform, path, path, verb).proceeded(), verb + " " + path);
+            }
+        }
+    }
+
     private static User user(Role role, boolean required) {
         return new User(2L, 5L, "Usuario Prueba", "Clínica de prueba", role, required);
     }
