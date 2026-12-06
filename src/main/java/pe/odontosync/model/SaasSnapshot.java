@@ -5,7 +5,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public final class SaasSnapshot {
-    public record Clinic(long id,String name,String ruc,String email,boolean customer,LocalDate joined,long users,long activeUsers) {}
+    public record Clinic(long id,String name,String ruc,String email,boolean customer,LocalDate joined,long users,long activeUsers,String address) {}
     public record ClinicChange(long id,String oldName,String newName,String oldRuc,String newRuc,String oldEmail,String newEmail,long actorId,String actorName,String reason,java.time.LocalDateTime changedAt) {}
     public record Plan(long id,String name,BigDecimal price,int limit,String description,boolean active,int admins,int receptionists,int features) {
         public Plan(long id,String name,BigDecimal price,int limit,String description,boolean active){this(id,name,price,limit,description,active,1,1,31);}

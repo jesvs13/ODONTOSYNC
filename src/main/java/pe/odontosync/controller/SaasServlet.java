@@ -18,6 +18,8 @@ import pe.odontosync.security.AccountIdentity;
 public final class SaasServlet extends HttpServlet {
     private static final Set<String> VIEWS=Set.of("resumen","clientes","planes","suscripciones","pagos","ux");
     private final SaasService service=new SaasService();
+    // Only the non-secret result is retained for one GET after the POST.
+    public record ClinicRegistrationNotice(long clinicId,String name,String username,String email,boolean sent,String message) implements java.io.Serializable {}
     private User owner(HttpServletRequest req){HttpSession s=req.getSession(false);return s!=null&&s.getAttribute("user") instanceof User u&&SaasAccess.allowed(u)?u:null;}
     private String section(HttpServletRequest req){String value=req.getParameter("section");return value!=null&&VIEWS.contains(value)?value:"resumen";}
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse res)throws IOException,ServletException{
@@ -34,6 +36,10 @@ public final class SaasServlet extends HttpServlet {
             HttpSession session=req.getSession(false);req.setAttribute("flash",session.getAttribute("saasFlash"));req.setAttribute("error",session.getAttribute("saasError"));session.removeAttribute("saasFlash");session.removeAttribute("saasError");
             if("clientes".equals(section(req))){
                 AccountCreationView.prepare(req,"saas");
+                synchronized(session){
+                    req.setAttribute("clinicRegistration",session.getAttribute("saasClinicRegistration"));
+                    session.removeAttribute("saasClinicRegistration");
+                }
                 String clinicView=req.getParameter("clinicView");
                 if(clinicView!=null){
                     if(!Set.of("edit","history").contains(clinicView)){res.sendError(400);return;}
@@ -65,16 +71,17 @@ public final class SaasServlet extends HttpServlet {
             switch(action){
                 case "enroll" -> {id=service.enroll(u,id(req,"clinic"));entity="cliente";section="clientes";}
                 case "createClinic" -> {
+                    section="clientes";
                     AccountCreationView.consume(req,"saas");
-                    try(CreatedAccount created=service.createClinic(u,value(req,"name"),value(req,"ruc"),value(req,"email"),value(req,"phone"),value(req,"first"),value(req,"last"),value(req,"secondLast"),value(req,"adminEmail"),value(req,"dni"))) {
+                    try(CreatedAccount created=service.createClinic(u,value(req,"name"),value(req,"ruc"),value(req,"email"),value(req,"phone"),value(req,"address"),value(req,"first"),value(req,"last"),value(req,"secondLast"),value(req,"adminEmail"),value(req,"dni"))) {
                         AuditLog.businessChange(u,action,"cliente",created.id());
-                        res.setHeader("Cache-Control","no-store, no-cache, must-revalidate");res.setHeader("Pragma","no-cache");
-                        req.setAttribute("createdUsername",AccountIdentity.username(created.correo()));
-                        req.setAttribute("createdClinic",created.id());
-                        req.setAttribute("delivery",new AccountInvitationService().send(created.id(),AccountIdentity.username(created.correo()),true));
-                        req.setAttribute("csrf",CsrfTokens.ensure(session));
-                        try{req.getRequestDispatcher("/WEB-INF/views/saas-credenciales.jsp").forward(req,res);}finally{req.removeAttribute("createdUsername");req.removeAttribute("delivery");}
+                        String username=AccountIdentity.username(created.correo());
+                        var delivery=new AccountInvitationService().send(created.id(),username,true);
+                        session.setAttribute("saasClinicRegistration",new ClinicRegistrationNotice(created.id(),value(req,"name").trim(),username,delivery.email(),delivery.sent(),delivery.message()));
                     }
+                    res.setHeader("Cache-Control","no-store");
+                    res.setStatus(HttpServletResponse.SC_SEE_OTHER);
+                    res.setHeader("Location",req.getContextPath()+"/modulo/saas?section=clientes#nueva-clinica");
                     return;
                 }
                 case "updateClinic" -> {section="clientes";id=service.updateClinic(u,id(req,"clinic"),value(req,"name"),value(req,"ruc"),value(req,"email"),value(req,"expectedName"),value(req,"expectedRuc"),value(req,"expectedEmail"),value(req,"reason"));entity="cliente";}

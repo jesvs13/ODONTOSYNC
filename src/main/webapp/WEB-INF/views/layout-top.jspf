@@ -20,7 +20,7 @@ boolean subDemo=pe.odontosync.demo.DemoConfig.enabled();
   <link rel="icon" type="image/png" sizes="16x16" href="<%= Html.escape(base) %>/brand/icon-16.png">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/estilos.css?v=20261130-p100f">
   <link rel="stylesheet" href="<%= Html.escape(base) %>/css/subscription.css?v=7.1">
-  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/clinical-premium.css?v=1">
+  <link rel="stylesheet" href="<%= Html.escape(base) %>/css/clinical-premium.css?v=2">
   <script src="<%= Html.escape(base) %>/js/heart-ux.js?v=5" data-endpoint="<%= Html.escape(base) %>/modulo/ux-event" defer></script>
 <%@ include file="operation-alerts.jspf" %>
 </head>

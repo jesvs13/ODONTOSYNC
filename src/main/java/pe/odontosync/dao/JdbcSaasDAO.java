@@ -50,10 +50,10 @@ public final class JdbcSaasDAO {
             List<Clinic> clinics=query(cn,"""
                 SELECT c.id_clinica,c.nombre,c.ruc,c.correo,s.id_clinica IS NOT NULL,s.incorporada,
                 (SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol WHERE u.id_clinica=c.id_clinica AND r.nombre<>'SUPERADMIN'),
-                (SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol WHERE u.id_clinica=c.id_clinica AND r.nombre<>'SUPERADMIN' AND u.estado='ACTIVO')
+                (SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol WHERE u.id_clinica=c.id_clinica AND r.nombre<>'SUPERADMIN' AND u.estado='ACTIVO'),c.direccion
                 FROM clinicas c LEFT JOIN saas_clientes s ON s.id_clinica=c.id_clinica
                 WHERE NOT EXISTS(SELECT 1 FROM saas_organizacion b WHERE b.id_clinica=c.id_clinica) ORDER BY c.nombre,c.id_clinica
-                """,rs->new Clinic(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5),date(rs,6),rs.getBoolean(5)?rs.getLong(7):0,rs.getBoolean(5)?rs.getLong(8):0));
+                """,rs->new Clinic(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getBoolean(5),date(rs,6),rs.getBoolean(5)?rs.getLong(7):0,rs.getBoolean(5)?rs.getLong(8):0,rs.getString(9)));
             List<Plan> plans=query(cn,"SELECT id,nombre,precio,limite_odontologos,descripcion,activo,limite_administradores,limite_recepcionistas,prestaciones FROM saas_planes ORDER BY precio,id",rs->new Plan(rs.getLong(1),rs.getString(2),rs.getBigDecimal(3),rs.getInt(4),rs.getString(5),rs.getBoolean(6),rs.getInt(7),rs.getInt(8),rs.getInt(9)));
             List<Term> terms=query(cn,"""
                 SELECT s.id,s.id_clinica,c.nombre,s.id_plan,p.nombre,s.precio,s.inicio,s.fin,s.cancelada,
@@ -77,9 +77,9 @@ public final class JdbcSaasDAO {
     }
     public long enroll(User actor,long clinic,LocalDate today)throws SQLException{return transaction(actor,false,cn->{
         if(change(cn,"INSERT INTO saas_clientes(id_clinica,incorporada) SELECT c.id_clinica,? FROM clinicas c WHERE c.id_clinica=? AND NOT EXISTS(SELECT 1 FROM saas_organizacion o WHERE o.id_clinica=c.id_clinica)",today,clinic)!=1)throw new IllegalArgumentException("Clínica no disponible.");return clinic;});}
-    public long createClinic(User actor,String name,String ruc,String email,String phone,String first,String last,String alias,String adminEmail,String hash,String dni,LocalDate today)throws SQLException{return transaction(actor,false,cn->{
+    public long createClinic(User actor,String name,String ruc,String email,String phone,String address,String first,String last,String alias,String adminEmail,String hash,String dni,LocalDate today)throws SQLException{return transaction(actor,false,cn->{
         if(!query(cn,"SELECT 1 FROM usuarios WHERE correo_contacto=?",rs->1,adminEmail).isEmpty())throw new IllegalArgumentException("El correo del administrador ya existe.");
-        long clinic=insert(cn,"INSERT INTO clinicas(nombre,ruc,correo,telefono) VALUES(?,?,?,?)",name,ruc,email,phone);
+        long clinic=insert(cn,"INSERT INTO clinicas(nombre,ruc,correo,telefono,direccion) VALUES(?,?,?,?,?)",name,ruc,email,phone,address);
         if(change(cn,"INSERT INTO usuarios(id_clinica,id_rol,nombres,apellidos,correo,password_hash,correo_contacto,dni,estado,debe_cambiar_password) SELECT ?,id_rol,?,?,?,?,?,?,'ACTIVO',1 FROM roles WHERE nombre='ADMINISTRADOR'",clinic,first,last,alias,hash,adminEmail,dni)!=1)throw new SQLException("No se creó la cuenta clínica.");
         change(cn,"INSERT INTO saas_clientes(id_clinica,incorporada) VALUES(?,?)",clinic,today);return clinic;
     });}

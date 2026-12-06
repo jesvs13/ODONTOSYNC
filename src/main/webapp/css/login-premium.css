@@ -114,3 +114,6 @@
   .login-premium .lp-steps { display:none; }
   .login-premium .lp-otp-note { margin-top:18px; }
 }
+
+/* Password recovery and first-access screens, same auth shell. */
+.login-premium.lp-recovery .lp-card .reset-back{margin:14px 0 0;text-align:center;font-size:13px}.login-premium.lp-recovery .lp-card .reset-back a{color:#105d82;font-weight:650;text-decoration:underline;text-underline-offset:3px}.login-premium.lp-recovery .lp-card .reset-requirements{margin:0 0 10px;padding:11px 13px;border-radius:10px;background:#eaf5f6;color:#245a68;font-size:13px;line-height:1.55}.login-premium.lp-recovery .lp-card .login-subtitle{margin-bottom:20px}.login-premium.lp-recovery .lp-card .alert{overflow-wrap:anywhere}

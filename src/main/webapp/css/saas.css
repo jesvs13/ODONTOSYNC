@@ -293,3 +293,13 @@
 @media(max-width:350px){.business-admin-ui .dashboard-metrics{grid-template-columns:1fr}}
 /* Chart data remain accessible even if Chart.js fails or has not loaded. */
 .business-admin-ui .chart-data{min-width:0;width:100%;table-layout:fixed;overflow-wrap:anywhere}
+
+/* Business V4: one-time registration confirmation in Clientes. */
+.business-address{max-width:290px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+#nueva-clinica{scroll-margin-top:18px}
+.business-registration{padding:20px;border:1px solid #c8e4e5;border-radius:14px;background:linear-gradient(120deg,#f3fbfa,#fff);margin:0 0 20px;display:grid;gap:14px}
+.business-registration-head{display:flex;align-items:center;gap:14px}.business-registration-head h3{margin:0;color:#10364f;font-size:19px}.business-registration-head p{margin:4px 0 0;color:#526b7e;overflow-wrap:anywhere}
+.business-registration-icon{display:grid;place-items:center;width:44px;height:44px;border:1px solid #abe0cc;border-radius:14px;background:#e7f7ef;color:#187b59;font-size:24px;flex:none}
+.business-registration .alert{margin:0}.business-registration-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.business-registration-data div{background:white;padding:12px;border:1px solid #d9e6ec;border-radius:10px;min-width:0}.business-registration-data dt{font-size:12px;font-weight:650;color:#567183}.business-registration-data dd{margin:5px 0 0;font-weight:700;color:#10364f;overflow-wrap:anywhere}.business-registration .business-muted{margin:0}
+.business-registration-progress{font-size:12px;color:#526b7e;text-align:center;margin:0}.business-registration-progress:not(:empty){margin-top:8px}.business-clinic-form button:disabled{opacity:.72;cursor:wait}.business-clinic-form .lp-spinner{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:business-register-spin .8s linear infinite;flex:none}
+@keyframes business-register-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.business-clinic-form .lp-spinner{animation:none}}@media(max-width:620px){.business-registration{padding:14px}.business-registration-data{grid-template-columns:minmax(0,1fr)}}

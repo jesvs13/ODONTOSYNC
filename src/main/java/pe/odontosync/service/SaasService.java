@@ -19,16 +19,16 @@ public final class SaasService {
     }
     public void verifyOwner(User u)throws SQLException{dao.verifyOwner(u);}
     public long enroll(User u,long clinic)throws SQLException{return dao.enroll(u,clinic,today());}
-    public CreatedAccount createClinic(User u,String name,String ruc,String email,String phone,String first,String last,String secondLast,String adminEmail,String dni)throws SQLException{
+    public CreatedAccount createClinic(User u,String name,String ruc,String email,String phone,String address,String first,String last,String secondLast,String adminEmail,String dni)throws SQLException{
         if(!SaasAccess.allowed(u))throw new SecurityException("Acceso restringido.");
         String tax=optional(ruc,11);if(tax!=null&&!tax.matches("[0-9]{11}"))throw new IllegalArgumentException("El RUC debe tener 11 dígitos.");
         String names=text(first,100),firstSurname=text(last,100),second=optional(secondLast,100);
         String surnames=text(firstSurname+(second==null?"":" "+second),100);
         String normalizedDni=DniPolicy.normalize(dni);
-        String clinicName=text(name,150),clinicEmail=email(email,false),clinicPhone=optional(phone,20),contact=AccountIdentity.contact(adminEmail);
+        String clinicName=text(name,150),clinicEmail=email(email,false),clinicPhone=optional(phone,20),clinicAddress=optional(address,255),contact=AccountIdentity.contact(adminEmail);
         var generator=new CorreoInstitucionalService(new pe.odontosync.dao.JdbcUsuarioDAO()::emailExistsGlobally);
         return new TemporaryAccountCredentials().create(generator,names,firstSurname,second,
-            (alias,hash)->dao.createClinic(u,clinicName,tax,clinicEmail,clinicPhone,names,surnames,alias,contact,hash,normalizedDni,today()));
+            (alias,hash)->dao.createClinic(u,clinicName,tax,clinicEmail,clinicPhone,clinicAddress,names,surnames,alias,contact,hash,normalizedDni,today()));
     }
     public long updateClinic(User u,long clinic,String name,String ruc,String email,String expectedName,String expectedRuc,String expectedEmail,String reason)throws SQLException{
         String tax=optional(ruc,11);
